@@ -1,8 +1,8 @@
-; h1-gulp-disease: a Juiblex engulfs a jackal
+; h1-gulp-juiblex: Juiblex engulfs a jackal; gulpum has no branch for disease
 @turns
 @magic
 @forms
-@want @gulpum uhitm\.c:4962\b
+@want You engulf the jackal!\nrng.*?You expel the jackal!|You engulf the jackal!.*?You expel the jackal!
 @retry 25
 yn-default n
 setup

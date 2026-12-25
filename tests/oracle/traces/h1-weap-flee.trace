@@ -24,6 +24,7 @@
 # debug_flags: mongen=on hunger=off
 # seed: 738296805
 # now: 1797163200
+# script-hash: 5ed1107936794b01
 # end-St: 18/100
 # end-Dx: 15
 # end-Co: 17
@@ -70,70 +71,66 @@ level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
 level floor
 level regions n=0 list=[]
 level timers n=0 list=[]
-mon 67 mnum=171 species=171 cham=-1 x=11 y=5 mux=0 muy=0 mhp=90 mhpmax=600 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=2 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":70,"otyp":466,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=174 umonster=342 ac=3 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=6 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=12 dex=15 con=17 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[36,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[14,7,12,15,17,10] mamax=[14,7,12,15,17,10] amax=[118,7,12,15,17,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 umconf=0 pack=[{"o_id":71,"otyp":54,"quan":1,"spe":7,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+mon 67 mnum=171 species=171 cham=-1 x=11 y=5 mux=0 muy=0 mhp=90 mhpmax=600 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=2 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=174 umonster=342 ac=3 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=6 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=12 dex=15 con=17 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[36,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[14,7,12,15,17,10] mamax=[14,7,12,15,17,10] amax=[118,7,12,15,17,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":71,"otyp":54,"quan":1,"spe":7,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
 vitals 171 born=1 died=0 flags=0
 cmd key w
 ask What do you want to wield? [- a or ?*]
 cmd yn a
 msg a - a +7 long sword (weapon in right hand).
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(85)=8 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=16 @moveloop_core allmain.c:360
 mon 67 movement=12
-hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} mtimedone=899 pack=[{"o_id":71,"otyp":54,"quan":1,"spe":7,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97}]
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} mtimedone=899 hero_seq=17 pack=[{"o_id":71,"otyp":54,"quan":1,"spe":7,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97}]
 cmd key l
-rng rnd(20)=12 @hmonas uhitm.c:5521
-rng rnd(12)=1 @dmgval weapon.c:227
+rng rnd(20)=17 @hmonas uhitm.c:5521
+rng rnd(12)=6 @dmgval weapon.c:227
 msg You hit the hill giant!
-rng rn2(25)=6 @known_hitum uhitm.c:625
-rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(25)=13 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rnd(20)=20 @hmonas uhitm.c:5521
-rng rnd(12)=3 @dmgval weapon.c:227
-msg You hit the hill giant!
-rng rn2(25)=22 @known_hitum uhitm.c:625
-rng rn2(3)=0 @passive uhitm.c:6019
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(25)=3 @m_lined_up mthrowu.c:1385
-rng rnd(20)=20 @mattacku mhitu.c:916
-msg The hill giant just misses!
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(85)=28 @moveloop_core allmain.c:360
-mon 67 mux=10 muy=5 mhp=76 weapon_check=1
-hero moves=3 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,2],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mtimedone=898
-cmd key l
-rng rnd(20)=16 @hmonas uhitm.c:5521
-rng rnd(12)=8 @dmgval weapon.c:227
-msg You hit the hill giant!
-rng rn2(25)=21 @known_hitum uhitm.c:625
-rng rn2(3)=2 @passive uhitm.c:6019
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(20)=20 @hmonas uhitm.c:5521
-rng rnd(12)=9 @dmgval weapon.c:227
+rng rnd(12)=5 @dmgval weapon.c:227
 msg You hit the hill giant!
 rng rn2(25)=18 @known_hitum uhitm.c:625
-rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=0 @passive uhitm.c:6019
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(25)=9 @m_lined_up mthrowu.c:1385
-rng rnd(20)=2 @mattacku mhitu.c:916
-rng d(2,8)=2 @hitmu mhitu.c:1191
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(25)=15 @m_lined_up mthrowu.c:1385
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(2,8)=8 @hitmu mhitu.c:1191
 msg The hill giant hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=14 @moveloop_core allmain.c:360
+mon 67 mux=10 muy=5 mhp=69 movement=0 weapon_check=1
+hero moves=3 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,2],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mh=592 mtimedone=898 hero_seq=25
+cmd key l
+rng rnd(20)=19 @hmonas uhitm.c:5521
+rng rnd(12)=8 @dmgval weapon.c:227
+msg You hit the hill giant!
+rng rn2(25)=18 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(20)=2 @hmonas uhitm.c:5521
+rng rnd(12)=9 @dmgval weapon.c:227
+msg You hit the hill giant!
+rng rn2(25)=16 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=44 @moveloop_core allmain.c:360
-mon 67 mhp=49
-hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,4],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mh=598 mtimedone=897
+mon 67 mhp=42 movement=12
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,4],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mtimedone=897 hero_seq=33
 cmd key l
 rng rnd(20)=17 @hmonas uhitm.c:5521
 rng rnd(12)=1 @dmgval weapon.c:227
@@ -160,8 +157,8 @@ rng rn2(3)=1 @passiveum mhitu.c:2527
 rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=42 @moveloop_core allmain.c:360
-mon 67 mhp=32
-hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,6],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mh=584 mtimedone=896
+mon 67 mhp=25
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,6],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mh=578 mtimedone=896 hero_seq=41
 cmd key l
 rng rnd(20)=5 @hmonas uhitm.c:5521
 rng rnd(12)=8 @dmgval weapon.c:227
@@ -188,8 +185,8 @@ rng rn2(3)=2 @passiveum mhitu.c:2527
 rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=2 @moveloop_core allmain.c:360
-mon 67 mhp=10
-hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,8],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mh=573 mtimedone=895
+mon 67 mhp=3
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,8],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] mh=567 mtimedone=895 hero_seq=49
 cmd key l
 rng rnd(20)=11 @hmonas uhitm.c:5521
 rng rnd(12)=7 @dmgval weapon.c:227
@@ -217,54 +214,38 @@ rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=58 @moveloop_core allmain.c:360
-sq 11 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1},{"o_id":73,"otyp":265,"quan":1,"spe":2,"corpsenm":171,"owt":2200,"known":1,"age":6,"timed":1,"timers":[[1,260]]},{"o_id":70,"otyp":466,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1}]
+sq 11 5 pile=[{"o_id":73,"otyp":265,"quan":1,"spe":2,"corpsenm":171,"owt":2200,"known":1,"age":6,"timed":1,"timers":[[1,260]]}]
 level timers n=1 list=[{"kind":3,"func":1,"when":260,"o_id":73}]
 mongone 67
-hero hp=911 hpmax=911 ulevel=2 alignrecord=2 moves=7 ident=74 uexp=39 uen=502 uenmax=502 uhppeak=911 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,9],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=1 mh=577 mtimedone=894 ulevelmax=2 uhpinc=[16,11] ueninc=[2,2]
+hero hp=911 hpmax=911 ulevel=2 alignrecord=2 moves=7 ident=74 uexp=39 uen=502 uenmax=502 uhppeak=911 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,9],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=1 mh=571 mtimedone=894 ulevelmax=2 uhpinc=[16,11] ueninc=[2,2] hero_seq=57
 vitals 171 born=1 died=1 flags=0
 cmd key l
-msg With great effort you move the boulder.
-win Things that are here:
-win a hill giant corpse
-win 3 yellow gems
+msg You see here a hill giant corpse.
 rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=37 @moveloop_core allmain.c:360
-sq 11 5 pile=[{"o_id":73,"otyp":265,"quan":1,"spe":2,"corpsenm":171,"owt":2200,"known":1,"dknown":1,"age":6,"timed":1,"timers":[[1,260]]},{"o_id":70,"otyp":466,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1}]
-sq 12 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=11 moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5]]} mtimedone=893
+sq 11 5 pile=[{"o_id":73,"otyp":265,"quan":1,"spe":2,"corpsenm":171,"owt":2200,"known":1,"dknown":1,"age":6,"timed":1,"timers":[[1,260]]}]
+hero x=11 moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5]]} mtimedone=893 hero_seq=65
 cmd key l
 rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=2 @moveloop_core allmain.c:360
-sq 12 5 pile=[]
-sq 13 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=12 moves=9 ux0=11 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5]]} mtimedone=892
+hero x=12 moves=9 ux0=11 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5]]} mtimedone=892 hero_seq=73
 cmd key l
 rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=9 @moveloop_core allmain.c:360
-sq 13 5 pile=[]
-sq 14 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=13 moves=10 ux0=12 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5]]} mtimedone=891
+hero x=13 moves=10 ux0=12 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5]]} mtimedone=891 hero_seq=81
 cmd key l
 rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=30 @moveloop_core allmain.c:360
-sq 14 5 pile=[]
-sq 15 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=14 moves=11 ux0=13 track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5]]} mtimedone=890
+hero x=14 moves=11 ux0=13 track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5]]} mtimedone=890 hero_seq=89
 cmd key l
 rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=55 @moveloop_core allmain.c:360
-sq 15 5 pile=[]
-sq 16 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=15 moves=12 ux0=14 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5]]} mtimedone=889
+hero x=15 moves=12 ux0=14 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5]]} mtimedone=889 hero_seq=97
 cmd key l
 rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=78 @moveloop_core allmain.c:360
-sq 16 5 pile=[]
-sq 17 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=16 moves=13 ux0=15 track={"cnt":12,"pnt":12,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5]]} mtimedone=888
+hero x=16 moves=13 ux0=15 track={"cnt":12,"pnt":12,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5]]} mtimedone=888 hero_seq=105
 cmd key l
 rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=58 @moveloop_core allmain.c:360
-sq 17 5 pile=[]
-sq 18 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
-hero x=17 moves=14 ux0=16 track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5]]} mtimedone=887
+hero x=17 moves=14 ux0=16 track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5]]} mtimedone=887 hero_seq=113

@@ -24,6 +24,7 @@
 # debug_flags: mongen=on hunger=off
 # seed: 1436606326
 # now: 1797163200
+# script-hash: a3909b2f073a8b54
 # end-St: 18/07
 # end-Dx: 12
 # end-Co: 10
@@ -72,7 +73,7 @@ level regions n=0 list=[]
 level timers n=0 list=[]
 sq 12 5 typ=25 flags=0 lit=1 trap={"ttyp":11,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0}
 mon 79 mnum=165 species=165 cham=-1 x=11 y=5 mux=0 muy=0 mhp=500 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
-hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=25 luck=0 uluck=0 moreluck=0 align=0 alignrecord=10 alignabuse=0 uhave=0 moves=1 ident=81 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=336 umonster=336 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=336 race=260 gold=0 ux0=7 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=14 ublessed=0 multi=0 mon_moving=0 int=11 wis=14 dex=12 con=10 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[3,0,0,83886080],[29,0,0,83886080],[64,0,0,83886080]] track={"cnt":0,"pnt":0,"sq":[]} spells=[[403,1,20000]] skills=[[15,1,2,0],[17,1,2,0],[22,1,2,0],[24,1,2,0],[28,1,2,0],[29,2,4,20],[30,1,2,0],[31,1,2,0],[32,1,3,0],[33,1,3,0],[34,1,2,0],[35,6,6,20]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[25,11,14,12,10,11] uhpinc=[14] ueninc=[5] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=25 luck=0 uluck=0 moreluck=0 align=0 alignrecord=10 alignabuse=0 uhave=0 moves=1 ident=81 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=336 umonster=336 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=336 race=260 gold=0 ux0=7 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=14 ublessed=0 multi=0 mon_moving=0 int=11 wis=14 dex=12 con=10 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[3,0,0,83886080],[29,0,0,83886080],[64,0,0,83886080]] track={"cnt":0,"pnt":0,"sq":[]} spells=[[403,1,20000]] skills=[[15,1,2,0],[17,1,2,0],[22,1,2,0],[24,1,2,0],[28,1,2,0],[29,2,4,20],[30,1,2,0],[31,1,2,0],[32,1,3,0],[33,1,3,0],[34,1,2,0],[35,6,6,20]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[25,11,14,12,10,11] uhpinc=[14] ueninc=[5] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
 vitals 165 born=1 died=0 flags=0
 cmd key l
 rng rn2(19)=11 @exercise attrib.c:509
@@ -92,9 +93,9 @@ rng rn2(3)=0 @u_calc_moveamt allmain.c:131
 rng rn2(76)=14 @moveloop_core allmain.c:360
 sq 12 5 trap={"ttyp":11,"seen":1,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0}
 mon 79 x=12 mux=10 muy=5 mhp=2 mstun=1 mtrapped=1 mtrapseen=1024
-hero moves=2 umovement=24 ux0=10 track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[403,1,19999]] skills=[[15,1,2,0],[17,1,2,0],[22,1,2,0],[24,1,2,0],[28,1,2,0],[29,2,4,20],[30,1,2,0],[31,1,2,0],[32,1,3,0],[33,1,3,0],[34,1,2,0],[35,6,6,21]]
+hero moves=2 umovement=24 ux0=10 track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[403,1,19999]] skills=[[15,1,2,0],[17,1,2,0],[22,1,2,0],[24,1,2,0],[28,1,2,0],[29,2,4,20],[30,1,2,0],[31,1,2,0],[32,1,3,0],[33,1,3,0],[34,1,2,0],[35,6,6,21]] hero_seq=17
 cmd key l
-hero x=11 umovement=12
+hero x=11 umovement=12 hero_seq=18
 cmd key l
 rng rn2(19)=11 @exercise attrib.c:509
 rng rn2(5)=1 @double_punch uhitm.c:752
@@ -141,7 +142,7 @@ rng rn2(76)=70 @moveloop_core allmain.c:360
 sq 12 5 pile=[{"o_id":81,"otyp":265,"quan":1,"spe":2,"corpsenm":165,"owt":650,"known":1,"age":2,"timed":1,"timers":[[1,281]]}]
 level timers n=1 list=[{"kind":3,"func":1,"when":281,"o_id":81}]
 mongone 79
-hero moves=3 ident=82 umovement=24 ux0=11 uexp=7 track={"cnt":2,"pnt":2,"sq":[[10,5],[11,5]]} spells=[[403,1,19998]] skills=[[15,1,2,0],[17,1,2,0],[22,1,2,0],[24,1,2,0],[28,1,2,0],[29,2,4,20],[30,1,2,0],[31,1,2,0],[32,1,3,0],[33,1,3,0],[34,1,2,0],[35,6,6,22]]
+hero moves=3 ident=82 umovement=24 ux0=11 uexp=7 track={"cnt":2,"pnt":2,"sq":[[10,5],[11,5]]} spells=[[403,1,19998]] skills=[[15,1,2,0],[17,1,2,0],[22,1,2,0],[24,1,2,0],[28,1,2,0],[29,2,4,20],[30,1,2,0],[31,1,2,0],[32,1,3,0],[33,1,3,0],[34,1,2,0],[35,6,6,22]] hero_seq=25
 vitals 165 born=1 died=1 flags=0
 cmd key l
 ask Really step into that pit?

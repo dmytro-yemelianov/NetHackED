@@ -2,13 +2,13 @@
 @turns
 @magic
 @forms
-@want @gulpum uhitm\.c:4962\b
+@want You englut Medusa\.
 @retry 25
 yn-default n
 setup
 identify
-monset medusa hp 5
-monset medusa hpmax 5
+monset medusa hp 400
+monset medusa hpmax 400
 set form purple_worm
 set mh 600
 set mtimedone 900

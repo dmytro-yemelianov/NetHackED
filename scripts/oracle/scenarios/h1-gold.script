@@ -1,8 +1,8 @@
-; h1-gold: the attacks of a leprechaun
+; h1-gold: a leprechaun takes the target's gold
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want Your purse feels heavier\.
 @retry 6
 yn-default n
 setup

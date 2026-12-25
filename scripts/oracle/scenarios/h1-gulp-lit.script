@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @gulpum uhitm\.c:4962\b
+@want You engulf it!.*?"otyp":227,[^{}]*?"owt":20,"known"
 @retry 25
 yn-default n
 setup

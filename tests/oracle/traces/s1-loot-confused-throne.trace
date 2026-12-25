@@ -24,6 +24,7 @@
 # debug_flags: mongen=on hunger=off
 # seed: 2824030544
 # now: 1797163200
+# script-hash: a50965a0bc7d48b3
 # end-St: 18
 # end-Dx: 13
 # end-Co: 18
@@ -70,7 +71,7 @@ level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
 level floor
 level regions n=0 list=[]
 level timers n=0 list=[]
-hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=49 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=50 ux0=8 uy0=13 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=11 dex=13 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=47 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536],[14,0,0,100]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[18,9,11,13,18,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[{"o_id":47,"otyp":438,"quan":50,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1,"invlet":36}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=49 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=50 ux0=8 uy0=13 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=11 dex=13 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=47 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536],[14,0,0,100]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[18,9,11,13,18,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":47,"otyp":438,"quan":50,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1,"invlet":36}]
 cmd key #
 cmd ext loot
 rng rn2(6)=3 @doloot_core pickup.c:2203
@@ -79,7 +80,7 @@ rng rn2(2)=0 @reverse_loot pickup.c:2361
 msg You find old loot: $ - 50 gold pieces.
 rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=69 @moveloop_core allmain.c:360
-hero moves=2 props=[[2,0,0,352321536],[14,0,0,99]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":47,"otyp":438,"quan":50,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1,"invlet":36}]
+hero moves=2 props=[[2,0,0,352321536],[14,0,0,99]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} hero_seq=17 pack=[{"o_id":47,"otyp":438,"quan":50,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1,"invlet":36}]
 cmd key #
 cmd ext loot
 rng rn2(6)=4 @doloot_core pickup.c:2203
@@ -171,7 +172,7 @@ rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=39 @moveloop_core allmain.c:360
 mon 49 mnum=165 species=165 cham=-1 x=11 y=6 mux=10 muy=5 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":47,"otyp":438,"quan":50,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1,"invlet":36},{"o_id":53,"otyp":18,"quan":10,"spe":0,"corpsenm":-1,"owt":10,"age":2},{"o_id":51,"otyp":83,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":2}]
-hero moves=3 ident=55 gold=0 goldoid=0 props=[[2,0,0,352321536],[14,0,0,98]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} pack=[]
+hero moves=3 ident=55 gold=0 goldoid=0 props=[[2,0,0,352321536],[14,0,0,98]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} hero_seq=25 pack=[]
 vitals 165 born=1 died=0 flags=0
 cmd key #
 cmd ext loot
@@ -182,7 +183,7 @@ msg Being confused, you find nothing to loot.
 rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=68 @moveloop_core allmain.c:360
-hero moves=4 props=[[2,0,0,352321536],[14,0,0,97]] track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+hero moves=4 props=[[2,0,0,352321536],[14,0,0,97]] track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} hero_seq=33
 cmd key #
 cmd ext loot
 rng rn2(6)=5 @doloot_core pickup.c:2203
@@ -197,7 +198,7 @@ rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(79)=23 @moveloop_core allmain.c:360
-hero moves=5 props=[[2,0,0,352321536],[14,0,0,96]] track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+hero moves=5 props=[[2,0,0,352321536],[14,0,0,96]] track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} hero_seq=41
 cmd key #
 cmd ext loot
 rng rn2(6)=3 @doloot_core pickup.c:2203
@@ -211,7 +212,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=63 @moveloop_core allmain.c:360
 mon 49 movement=12
-hero moves=6 props=[[2,0,0,352321536],[14,0,0,95]] track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
+hero moves=6 props=[[2,0,0,352321536],[14,0,0,95]] track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} hero_seq=49
 cmd key #
 cmd ext loot
 rng rn2(6)=1 @doloot_core pickup.c:2203
@@ -229,7 +230,7 @@ rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=25 @regen_hp allmain.c:662
 rng rn2(79)=1 @moveloop_core allmain.c:360
 mon 49 weapon_check=1
-hero hp=896 moves=7 props=[[2,0,0,352321536],[14,0,0,94]] track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+hero hp=896 moves=7 props=[[2,0,0,352321536],[14,0,0,94]] track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} hero_seq=57
 cmd key #
 cmd ext loot
 rng rn2(6)=1 @doloot_core pickup.c:2203
@@ -251,7 +252,7 @@ rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=97 @regen_hp allmain.c:662
 rng rn2(79)=3 @moveloop_core allmain.c:360
 mon 49 movement=0
-hero hp=891 moves=8 props=[[2,0,0,352321536],[14,0,0,93]] track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+hero hp=891 moves=8 props=[[2,0,0,352321536],[14,0,0,93]] track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} hero_seq=65
 cmd key #
 cmd ext loot
 rng rn2(6)=3 @doloot_core pickup.c:2203

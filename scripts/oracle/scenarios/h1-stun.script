@@ -1,15 +1,15 @@
-; h1-stun: the attacks of a yellow dragon
+; h1-stun: an abbot's kick stuns
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
-@retry 6
+@want staggers? for a moment\.
+@retry 12
 yn-default n
 setup
 identify
 monset hill_giant hp 400
 monset hill_giant hpmax 400
-set form yellow_dragon
+set form abbot
 set mh 600
 set mtimedone 900
 probe
