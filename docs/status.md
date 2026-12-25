@@ -26,6 +26,8 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 | Y1 | form | Opus | done | af426dc1 | wave 2, GR28-1 to 7 |
 | Y2 | potions | Opus | done | 6db90b99 | wave 2, GR28-8 to 17 |
 | Z1 | sim | Sonnet | done | 7ba435dc | wave 2, after F1, H1, Y1, Y2 |
+| Y3 | form | Opus | running | | wave 2, GR29-1 to 8 |
+| Y4 | surface | Sonnet | running | | wave 2, GR29-9 to 12 |
 
 ## Open, for later milestones
 

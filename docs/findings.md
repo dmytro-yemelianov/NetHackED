@@ -1143,3 +1143,22 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 | GR28-15 | crates/nethacked-sim/src/gods.rs | The helm of opposite alignment draws rn2(50) on the Astral Plane, where C does not. | low | fixed (Y2, 4a8400bc) |
 | GR28-16 | crates/nethacked-sim/src/throw/hurtle.rs | A punished hero's jump stops where `drag_ball` returns FALSE; C goes on. | medium (in part) | fixed (Y2, 90e553af) |
 | GR28-17 | crates/nethacked-sim/src/spell/throw.rs | A placed fireball or cone of cold leaves the stored direction as it was; C puts the target in it. | low (in part) | fixed (Y2, 1a6818f0) |
+
+## Final review of M7a (GR29)
+
+12 findings, all stand, 1 of them in part; none is high.
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR29-1 | crates/nethacked-sim/src/actions/movement.rs | A wounded hero who is Stressed can walk and fight: `too_much_to_move` asks for more than Stressed, C for more than Burdened, and a form's 5 hit points are not asked for. | medium | open (Y3) |
+| GR29-2 | crates/nethacked-sim/src/ad_effects.rs, crates/nethacked-sim/src/uhitm/checks.rs | A bat or a stalker is always Stunned in C; steps, blows and kicks read only the timer, and so does "Really attack?". | medium | open (Y3) |
+| GR29-3 | crates/nethacked-sim/src/question/attack.rs | A kick that went through "Really attack?" forgets the kicked square before the monsters move. | low | open (Y3) |
+| GR29-4 | crates/nethacked-sim/src/run/fight.rs | `F` off the map by a form that explodes does not explode. | low | open (Y3) |
+| GR29-5 | crates/nethacked-sim/src/experience.rs | A level gained in a form draws no `monhp_per_lvl` and does not heal the form (F1). | medium | open (Y3) |
+| GR29-6 | crates/nethacked-sim/src/experience.rs, crates/nethacked-sim/src/trap/magic.rs | `u.uenpeak` is never kept, so a hero without energy reads "yet" where C says "anymore" (F2). | low | open (Y3) |
+| GR29-7 | crates/nethacked-sim/src/spell/cast.rs | An unskilled cone of cold or fireball at herself is not halved by half physical damage. | low | open (Y3) |
+| GR29-8 | crates/nethacked-sim/src/actions/wand/yourself.rs | A stunned hero with teleport control learns the wand of teleportation: the stun is read from a word that never holds it. | low | open (Y3) |
+| GR29-9 | crates/nethacked-agent/src/bot_step.rs, crates/nethacked-py/src/settle.rs | The bot and Python add to an engraving, so a second Elbereth on the square wards nothing. | medium | open (Y4) |
+| GR29-10 | crates/nethacked-wasm/src/prayer_calc.rs | The prayer calculator puts the luckstone's part into `u.uluck`, whose clamp then raises a Luck below -10. | low (in part) | open (Y4) |
+| GR29-11 | crates/nethacked-agent/src/arms.rs | `F` with a direction that is no step is refused without C's words. | low | open (Y4) |
+| GR29-12 | scripts/oracle/record.py | `@want` is searched in the trace's header too, so 18 scenes of M7a and `fall-pet` pass by their own name; several do not show their subject. | low | open (Y4) |
