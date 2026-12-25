@@ -141,6 +141,7 @@ fn the_other_monsters_wait_while_one_makes_her_choose_a_place() {
 /// The prayer of a beast, up to the question of the god who purifies her.
 fn prays() -> SimulationWorld {
     let mut w = were(true);
+    w.rng = ChaCha8Rng::seed_from_u64(1);
     (w.alignment_record, w.gods.ublesscnt) = (10, 0);
     act(&mut w, ActionAst::Pray);
     while w.hero.afflictions.transient.helpless > 0 {

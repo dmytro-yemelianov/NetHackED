@@ -21,6 +21,8 @@ mod names;
 mod off;
 mod on;
 mod ring;
+mod slippery;
+pub use slippery::Slips;
 mod takeoff_all;
 
 /// C `ECMD_OK` (no time) or `ECMD_TIME` (the move is spent).

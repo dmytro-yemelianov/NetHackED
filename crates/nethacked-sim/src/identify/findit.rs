@@ -4,7 +4,9 @@
 use nethacked_arena::{ItemId, ItemLocation, MApType};
 use nethacked_data::mondata::{hides_under, is_hider};
 use nethacked_data::objclass;
+use nethacked_data::symbols::cmap::{S_trapped_chest, S_trapped_door};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, ObjIdx};
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{Messages, Revealed};
 use nethacked_types::{Coord, DoorState, Tile, TrapType, BOLT_LIM};
 
@@ -66,12 +68,14 @@ impl SimulationWorld {
             Tile::SecretDoor { .. } => {
                 self.cvt_sdoor_to_door(at);
                 self.recalc_block_point(at);
+                self.remember_found(at);
                 self.foundone(at);
                 found.revealed.sdoors += 1;
             }
             Tile::SecretCorr => {
                 self.level.set_tile(at, Tile::Corr);
                 self.unblock_point(at);
+                self.remember_found(at);
                 self.foundone(at);
                 found.revealed.scorrs += 1;
             }
@@ -81,6 +85,13 @@ impl SimulationWorld {
         self.find_monster_at(at, found, events);
     }
 
+    /// What she found is on her map, be she blind or not.
+    // C: display.c magic_map_background
+    fn remember_found(&mut self, at: Coord) {
+        self.magic_map_background(at);
+        self.update_lastseentyp(at.x as i32, at.y as i32);
+    }
+
     /// `findone`'s traps: on the ground, of a door, of the boxes there.
     // C: part of detect.c findone
     fn find_traps_at(&mut self, at: Coord, found: &mut Found) {
@@ -88,13 +99,15 @@ impl SimulationWorld {
         let unseen = ttmp.filter(|t| !t.tseen && t.trap_type != TrapType::Statue);
         if let Some(trap) = unseen {
             trap.tseen = true;
-            self.sense_trap(at, false);
+            self.sense_trap(at, None, false);
+            self.foundone(at);
             found.revealed.traps += 1;
         }
         let closed = |s| matches!(s, DoorState::Closed | DoorState::Locked);
         if matches!(*self.level.get_tile(at), Tile::Door { state, trapped: true } if closed(state))
         {
-            self.sense_trap(at, false);
+            self.sense_trap(at, Some(S_trapped_door), false);
+            self.foundone(at);
             found.revealed.traps += 1;
         }
         let buried = { self.arena.items.iter() }
@@ -170,7 +183,7 @@ impl SimulationWorld {
                 self.arena.items[otmp].trap_known = true;
                 self.observe_object(otmp);
                 if show_them {
-                    self.sense_trap(at, cursed);
+                    self.sense_trap(at, Some(S_trapped_chest), cursed);
                 }
                 if found {
                     self.foundone(at);
@@ -185,31 +198,50 @@ impl SimulationWorld {
 
     /// C `sense_trap(trap, x, y, src_cursed)`: the map shows the trap or,
     /// for a hallucinating hero and a cursed source, an object at random.
-    // not modelled: the shown object of a hallucinating hero, and the marks of a
-    // trapped door and chest (display, M8)
+    /// `mark` is the symbol of a door's or a box's trap, which is in no list.
     // C: detect.c sense_trap
-    pub(crate) fn sense_trap(&mut self, at: Coord, src_cursed: bool) {
+    pub(crate) fn sense_trap(&mut self, at: Coord, mark: Option<usize>, src_cursed: bool) {
         if !self.hallucination() && !src_cursed {
-            if let Some(trap) = self.level.traps.get_mut(&at) {
-                trap.tseen = true;
-                self.map_trap(at);
+            match mark {
+                Some(sym) => self.mark_trapped(at, sym),
+                None => {
+                    if let Some(trap) = self.level.traps.get_mut(&at) {
+                        trap.tseen = true;
+                    }
+                    self.map_trap(at);
+                }
             }
             return;
         }
+        let gold = u32::from(K::GOLD_PIECE.obj_index().c_otyp());
         let otyp = match self.hallucination() {
             true => {
                 const FIRST_OBJECT: u32 = 1; // C random_object
-                Some(self.rn2(ObjIdx::COUNT as u32 - FIRST_OBJECT) + FIRST_OBJECT)
+                self.rn2(ObjIdx::COUNT as u32 - FIRST_OBJECT) + FIRST_OBJECT
             }
-            false => None,
+            false => gold,
         };
-        let gold = u32::from(K::GOLD_PIECE.obj_index().c_otyp());
-        match otyp {
-            None => drop(self.rnd(10)),
-            Some(o) if o == gold => drop(self.rnd(10)),
-            Some(o) if objclass(nethacked_data::ObjIdx(o as u16)).merge => drop(self.rnd(2)),
-            Some(_) => {}
+        if otyp == gold {
+            self.rnd(10);
+        } else if objclass(ObjIdx(otyp as u16)).merge {
+            self.rnd(2);
         }
-        self.rn2(MonsterSpeciesId::all().count() as u32); // random_monster
+        let corpsenm = self.rn2(MonsterSpeciesId::all().count() as u32); // random_monster
+        self.remember_fake_object(at, otyp, Some(corpsenm as i32));
+    }
+
+    /// The map keeps the mark of a trapped door or box, a symbol that is
+    /// neither the terrain there nor a trap of the level.
+    // C: display.c map_trap
+    fn mark_trapped(&mut self, at: Coord, sym: usize) {
+        if !self.level.flags.hero_memory {
+            return;
+        }
+        let glyph = self.cmap_glyph(sym);
+        self.level.remembered_unseen.remove(&at);
+        self.level
+            .remember(at, glyph, Some(Posed::Furniture(sym as u32)));
+        let saw = self.level.last_seen.entry(at).or_default();
+        (saw.trap, saw.object) = (None, None);
     }
 }

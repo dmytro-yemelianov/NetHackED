@@ -1,0 +1,20 @@
+; iv-heart-on: The Heart of Ahriman turns its property on
+@turns
+@magic
+@role Barbarian
+@race human
+@gender male
+@align neutral
+@want (?i)float|ground|air
+@retry 5
+yn-default n
+setup
+set artifact a The_Heart_of_Ahriman
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+log off
+probe

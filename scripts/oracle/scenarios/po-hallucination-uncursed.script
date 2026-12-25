@@ -1,0 +1,17 @@
+; po-hallucination-uncursed: she drinks a uncursed potion of hallucination
+@turns
+@magic
+@want @peffect_hallucination potion\.c:705\b
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

@@ -39,7 +39,7 @@ spell-clairvoyance-hat	whole	2
 spell-clairvoyance-skilled	whole	3
 spell-cure-sickness	whole	3
 spell-cure-slime	whole	2
-spell-doors	differs Draw	3
+spell-doors	whole	6
 spell-fading	whole	8
 spell-fail	whole	12
 spell-fail-confused	whole	4
@@ -59,8 +59,8 @@ spell-learn-hard	whole	7
 spell-learn-lenses	whole	9
 spell-learn-novel	stub read_tribute	0
 spell-menu	whole	4
-spell-nodir	differs Draw	2
-spell-nodir-skilled	stub seffect_confuse_monster	2
+spell-nodir	whole	17
+spell-nodir-skilled	whole	7
 spell-protection	whole	9
 spell-protection-expert	whole	43
 spell-refuse-energy	whole	4

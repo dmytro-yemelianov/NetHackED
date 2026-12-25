@@ -7,7 +7,7 @@ dated section here.
 
 ## How to read
 
-`python3 scripts/plan/pipeline_metrics.py <session>/subagents [--since T] [--match TEXT] [--json] [--by-model]` prints one row
+`python3 scripts/plan/pipeline_metrics.py <session>/subagents [--since T] [--until T] [--match TEXT] [--json] [--by-model]` prints one row
 per agent: the agents of the session, the agents of workflows (`subagents/workflows/<run>/`, their workflow's
 name in front of the description) and one row `orchestrator` (the main session's own transcript, beside
 `subagents/`; `--no-main` leaves it out). Minutes unless said otherwise. Several session directories may
@@ -19,15 +19,18 @@ transcripts).
 - **model, full checks, crate tests, C logic map, read C, read docs, read code, edit, oracle, other**: where
   the active time went; the model's time before a tool call counts with that call.
 - **idle**: a gap of more than 10 minutes that nothing the agent did explains (a background command or a
-  test run of its own does). It is split by cause, in this order:
+  test run of its own does), and the time the Mac slept in any gap of more than 10 minutes. The sleep is taken
+  out first, as the cause **sleep**: from `Entering Sleep` to a full `Wake` in `pmset -g log` (a DarkWake does
+  not end it; on a machine without `pmset` there is none, and the log reaches only a few days back). The rest
+  of the gap is split by cause, in this order:
   - **limit**: the gap ends at or after a harness line about a usage limit (`rate_limit` or `overloaded`
     errors, "You've hit your ... limit", a resume prompt that says the limit has reset);
   - **bg**: a background command it started is still pending and never reported (also a command that
     someone stopped by hand: this column over-counts for a long session such as the orchestrator);
   - **msg**: the gap ends in a message from the coordinator or the user after the agent had stopped;
-  - **unexpl**: none of these (a machine asleep, a network that dropped).
-- **ws test runs, to 1st .rs edit, graph calls, tool calls**: whole-workspace test runs, active minutes before
-  the first edit of a `.rs` file, code-graph calls, all tool calls.
+  - **unexpl**: none of these (a network that dropped).
+- **ws test runs, to 1st .rs edit, tool calls**: whole-workspace test runs, active minutes before
+  the first edit of a `.rs` file, all tool calls.
 - **in, cache read, cache write, out**: tokens of the requests, each assistant message counted once by its id
   (the transcript writes one message as several lines). **peak ctx**: the largest request, input plus cache
   read plus cache write. **full rewrites**: requests whose cache write is more than half their context (the
@@ -688,3 +691,32 @@ At list prices, by `pipeline_metrics.py --since 2026-12-23T22:25 --by-model`, fr
 - **By model, the rows of the cut run come to Opus $100, Sonnet $18 and Haiku under 0.1.**
 - **Not measured: the orchestrator's share of M6c alone.** The cut at 09:15 UTC is the start of M7's first agent. Orchestrator work for M7 before that moment, and any M6c work after it, is in the wrong group. The orchestrator's model is blank in the table, so its share of the by-model line cannot be read off.
 - **Not measured: the wasm against the M6b figure.** The M6b section does not say which file it measured, so no comparison is made.
+
+## M7a, magic, to v0.14.0 (2026-12-24 to 2026-12-25)
+
+At list prices, by `pipeline_metrics.py --since 2026-12-24T09:15 --until 2026-12-25T02:22:33 --json`, from 09:15 UTC on 2026-12-24, where the window of the M6c section ends and the first agent of M7 began, to the merge of the milestone's pull request. One agent of M6c's metrics, started inside the window, is left out. The findings, cards and replays are by `gate_metrics.py v0.13.0 v0.14.0` with the plan of M7a.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| State inventories before the plan (Opus) | 2 | 5.6 | 11.4 | |
+| Plan review (Opus) | 4 | 5.0 | 11.0 | two finders and two refuters |
+| State and oracle, wave 0 (Sonnet) | 3 | 17.5 | 356.4 | Sim X1,X2 and Oracle O1 and O2 |
+| Port batches (Opus) | 6 | 138.5 | 872.1 | W1, C1, Q1 and G1, P1 and P2, S1, B1 |
+| Frontends F1 and the handbook H1 (Sonnet) | 2 | 9.0 | 103.8 | |
+| Gate 1 review, find and verify (Opus) | 9 | 11.8 | 27.3 | GR28 |
+| Repairs Y1 and Y2 (Opus) | 2 | 20.3 | 116.7 | the GR28 findings |
+| Final review, find and verify (Fable) | 6 | 39.4 | 86.1 | GR29 |
+| Repairs Y3 (Opus) and Y4 (Sonnet) | 2 | 6.8 | 85.8 | the GR29 findings |
+| Cleanup Z1 (Sonnet) | 1 | 2.3 | 39.1 | |
+| The orchestrator | 1 | 34.6 | 554.6 | cut at the merge; it was idle 61 minutes waiting for a message, 274 unexplained and 139 asleep |
+| Total | 38 | 290.5 | 2264.3 | Opus $221, Fable $39, Sonnet $31; cache write 47%, output 27%, cache read 26%, input under 0.1% |
+
+- **The six port batches cost $138.5 for 13,782 C lines, $10.0 per 1,000 lines and 136 output tokens per line.** By batch: W1 $7.3 per 1,000 lines, Q1 and G1 $7.6, P1 and P2 $8.9, S1 $9.5, C1 $10.5, and B1 $53.5 (467 lines of the ball and the last fields of state).
+- **The two reviews found 29 things, $1.76 each.** Gate 1 (Opus): 17 findings (2 high, 9 medium, 6 low), $11.8, $0.69 each. The final review (Fable): 12 findings (no high, 4 medium, 8 low), $39.4, $3.28 each. GR28-1 and GR28-11, the two high ones, were caught at gate 1.
+- **The repairs and the cleanup closed 30 findings for $29.3, $0.98 each.** Y1 7 ($1.17 each), Y2 10 ($1.21), Y3 8 ($0.62), Y4 4 ($0.45) and Z1 1 ($2.26). Two tracker rows that are the same defects as two rows of GR29 are not counted again.
+- **Of the recorded scenes, 1312 of 1379 replay whole (95.1%).** By table: B1 32 of 34, C1 119 of 129, G1 170 of 175, P1 127 of 133, P2 136 of 145, Q1 430 of 437, S1 74 of 78, W1 224 of 248. The tables did not exist at v0.13.0.
+- **The Mac slept in the night, and the sleep is its own idle cause now.** It took 673 minutes from the active time of five agents (the orchestrator, F1, H1, Y1 and Y2), 133 to 139 minutes each. An agent's active time is not comparable with a section written before this one if the Mac slept in it.
+- **The `#[test]` count went from 4460 to 4586, and `#[ignore` stayed at 3.** 41 tests were removed by name; the gate report lists each with its commit. No file was changed by both sides of more than half of the 35 merges in the range.
+- **Parity is 212 present, 265 partial, 64 missing and 2 unsure, of 543 rows.** At v0.13.0 it was 183, 270, 88 and 2.
+- **Not measured: the orchestrator's share of M7a alone.** Its row is one transcript for all the work in the window, the view's pull requests included if it worked on them.
+

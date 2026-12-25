@@ -6,7 +6,7 @@ use nethacked_data::mondata::{bigmonst, passes_walls, webmaker};
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::{Messages, UntrapLine};
-use nethacked_types::{Coord, TrapType, MAXULEV};
+use nethacked_types::{Coord, DamageType, TrapType, MAXULEV};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -43,11 +43,10 @@ impl SimulationWorld {
         blade(self.uwep()).or_else(|| blade(self.uswapwep().filter(|_| self.worn.twoweap)))
     }
 
-    /// C `u_wield_art(ART_STING) || attacks(AD_FIRE, wep)`: of artilist.h
-    /// only Fire Brand has FIRE for its attack.
+    /// C `u_wield_art(ART_STING) || attacks(AD_FIRE, wep)`.
+    // C: part of `untrap_prob` (trap.c), `disarm_holdingtrap` (trap.c)
     pub(super) fn web_artifact(&self, wep: &WeaponObj) -> bool {
-        let art = self.arena.items[wep.id].artifact_id.as_deref();
-        self.u_wield_art("ART_STING") || art == Some("ART_FIRE_BRAND")
+        self.u_wield_art("ART_STING") || self.attacks(DamageType::Fire, wep.id)
     }
 
     /// C `untrap_prob(ttmp)`: whether taking the trap at `at` apart fails.
@@ -77,7 +76,7 @@ impl SimulationWorld {
         }
         // Your own traps are better known than others.
         chance -= i32::from(madeby_u);
-        let ranger = self.role_named("Ranger");
+        let ranger = self.role_is(nethacked_data::RoleId::Ranger);
         if ranger && ttyp == TrapType::BearTrap && chance <= 3 {
             return false; // always succeeds
         }

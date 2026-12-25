@@ -1,0 +1,13 @@
+; ea-lichen: she eats a lichen corpse
+@turns
+@magic
+@want msg This lichen corpse
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

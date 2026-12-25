@@ -1,0 +1,15 @@
+; ea-old-2: she eats a jackal corpse
+@turns
+@magic
+@want @eatcorpse eat\.c:1945\b
+@retry 40
+yn-default n
+setup
+set rot a 100
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

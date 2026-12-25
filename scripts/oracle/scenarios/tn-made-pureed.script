@@ -1,0 +1,35 @@
+; tn-made-pureed: a tin of pureed newt
+@turns
+@magic
+@want (?i)pureed
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

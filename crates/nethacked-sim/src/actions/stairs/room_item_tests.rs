@@ -197,8 +197,7 @@ fn an_ice_boxs_corpse_is_of_the_level_and_keeps_no_timer() {
         w.ruleset = std::sync::Arc::new(rules);
         let (mut species, mut made) = (vec![("rn2", 1, 0)], "JACKAL");
         if genocided {
-            let name = w.ruleset.monster_by_id(jackal).unwrap().name.clone();
-            w.genocide_registry.genocided_species.insert(name);
+            w.genocide(jackal);
             // genocide sets G_NOCORPSE: 50 tries, then a human's corpse
             // (mkobj.c:900-911)
             let all = MonsterSpeciesId::LONG_WORM_TAIL.index() as i64;

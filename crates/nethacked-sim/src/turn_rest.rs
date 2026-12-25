@@ -15,6 +15,7 @@ use nethacked_types::{Alignment, Coord};
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
+use crate::wear::Slips;
 use crate::world::SimulationWorld;
 
 /// Where in the turn the question was asked: what C had still to do.
@@ -25,6 +26,8 @@ pub enum TurnStage {
     // not modelled: the rest of the asking monster's own `dochug`, which
     // runs before the answer (M7c)
     Monsters { left: Vec<ActorId>, can_move: bool },
+    /// do_wear.c `glibr`: what has still to slide off, then `nh_timeout`.
+    Slips { rest: Slips, wtcap: EncumbranceTier },
     /// timeout.c `nh_timeout`: its `u.uprops[]` loop from property `next`.
     /// `wtcap` is C's `mvl_wtcap`.
     Timeouts { next: usize, wtcap: EncumbranceTier },
@@ -145,6 +148,9 @@ impl SimulationWorld {
                 let can_move = self.movemon_pass(left, can_move, events);
                 self.attack.mon_moving = false;
                 return self.turn_loop(Some(can_move), moved, rest.owed, events);
+            }
+            TurnStage::Slips { rest, wtcap } => {
+                self.turn_from_slips(rest, wtcap, moved, events);
             }
             TurnStage::Timeouts { next, wtcap } => {
                 self.props_time_out(next, (wtcap, moved), events);

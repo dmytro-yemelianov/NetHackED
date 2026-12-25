@@ -13,6 +13,7 @@ use nethacked_types::BranchId;
 use serde::{Deserialize, Serialize};
 
 mod burn;
+mod burnt;
 mod queue;
 mod spots;
 pub use queue::*;
@@ -402,6 +403,12 @@ impl SimulationWorld {
                 }
                 (ObjectTimerKind::MeltIceAway, ObjectTimerTarget::Spot(at)) => {
                     self.melt_ice_away(at, timer.due as i64, &mut events);
+                }
+                (ObjectTimerKind::HatchEgg, ObjectTimerTarget::Active(id)) => {
+                    self.hatch_egg(id, timer.due, &mut events);
+                }
+                (ObjectTimerKind::BurnObject, ObjectTimerTarget::Active(id)) => {
+                    self.burn_object(id, timer.due, &mut events);
                 }
                 (ObjectTimerKind::ShrinkGlob, ObjectTimerTarget::Active(id)) => {
                     self.shrink_glob(id, timer.due as i64, &mut events);

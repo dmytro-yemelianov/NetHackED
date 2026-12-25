@@ -28,6 +28,7 @@ pub(crate) const SELL_NORMAL: i32 = 0;
 pub(crate) const SELL_DELIBERATE: i32 = 1;
 pub(crate) const SELL_DONTSELL: i32 = 2;
 pub(crate) const SHOP_DOOR_COST: i64 = 400;
+pub(crate) const SHOP_WALL_COST: i64 = 200;
 pub(crate) const SHOP_PIT_COST: i64 = 100;
 /// C hack.h `SHOP_BARS_COST`: cost of iron bars.
 pub(crate) const SHOP_BARS_COST: i64 = 300;
@@ -44,6 +45,7 @@ pub(crate) const COST_BURN: i32 = 9;
 pub(crate) const COST_NUTRLZ: i32 = 10;
 pub(crate) const COST_DSTROY: i32 = 11;
 pub(crate) const COST_BITE: i32 = 13;
+pub(crate) const COST_OPEN: i32 = 14;
 pub(crate) const COST_BRKLCK: i32 = 15;
 pub(crate) const COST_RUST: i32 = 16;
 pub(crate) const COST_ROT: i32 = 17;

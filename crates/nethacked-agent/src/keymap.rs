@@ -127,13 +127,17 @@ fn talk_or_travel_name(name: &str) -> Option<Command> {
     })
 }
 
-/// [`command_for_name`] of magic: the jump, the turning, the spell list.
+/// [`command_for_name`] of magic and items: the jump, the turning, the spell
+/// list, `#invoke`, `#terrain`, `#genocided`.
 fn magic_name(name: &str) -> Option<Command> {
     // typed: a command name a player or a client gives
     Some(match name {
         "jump" => Command::Jump,
         "turn" => Command::Turn,
         "showspells" => Command::KnownSpells,
+        "invoke" => Command::Invoke,
+        "terrain" => Command::Terrain,
+        "genocided" => Command::Genocided,
         _ => return None,
     })
 }

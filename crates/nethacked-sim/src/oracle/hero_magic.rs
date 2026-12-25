@@ -26,7 +26,7 @@ fn form_hp(w: &SimulationWorld) -> (i64, i64) {
 }
 
 /// The numbers among them, and those of `struct you` that X1 gave a field.
-pub(super) const NUMS4: [(&str, Get, Set); 13] = [
+pub(super) const NUMS4: [(&str, Get, Set); 14] = [
     ("mh", |w| form_hp(w).0, |w, v| w.hero.mh = v as i32),
     ("mhmax", |w| form_hp(w).1, |w, v| w.hero.mhmax = v as i32),
     (
@@ -84,6 +84,11 @@ pub(super) const NUMS4: [(&str, Get, Set); 13] = [
         "uinvulnerable",
         |w| w.gods.uinvulnerable.into(),
         |w, v| w.gods.uinvulnerable = v != 0,
+    ),
+    (
+        "umconf",
+        |w| w.hero.umconf.into(),
+        |w, v| w.hero.umconf = v as u32,
     ),
 ];
 

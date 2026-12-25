@@ -1,0 +1,15 @@
+; zd-down: she zaps the floor and makes a hole
+@turns
+@magic
+@want (?i)hole|fall|dig through
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn >
+key .
+log off
+probe

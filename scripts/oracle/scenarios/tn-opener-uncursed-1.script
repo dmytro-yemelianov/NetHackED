@@ -1,0 +1,23 @@
+; tn-opener-uncursed-1: she opens a tin with a uncursed tin opener
+@turns
+@magic
+@want @start_tin eat\.c:1750\b
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn b
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -12,37 +12,6 @@ use crate::world::SimulationWorld;
 const TRIES: usize = 1000;
 
 impl SimulationWorld {
-    /// C `oname(otmp, name, ONAME_LEVEL_DEF)`: the name of an artifact makes the object that
-    /// artifact, if it is of its type; one that is in the game already leaves the object
-    /// without a name.
-    // C: do_name.c oname
-    pub(super) fn oname_level_def(&mut self, otmp: ItemId, name: &str) {
-        let rules = std::sync::Arc::clone(&self.ruleset);
-        let otyp = self.otyp(otmp);
-        // typed: C compares the artifact's name with the file's (artifact.c:363, :381)
-        let called = |item| rules.item_by_id(item).is_some_and(|def| def.name == name);
-        let artifact = rules
-            .artifacts
-            .iter()
-            .find(|a| Some(a.base) == otyp && called(a.item));
-        let Some(artifact) = artifact else {
-            return self.oname(otmp, name);
-        };
-        if self.arena.items[otmp].artifact_id.is_some() {
-            return;
-        }
-        self.register_existing_artifacts();
-        let history = &mut self.arena.artifact_history;
-        if history.contains(&artifact.id) {
-            return;
-        }
-        // C's oname changes neither the enchantment nor the erosion, as mk_artifact does
-        let item = &mut self.arena.items[otmp];
-        let kept = (item.enchantment, item.erosion);
-        rules.christen_artifact(item, artifact, history);
-        (item.enchantment, item.erosion) = kept;
-    }
-
     /// C `Is_medusa_level(&u.uz)`.
     // C: dungeon.h Is_medusa_level
     pub(super) fn on_medusa_level(&self) -> bool {
@@ -80,7 +49,7 @@ impl SimulationWorld {
         let flags = MmFlags::NOCOUNTBIRTH | MmFlags::NOMSG;
         let was = self.makemon(Some(wastyp), None, flags, events)?;
         let to_golem = self.poly_when_stoned_ptr(self.ruleset.monsters.get(wastyp));
-        if self.mon_resists_elem(was, Prop::StoneRes) || to_golem {
+        if self.resists_elem(was, Prop::StoneRes) || to_golem {
             self.mongone(was, events);
             return None;
         }

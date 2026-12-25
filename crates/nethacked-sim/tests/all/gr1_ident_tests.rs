@@ -36,20 +36,20 @@ fn gone(w: &SimulationWorld, id: ItemId) -> bool {
     w.arena.items.get(id).is_none()
 }
 
-// ---- GR1-5: an effect the engine lacks names no type ----
+// ---- a scroll that burns does not "disappear" ----
 
+// C: read.c doread, seffect_fire
 #[test]
-fn a_scroll_without_an_effect_only_disappears() {
-    for kind in [K::SCR_AMNESIA, K::SCR_FOOD_DETECTION] {
-        let mut w = hero();
-        let scroll = carry(&mut w, kind, Buc::Uncursed);
-        assert_eq!(read(&mut w, scroll), [DISAPPEARS], "{kind:?}");
-        assert!(gone(&w, scroll) && !w.oc_name_known(kind), "{kind:?}");
-    }
-    // a scroll that burns or disintegrates does not "disappear"
+fn a_scroll_of_fire_burns_and_makes_itself_known() {
     let mut w = hero();
     let fire = carry(&mut w, K::SCR_FIRE, Buc::Uncursed);
-    assert_eq!(read(&mut w, fire), ["You read the scroll."]);
+    let lines = read(&mut w, fire);
+    let start = [
+        "You read the scroll.",
+        "The scroll erupts in a tower of flame!",
+    ];
+    assert_eq!(lines[..2], start);
+    assert!(gone(&w, fire) && w.oc_name_known(K::SCR_FIRE));
 }
 
 #[test]
@@ -70,29 +70,27 @@ fn a_blank_scroll_is_seen_to_be_blank() {
 #[test]
 fn a_confused_reader_gets_the_words_wrong() {
     let confused = "Being confused, you mispronounce the magic words...";
+    let strange = "You have a strange feeling for a moment, then it passes.";
     let mut w = hero();
     let scroll = carry(&mut w, K::SCR_FOOD_DETECTION, Buc::Uncursed);
     w.hero.afflictions.transient.confused = 50;
-    assert_eq!(read(&mut w, scroll), [DISAPPEARS, confused]);
+    assert_eq!(read(&mut w, scroll), [DISAPPEARS, confused, strange]);
 
     let mut w = hero();
     let scroll = carry(&mut w, K::SCR_FOOD_DETECTION, Buc::Uncursed);
     w.hero.afflictions.transient.confused = 50;
     w.hero.afflictions.transient.hallucinating = 50;
+    let normal = "You have a normal feeling for a moment, then it passes.";
     let trippy = "Being so trippy, you screw up...";
-    assert_eq!(read(&mut w, scroll), [DISAPPEARS, trippy]);
+    assert_eq!(read(&mut w, scroll), [DISAPPEARS, trippy, normal]);
 }
 
 #[test]
-fn a_potion_without_an_effect_says_what_c_says_of_nothing() {
-    let nothing = "You have a peculiar feeling for a moment, then it passes.";
+fn a_potion_says_what_c_says_and_is_known_by_it() {
     let lacking = "You have a strange feeling for a moment, then it passes.";
     let (un, cursed) = (Buc::Uncursed, Buc::Cursed);
     // (type, its curse, the line, whether the line gives the type away)
     let cases = [
-        (K::POT_BLINDNESS, un, nothing, false),
-        (K::POT_CONFUSION, un, nothing, false),
-        (K::POT_HALLUCINATION, un, nothing, false),
         (
             K::POT_INVISIBILITY,
             un,
@@ -101,23 +99,9 @@ fn a_potion_without_an_effect_says_what_c_says_of_nothing() {
         ),
         (K::POT_MONSTER_DETECTION, un, lacking, false),
         (K::POT_OBJECT_DETECTION, un, lacking, false),
-        (K::POT_SLEEPING, un, "You yawn.", true),
-        (K::POT_PARALYSIS, un, "You stiffen momentarily.", true),
         (K::POT_WATER, un, "This tastes like water.", true),
         (K::POT_OIL, un, "That was smooth!", true),
         (K::POT_OIL, cursed, "This tastes like castor oil.", true),
-        (
-            K::POT_SICKNESS,
-            un,
-            "Yecch!  This stuff tastes like poison.",
-            true,
-        ),
-        (
-            K::POT_BOOZE,
-            un,
-            "Ooph!  This tastes like liquid fire!",
-            false,
-        ),
         (
             K::POT_SEE_INVISIBLE,
             un,
@@ -145,13 +129,6 @@ fn a_potion_without_an_effect_says_what_c_says_of_nothing() {
         assert_eq!(quaff(&mut w, potion), [line], "{kind:?}");
         assert!(gone(&w, potion), "{kind:?}");
         assert_eq!(w.oc_name_known(kind), known, "{kind:?}");
-    }
-    // C has only the effect's own line for these, and the engine no effect
-    for (kind, buc) in [(K::POT_GAIN_ENERGY, un), (K::POT_ENLIGHTENMENT, un)] {
-        let mut w = hero();
-        let potion = carry(&mut w, kind, buc);
-        assert!(quaff(&mut w, potion).is_empty(), "{kind:?}");
-        assert!(gone(&w, potion) && !w.oc_name_known(kind), "{kind:?}");
     }
 }
 
@@ -206,9 +183,10 @@ fn a_blind_hero_pronounces_the_formula_of_a_scroll_she_saw() {
         lines
     };
     let gone = "As you pronounce the formula on it, the scroll disappears.";
-    assert_eq!(blind_read(K::SCR_FOOD_DETECTION), [gone]);
+    let strange = "You have a strange feeling for a moment, then it passes.";
+    assert_eq!(blind_read(K::SCR_FOOD_DETECTION), [gone, strange]);
     let fire = "You pronounce the formula on the scroll.";
-    assert_eq!(blind_read(K::SCR_FIRE), [fire]);
+    assert_eq!(blind_read(K::SCR_FIRE)[0], fire);
 }
 
 // ---- GR1-7: the end of timed blindness shows the pack ----
@@ -518,4 +496,43 @@ fn a_blank_spellbook_teaches_no_spell() {
     assert_eq!(read(&mut w, book), ["This spellbook is all blank."]);
     assert!(w.spells.spl_book.is_empty() && w.oc_name_known(K::SPE_BLANK_PAPER));
     assert!(w.conducts.illiterate());
+}
+
+// ---- what is written on a garment ----
+
+// C: read.c doread, erode_obj_text, hawaiian_design; objnam.c xname_flags
+#[test]
+fn a_garment_is_read_with_the_letters_it_has_left() {
+    let mut w = hero();
+    let smock = carry(&mut w, K::ALCHEMY_SMOCK, Buc::Uncursed);
+    w.arena.items[smock].obj.o_id = 10;
+    let whole = read(&mut w, smock);
+    assert_eq!(whole, ["It reads:", "\"Kiss the cook\"."]);
+    assert!(!w.conducts.illiterate());
+    // C's wipeout_text by o_id and the game: the same letters each time
+    w.arena.items[smock].erosion = 2;
+    let worn = read(&mut w, smock);
+    assert_ne!(worn, whole);
+    assert_eq!(read(&mut w, smock), worn);
+    w.end_game(
+        nethacked_sim::EndHow::Quit,
+        nethacked_sim::Killer::default(),
+    );
+    let text = worn[1].trim_end_matches('.');
+    assert!(w.xname_observe(smock).ends_with(text), "{text}");
+
+    let mut w = hero();
+    let shirt = carry(&mut w, K::HAWAIIAN_SHIRT, Buc::Uncursed);
+    let design = read(&mut w, shirt);
+    assert!(design[0].starts_with("The design features ") && design[0].ends_with(" background."));
+    assert!(w.conducts.illiterate());
+    let suit = carry(&mut w, K::LEATHER_ARMOR, Buc::Uncursed);
+    w.setworn(Some(suit), nethacked_sim::WornMask::W_ARM);
+    w.setworn(Some(shirt), nethacked_sim::WornMask::W_ARMU);
+    let turn = w.scheduler.turn;
+    let covered = "Your shirt is obscured by your suit.";
+    assert_eq!(read(&mut w, shirt), [covered]);
+    w.hero.afflictions.transient.blinded = 50;
+    assert_eq!(read(&mut w, shirt), ["You can't feel any Braille writing."]);
+    assert_eq!(w.scheduler.turn, turn);
 }

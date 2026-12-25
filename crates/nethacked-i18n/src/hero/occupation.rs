@@ -93,18 +93,23 @@ impl Messages {
     }
 
     /// C `fprefx` for a food ration: at most 200 nutrition hits the spot,
-    /// below 700 it satiates the stomach; `None` above.
-    pub fn food_ration_line(nutrition: i32, hallu: bool, locale: Locale) -> Option<&'static str> {
-        let uk = locale == Locale::Uk;
-        Some(match (nutrition, hallu, uk) {
-            (n, false, false) if n <= 200 => "This food really hits the spot!",
-            (n, true, false) if n <= 200 => "Oh wow, like, superior, man!",
-            (n, false, true) if n <= 200 => "Ця їжа справді те, що треба!",
-            (n, true, true) if n <= 200 => "Ого, чуваче, це просто супер!",
-            (n, _, false) if n < 700 => "This satiates your stomach!",
-            (n, _, true) if n < 700 => "Це вгамовує ваш шлунок!",
+    /// below 700 it satiates `stomach` (`body_part(STOMACH)`); `None` above.
+    pub fn food_ration_line(
+        nutrition: i32,
+        hallu: bool,
+        stomach: &str,
+        locale: Locale,
+    ) -> Option<String> {
+        let line = match (locale, nutrition, hallu) {
+            (Locale::En, ..=200, false) => "This food really hits the spot!",
+            (Locale::En, ..=200, true) => "Oh wow, like, superior, man!",
+            (Locale::Uk, ..=200, false) => "Ця їжа справді те, що треба!",
+            (Locale::Uk, ..=200, true) => "Ого, чуваче, це просто супер!",
+            (Locale::En, ..=699, _) => return Some(format!("This satiates your {stomach}!")),
+            (Locale::Uk, ..=699, _) => "Це вгамовує ваш голод!",
             _ => return None,
-        })
+        };
+        Some(line.into())
     }
 
     /// C `fprefx`'s feedback `pline("This %s is %s", xname, ...)`: cursed

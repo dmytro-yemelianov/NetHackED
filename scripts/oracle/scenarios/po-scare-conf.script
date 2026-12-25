@@ -1,0 +1,19 @@
+; po-scare-conf: confused scare monster
+@turns
+@magic
+@want (?i)laughter|wailing|sound
+@retry 3
+yn-default n
+setup
+set confused 100
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

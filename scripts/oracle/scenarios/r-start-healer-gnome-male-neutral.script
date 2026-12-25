@@ -1,0 +1,12 @@
+; r-start-healer-gnome-male-neutral: a new neutral male gnome Healer
+@turns
+@magic
+@role Healer
+@race gnome
+@gender male
+@align neutral
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

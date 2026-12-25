@@ -21,6 +21,7 @@ import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 DATA = nhv.data_dir(ROOT)
 OUT = ROOT / "crates" / "nethacked-data" / "src" / "generated"
 TYPES_OUT = ROOT / "crates" / "nethacked-types" / "src" / "generated"
+CORE_OUT = ROOT / "crates" / "nethacked-core" / "src" / "generated"
 
 
 def die(msg):
@@ -298,25 +299,6 @@ def item_skill(o):
     return f"    Some(({rs(o['skill'])}, {str(o.get('skill_is_ammo', False)).lower()})),\n"
 
 
-# C: artifact.c set_artifact_intrinsic: `defn.adtyp` and each `spfx` with its property
-ARTI_DEFN = {"fire": "FireRes", "cold": "ColdRes", "elec": "ShockRes", "magm": "Antimagic", "disn": "DisintRes",
-             "drst": "PoisonRes", "drli": "DrainRes"}
-ARTI_SPFX = {"search": "Searching", "esp": "Telepat", "stlth": "Stealth", "regen": "Regeneration",
-             "tctrl": "TeleportControl", "eregen": "EnergyRegeneration", "hspdam": "HalfSpdam", "hphdam": "HalfPhdam",
-             "reflect": "Reflecting", "protect": "Protection"}
-
-
-def artifact_worn_props(a):
-    ad = a.get("defense", {}).get("ad")
-    out = [ARTI_DEFN[ad]] if ad in ARTI_DEFN else []
-    out += [ARTI_SPFX[s] for s in a["spfx"] if s in ARTI_SPFX]
-    if "warn" in a["spfx"]:  # spec_m2: SPFX_DFLAG2 warns of one kind only
-        out.append("WarnOfMon" if "dflag2" in a["spfx"] else "Warning")
-    if a["id"] == "SUNSWORD":
-        out.append("BlndRes")
-    return out
-
-
 # C: include/artifact.h SPFX_*: each `spfx` word's bit
 SPFX_BIT = {"nogen": 0x1, "restr": 0x2, "intel": 0x4, "speak": 0x8, "seek": 0x10, "warn": 0x20, "attk": 0x40,
             "defn": 0x80, "drli": 0x100, "search": 0x200, "behead": 0x400, "halres": 0x800, "esp": 0x1000,
@@ -326,21 +308,41 @@ SPFX_BIT = {"nogen": 0x1, "restr": 0x2, "intel": 0x4, "speak": 0x8, "seek": 0x10
 ARTI_ALIGN = {1: "Lawful", 0: "Neutral", -1: "Chaotic", -128: "Unaligned"}
 
 
+# C `AD_*` of artilist[]'s attacks, as `DamageType` names them
+ARTI_AD = {"phys": "Phys", "fire": "Fire", "cold": "Cold", "elec": "Elec", "drli": "DrainLife", "stun": "Stun",
+           "drst": "DrainStr", "blnd": "Blind", "magm": "MagicMissile", "were": "Lycanthropy"}
+
+
+def render_artifact_powers(arts):
+    """The rest of C's artilist[] row of each artifact."""
+    def attack(a):
+        return f"Some(ArtiAttack {{ ad: DamageType::{ARTI_AD[a['ad']]}, n: {a['n']}, d: {a['d']} }})" if a else "None"
+
+    def word(s):
+        return f"Some({rs(s)}.to_owned())" if s else "None"
+    arms = ""
+    for a in arts:
+        targets = a.get("targets", [])
+        assert len(targets) <= 1, a["id"]
+        arms += (f"        {rs('ART_' + a['id'])} => ArtifactPowers {{ attack: {attack(a.get('attack'))}, "
+                 f"defense: {attack(a.get('defense'))}, carried: {attack(a.get('carried'))}, "
+                 f"cspfx: {sum(SPFX_BIT[x] for x in a.get('cspfx', [])):#x}, targets: {word(targets[0] if targets else None)}, "
+                 f"invoke: {word(a.get('invoke'))}, cost: {a['cost']}, color: {word(a.get('color'))} }},\n")
+    return ("\n/// The rest of C `artilist[]`'s row of the artifact `id`.\n// C: artilist.h artilist\n"
+            "pub fn artifact_powers(id: &str) -> ArtifactPowers {\n    match id {\n" + arms
+            + "        _ => ArtifactPowers::default(),\n    }\n}\n")
+
+
 def render_artifacts(arts):
     rows = []
     for a in arts:
         role = "Some(" + rs(a["role"]) + ")" if a.get("role") else "None"
         rows.append(f"    ({rs('ART_' + a['id'])}, ItemKindId::ART_{a['id']}, ItemKindId::{a['base']}, {str('nogen' in a['spfx']).lower()}, {a['gen_spe']}, {a['gift_value']}, {role}, {str(a['id'] == 'GRIMTOOTH').lower()}),\n")
-    worn = ("\n/// The properties an artifact confers in its slot by `defn` and `spfx`\n"
-            "/// (C: artifact.c set_artifact_intrinsic of a mask other than `W_ART`).\n"
-            "pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[\n"
-            + "".join(f"    ({rs('ART_' + a['id'])}, &[{', '.join('Prop::' + x for x in props)}]),\n"
-                      for a in arts if (props := artifact_worn_props(a))) + "];\n")
     marks = ("\n/// C `artilist[]`'s `spfx`, `alignment` and `race`.\n"
              "pub const ARTIFACT_MARKS: &[(&str, u64, Alignment, Option<&str>)] = &[\n"
              + "".join(f"    ({rs('ART_' + a['id'])}, {sum(SPFX_BIT[x] for x in a['spfx']):#x}, "
                        f"Alignment::{ARTI_ALIGN[a['alignment']]}, {opt(a.get('race'))}),\n" for a in arts) + "];\n")
-    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn + marks
+    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + marks + render_artifact_powers(arts)
 
 
 def render_class_probs(tables):
@@ -376,6 +378,77 @@ def role_spells(r):
     return (f"RoleSpells {{ spelbase: {r['spell_base']}, spelheal: {r['spell_heal']}, spelshld: {r['spell_shield']}, "
             f"spelarmr: {r['spell_armor']}, spelstat: SpellStat::{stat}, "
             f"spelspec: Some(ItemKindId::{r['spell_special']}), spelsbon: {r['spell_special_bonus']} }}")
+
+
+# The Rust spelling of a role's variant where it differs from C's `name.m`.
+ROLE_VARIANT = {"Archeologist": "Archaeologist"}
+RACE_ALLOW = {"mh_human": "Human", "mh_elf": "Elf", "mh_dwarf": "Dwarf", "mh_gnome": "Gnome", "mh_orc": "Orc"}
+GENDER_ALLOW = {"role_male": "Male", "role_female": "Female"}
+ALIGN_ALLOW = {"role_lawful": "Lawful", "role_neutral": "Neutral", "role_chaotic": "Chaotic"}
+
+
+def role_variant(r):
+    return ROLE_VARIANT.get(r["name"], r["name"].replace(" ", ""))
+
+
+def allow_lists(entry):
+    def pick_of(table, ty):
+        return "&[" + ", ".join(f"{ty}::{v}" for k, v in table.items() if k in entry["allow"]) + "]"
+
+    return (f"Allowed {{ races: {pick_of(RACE_ALLOW, 'RaceId')}, genders: {pick_of(GENDER_ALLOW, 'Gender')}, "
+            f"aligns: {pick_of(ALIGN_ALLOW, 'Alignment')} }}")
+
+
+def render_role_ids(roles, races):
+    """`RoleId` in C's `roles[]` order and each role's and race's `allow` mask."""
+    ids = [role_variant(r) for r in roles]
+    out = HEADER + "\n/// NetHack's player roles, in C's `roles[]` order.\n"
+    out += "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]\n"
+    out += '#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]\npub enum RoleId {\n'
+    out += "".join(f"    {i},\n" for i in ids) + "}\n\n"
+    out += "impl RoleId {\n    /// Every role, in C's order.\n"
+    out += f"    pub const ALL: [RoleId; {len(ids)}] = [\n" + "".join(f"        RoleId::{i},\n" for i in ids) + "    ];\n\n"
+    out += "    /// C `roles[].allow`.\n    pub fn allowed(self) -> Allowed {\n        match self {\n"
+    out += "".join(f"            RoleId::{i} => {allow_lists(r)},\n" for i, r in zip(ids, roles))
+    out += "        }\n    }\n}\n\n"
+    out += "impl RaceId {\n    /// C `races[].allow`.\n    pub fn allowed(self) -> Allowed {\n        match self {\n"
+    out += "".join(f"            RaceId::{r['id'].title()} => {allow_lists(r)},\n" for r in races)
+    out += "        }\n    }\n}\n\n"
+    out += "/// C `urole.mnum`: the monster that stands for a hero of the role.\n// C: role.c roles\n"
+    out += "pub fn role_monster(role: RoleId) -> crate::monsters::MonsterSpeciesId {\n"
+    out += "    use crate::monsters::MonsterSpeciesId as M;\n    match role {\n"
+    out += "".join(f"        RoleId::{i} => M::{r['monster']},\n" for i, r in zip(ids, roles))
+    return out + "    }\n}\n"
+
+
+def render_quest_table(roles, arts, monsters):
+    """What each role's quest names: its leader, nemesis, guardian and artifact."""
+    art = {a["id"]: a["name"] for a in arts}
+    mon = {m["id"]: m.get("name") or m["names"]["neutral"] for m in monsters}
+    out = HEADER + "\n/// C `roles[]`: (role, leader, nemesis, artifact, homebase, intermed, guardian).\n"
+    out += "pub(super) static QUEST_TABLE: &[[&str; 7]] = &[\n"
+    for r in roles:
+        cells = [r["name"], mon[r["leader"]], mon[r["nemesis"]], art[r["quest_artifact"]],
+                 r["homebase"], r["intermed"], mon[r["guardian"]]]
+        out += "    [" + ", ".join(rs(c) for c in cells) + "],\n"
+    return out + "];\n"
+
+
+def render_pantheons(roles):
+    """C `roles[]`'s gods; a leading `_` marks a goddess. The Priest has none."""
+    out = HEADER + "\nuse crate::roles::RoleId;\n\n/// C `lgod`, `ngod`, `cgod` of each role that has them.\n"
+    out += "pub(super) fn god_names(role: RoleId) -> Option<[&'static str; 3]> {\n    match role {\n"
+    for r in roles:
+        gods = [g.removeprefix("_") for g in r["gods"]]
+        value = "None" if not any(gods) else "Some([" + ", ".join(rs(g) for g in gods) + "])"
+        out += f"        RoleId::{role_variant(r)} => {value},\n"
+    out += "    }\n}\n\n/// Which of them has C's leading `_`, a goddess: lawful, neutral, chaotic.\n"
+    out += "pub(super) fn goddesses(role: RoleId) -> [bool; 3] {\n    match role {\n"
+    for r in roles:
+        if any(g.startswith("_") for g in r["gods"]):
+            flags = ", ".join("true" if g.startswith("_") else "false" for g in r["gods"])
+            out += f"        RoleId::{role_variant(r)} => [{flags}],\n"
+    return out + "        _ => [false; 3],\n    }\n}\n"
 
 
 def render_roles(roles, races):
@@ -1005,6 +1078,9 @@ def main():
         "monsters.rs": render_monsters(load("monsters.toml", "monster"), colors),
         "commands.rs": render_commands(load("commands.toml", "command"), load("directions.toml", "direction")),
         "roles.rs": render_roles(load("roles.toml", "role"), load("races.toml", "race")),
+        "role_ids.rs": render_role_ids(load("roles.toml", "role"), load("races.toml", "race")),
+        "pantheons.rs": render_pantheons(load("roles.toml", "role")),
+        CORE_OUT / "quest_table.rs": render_quest_table(load("roles.toml", "role"), arts, load("monsters.toml", "monster")),
         "items.rs": render_items(load("objects.toml", "object"), load("artifacts.toml", "artifact"), colors,
                                  {s["id"]: v for s, v in zip(skills, skill_variants(skills).values())})
         + render_class_probs(load("class_probs.toml", "class_probs")),
@@ -1042,7 +1118,7 @@ def main():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
     if stale:
-        die("stale: " + ", ".join(stale) + " (run scripts/extract/gen_rust.py)")
+        die("stale: " + ", ".join(map(str, stale)) + " (run scripts/extract/gen_rust.py)")
     print("generated:", ", ".join(Path(n).name for n in files))
 
 

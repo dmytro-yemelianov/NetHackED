@@ -1,0 +1,22 @@
+; lt-candles-age3: three tallow candles with 3 turns left
+@turns
+@magic
+@want msg .*(consumed|flames? die|is consumed|candles)
+yn-default n
+setup
+set fuel a 3
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

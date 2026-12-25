@@ -58,6 +58,14 @@ impl Messages {
         }
     }
 
+    /// C `missum` (uhitm.c): a Monk who would have hit without her suit.
+    pub fn armor_is_cumbersome(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Your armor is rather cumbersome...",
+            Locale::Uk => "Ваш обладунок таки заважкий...",
+        }
+    }
+
     /// C `missum` (uhitm.c:5209, 5211): "You miss the jackal.", "You miss
     /// it."; `who` is `mon_nam`, or [`crate::monnam::unseen_monster`].
     pub fn you_miss(who: &str, locale: Locale) -> String {

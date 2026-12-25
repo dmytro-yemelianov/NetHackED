@@ -68,17 +68,24 @@ fn kicking_uk(what: &str) -> String {
     format!("копняк: {known}")
 }
 
-/// A killer name of the forms the sim builds around a name, in Ukrainian;
-/// `None` for any other. No commas: the end line makes them semicolons.
-pub(super) fn composite_uk(name: &str) -> Option<String> {
-    // C end.c done_in_by: an invisible, distorted or named monster
-    let built = crate::monster_lines::named_killer_uk(name)
-        .or_else(|| crate::monster_lines::dig_killer_uk(name))
-        .or_else(|| super::polyself::unhealthy_form_uk(name))
-        .or_else(|| name.strip_prefix("kicking ").map(kicking_uk));
-    if built.is_some() {
-        return built;
+/// What turned her to stone at the table: C eat.c `cprefx`'s "tasting <who> meat",
+/// apply.c `use_tinning_kit`'s "trying to tin <corpse> without gloves".
+fn meat_uk(name: &str) -> Option<String> {
+    let tasted = (name.strip_prefix("tasting ")).and_then(|n| n.strip_suffix(" meat"));
+    if let Some(mon) = tasted {
+        let mon = t_monster(&mon.to_lowercase(), Locale::Uk);
+        return Some(format!("проба м'яса: {mon}"));
     }
+    let tinned = name.strip_prefix("trying to tin ")?;
+    let corpse = tinned.strip_suffix(" without gloves")?;
+    Some(format!(
+        "консервування без рукавичок: {}",
+        object_uk(corpse)
+    ))
+}
+
+/// What it was fatal to touch or hold, in Ukrainian.
+fn holding_uk(name: &str) -> Option<String> {
     // C dothrow.c:146, wield.c:150, invent.c:4357
     for (verb, uk) in [
         ("throwing ", "кидання"),
@@ -91,6 +98,28 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
         if let Some(inner) = inner {
             return Some(format!("{uk} голими руками: {}", object_uk(inner)));
         }
+    }
+    // C artifact.c touch_artifact, retouch_object
+    for (verb, uk) in [("touching ", "дотик"), ("handling ", "тримання")] {
+        if let Some(inner) = name.strip_prefix(verb) {
+            return Some(format!("{uk}: {}", object_uk(inner)));
+        }
+    }
+    None
+}
+
+/// A killer name of the forms the sim builds around a name, in Ukrainian;
+/// `None` for any other. No commas: the end line makes them semicolons.
+pub(super) fn composite_uk(name: &str) -> Option<String> {
+    // C end.c done_in_by: an invisible, distorted or named monster
+    let built = crate::monster_lines::named_killer_uk(name)
+        .or_else(|| crate::monster_lines::dig_killer_uk(name))
+        .or_else(|| super::polyself::unhealthy_form_uk(name))
+        .or_else(|| name.strip_prefix("kicking ").map(kicking_uk))
+        .or_else(|| holding_uk(name))
+        .or_else(|| meat_uk(name));
+    if built.is_some() {
+        return built;
     }
     // C eat.c:670 eat_brains: a Rider's brain
     if let Some(rider) = name.strip_prefix("unwisely ate the brain of ") {

@@ -1,0 +1,42 @@
+; af-claw-silver: as a monster with claws and a silver ring
+@turns
+@magic
+@want @special_dmgval weapon\.c:412\b
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+yn l
+key #
+ext polyself
+line owlbear
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

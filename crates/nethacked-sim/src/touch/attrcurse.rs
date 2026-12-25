@@ -44,11 +44,12 @@ impl SimulationWorld {
         self.clear_intrinsic(prop, INTRINSIC);
         match prop {
             Prop::Telepat if self.blind() && !self.blind_telepat() => {
-                // not modelled: see_monsters(), can't sense mons anymore (M8)
+                self.see_monsters(events); // can't sense mons anymore!
             }
             Prop::SeeInvis if !self.see_invisible() => {
-                // not modelled: set_mimic_blocking, see_monsters and newsym of
-                // her own square, the display (M8)
+                // not modelled: set_mimic_blocking and newsym of her own
+                // square, the display (M8)
+                self.see_monsters(events);
             }
             _ => {}
         }

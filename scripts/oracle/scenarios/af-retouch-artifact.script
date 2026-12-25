@@ -1,0 +1,22 @@
+; af-retouch-artifact: Grayswandir leaves a werewolf's hand
+@turns
+@magic
+@want (?i)sear|burn|evade|can no longer|silver
+@retry 5
+yn-default n
+setup
+set artifact a Grayswandir
+identify
+probe
+log on
+key w
+yn a
+key #
+ext polyself
+line imp
+key m
+key .
+key m
+key .
+log off
+probe

@@ -106,7 +106,7 @@ impl SimulationWorld {
     // C: mon.c isspecmon
     pub(crate) fn isspecmon(&self, mon: ActorId) -> bool {
         let m = &self.arena.actors[mon];
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         m.mon.isshk
             || m.mon.ispriest
             || m.mon.isgd
@@ -216,7 +216,7 @@ impl SimulationWorld {
         if self.rn2(3) == 0 {
             // quest guardians, but not the own role's
             let n = M::STUDENT.0 + self.rn2(u32::from(M::APPRENTICE.0 - M::STUDENT.0 + 1)) as u16;
-            let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+            let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
             let m = self.species_index(M(n));
             return m.filter(|m| {
                 !self.ruleset.monsters[*m]

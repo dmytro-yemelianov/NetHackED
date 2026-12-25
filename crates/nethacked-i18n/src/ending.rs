@@ -71,8 +71,8 @@ fn ends(how: usize, locale: Locale) -> &'static str {
 }
 
 impl Messages {
-    /// C `end.c disclose` and `insight.c list_vanquished`, `list_genocided`:
-    /// the questions by `disclose` option letter (`i a v g c o`).
+    /// C `end.c disclose` and `insight.c list_vanquished`: the questions by
+    /// `disclose` option letter (`i a v c o`).
     pub fn disclose_question(key: char, locale: Locale) -> &'static str {
         match (key, locale) {
             ('i', Locale::En) => "Do you want your possessions identified?",
@@ -81,8 +81,6 @@ impl Messages {
             ('a', Locale::Uk) => "Бажаєте переглянути свої характеристики?",
             ('v', Locale::En) => "Do you want an account of creatures vanquished?",
             ('v', Locale::Uk) => "Бажаєте переглянути перелік переможених істот?",
-            ('g', Locale::En) => "Do you want a list of species genocided?",
-            ('g', Locale::Uk) => "Бажаєте переглянути перелік винищених видів?",
             ('c', Locale::En) => "Do you want to see your conduct?",
             ('c', Locale::Uk) => "Бажаєте переглянути свої обітниці?",
             (_, Locale::En) => "Do you want to see the dungeon overview?",
@@ -286,21 +284,6 @@ impl Messages {
             (3, Locale::En) => "thrice".into(),
             (_, Locale::En) => format!("{n} times"),
             (_, Locale::Uk) => uk_n(n, "раз", "рази", "разів"),
-        }
-    }
-
-    /// C `insight.c list_genocided`: the title and the total.
-    pub fn genocided_title(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "Genocided species:",
-            Locale::Uk => "Винищені види:",
-        }
-    }
-
-    pub fn genocided_total(n: i64, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("{n} species genocided."),
-            Locale::Uk => format!("Винищено {}.", uk_n(n, "вид", "види", "видів")),
         }
     }
 

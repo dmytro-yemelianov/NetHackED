@@ -22,7 +22,8 @@ impl SimulationWorld {
         Whose {
             carried: item.location == ItemLocation::CarriedBy(self.player_id),
             quest_artifact: artifact.is_some_and(|a| a >= K::ART_ORB_OF_DETECTION),
-            overworld_eyes: artifact == Some(K::ART_EYES_OF_THE_OVERWORLD),
+            overworld_eyes: artifact == Some(K::ART_EYES_OF_THE_OVERWORLD)
+                && !self.undiscovered_artifact("ART_EYES_OF_THE_OVERWORLD"),
         }
     }
 

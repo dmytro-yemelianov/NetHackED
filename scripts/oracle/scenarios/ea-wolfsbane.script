@@ -1,0 +1,25 @@
+; ea-wolfsbane: she eats sprig of wolfsbane
+@turns
+@magic
+@want This sprig of wolfsbane is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

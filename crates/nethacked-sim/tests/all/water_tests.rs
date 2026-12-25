@@ -21,7 +21,7 @@ use rand_chacha::ChaCha8Rng;
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 /// The traces of the card that agree to their end.
-const AGREE: [&str; 16] = [
+const AGREE: [&str; 17] = [
     "lava-drop",
     "water-acid",
     "water-crawl-out",
@@ -38,6 +38,7 @@ const AGREE: [&str; 16] = [
     "ice-freeze",
     "ice-fire",
     "ice-fire-trap",
+    "lava-pack",
 ];
 
 const BONES: &str = "the death's can_make_bones rn2(1) (bones.c, M8)";
@@ -45,18 +46,15 @@ const TIP: &str = "the tip that C gives once, svc.context.tips (M8)";
 const CUT: &str = "the trace ends inside the loop of start_melt_ice_timeout";
 
 const DRAW_1: &str = "C made 1 draws Rust did not";
-const EXERCISE: &str = "at exercise attrib.c:509";
-const LIT: &str = "the oil that catches fire in the lava, catch_lit (M7)";
 
 /// The other traces: exactly the commands that agree, a word of the difference
 /// that ends the replay, and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 6] = [
+const STOPS: [(&str, usize, &str, &str); 5] = [
     ("lava-boulder", 2, "(Tip: use 'm' prefix", TIP),
     ("water-drown", 3, DRAW_1, BONES),
     ("lava-walk-in", 0, DRAW_1, BONES),
     ("lava-sink", 13, DRAW_1, BONES),
-    ("lava-pack", 1, EXERCISE, LIT),
     ("water-freeze", 0, "ice.rs", CUT),
 ];
 
@@ -412,6 +410,7 @@ fn what_is_dropped_in_water_gets_wet() {
 fn under_water_and_in_the_wall_of_water() {
     let under = ["But you aren't drowning.", "You touch bottom."];
     let mut w = beside(Tile::Pool);
+    one_hero::dice(&mut w, 1);
     grant(&mut w, Prop::MagicalBreathing);
     let said = walk_east(&mut w);
     let falls = ["You fall into the pool of water.", FALLS[1]];

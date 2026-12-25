@@ -1,0 +1,14 @@
+; ea-acid: she eats a acid blob corpse
+@turns
+@magic
+@want @eatcorpse eat\.c:1929\b
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

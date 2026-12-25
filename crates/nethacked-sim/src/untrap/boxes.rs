@@ -101,7 +101,7 @@ impl SimulationWorld {
             self.exercise(Attr::Wis, true, events);
         }
         let prompt = Messages::disarm_it_question(loc).to_string();
-        self.ask_untrap(prompt, UntrapStage::DisarmBox { b });
+        self.ask_untrap(prompt, UntrapStage::DisarmBox { b }, force);
     }
 
     /// C `chest_trap(obj, bodypart, disarm)`: the trap of a box that the hero

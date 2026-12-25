@@ -10,21 +10,36 @@ import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
-import { forgetSeed, makeSession, startClock, packBytes } from './start.js';
-import { fpCommand, fpDying, fpHallKey, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { forgetSeed, startClock, packBytes } from './start.js';
+import { choiceBegun, choiceDrop, choiceKey, choicePet, choiceRole, choiceSession } from './choice.js';
+import { fpCommand, fpDying, fpHallKey, fpHallShown, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
 import { soundKey } from './sound.js';
 import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
 import { panelToggle } from './panel.js';
 import { helpKey, helpOpen, helpStart, helpToggle } from './help.js';
 
-async function newGame(roleIdx) {
+// The hall has taken a hero.
+function takeHero(i) {
+  choiceRole(ROLES[i][0]);
+  draw();
+}
+
+let starting = false; // the choice is made and the ruleset is on its way
+
+async function startGame() {
+  starting = true;
   try {
-    state.session = makeSession(roleIdx, await packBytes());
-  } catch (e) {
-    state.session = makeSession(roleIdx, null);
-    state.message = STR.packFail(e.message || e);
-    state.packLabel = '';
+    try {
+      state.session = choiceSession(await packBytes());
+      state.message = '';
+    } catch (e) {
+      state.session = choiceSession(null);
+      state.message = STR.packFail(e.message || e);
+      state.packLabel = '';
+    }
+  } finally {
+    starting = false;
   }
   forgetSeed();
   // Dev mode (`?dev=1`) allows the `stage` action: session.step('stage', json).
@@ -33,10 +48,12 @@ async function newGame(roleIdx) {
   state.over = null;
   state.messages = [];
   state.prev = null;
+  state.pickMessage = '';
   const clock = startClock(state.session);
   const lines = state.message ? clock : [...JSON.parse(state.session.welcomeJson()), ...clock];
   if (lines.length) greet(lines);
   state.mode = 'play';
+  draw();
 }
 
 // F2 / F3 / F4: display system, palette, visual effects (pixel renderer only).
@@ -87,6 +104,7 @@ function continueGame(name) {
     const bytes = readSave(name);
     const r = wasm.restoreSave(bytes);
     forgetSave(name);
+    choiceDrop();
     state.session = r.take();
     if (params.get('dev') === '1') state.session.setDev(true);
     setEndContext(state.session);
@@ -102,16 +120,19 @@ function continueGame(name) {
   }
 }
 
+// A key of the start screen: a saved game, the pet, else the choice of a character. `p` changes
+// the pet before the questions, as the hall's line says. A question the hall hides takes no key.
 function pickKey(key) {
-  state.pickMessage = '';
-  if (key === 'p') {
+  if (starting) return;
+  if (key === '=' || (key === 'p' && !choiceBegun())) {
     state.pet = (state.pet + 1) % PETS.length;
+    choicePet();
     return;
   }
   const at = key.charCodeAt(0) - 49;
   if (key.length === 1 && at >= 0 && at < saves().length) return continueGame(saves()[at]);
-  const i = key === '*' ? Math.floor(Math.random() * ROLES.length) : key.charCodeAt(0) - 97;
-  if (i >= 0 && i < ROLES.length && key.length === 1) newGame(i).then(draw);
+  if (fpHallShown()) return;
+  if (choiceKey(key)) startGame();
 }
 
 function openHelp(pages) {
@@ -188,7 +209,7 @@ function onKey(e) {
     if (!e.repeat) window_(draw);
     return;
   }
-  if (state.mode === 'pick' && !e.ctrlKey && !e.metaKey && !e.altKey && fpHallKey(latinKey(e), newGame, draw)) {
+  if (state.mode === 'pick' && !e.ctrlKey && !e.metaKey && !e.altKey && fpHallKey(latinKey(e), takeHero, draw)) {
     e.preventDefault();
     return;
   }
@@ -239,7 +260,7 @@ const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
 splashStart(draw);
 draw();
-fpStart(draw, newGame);
+fpStart(draw, takeHero);
 helpStart(draw);
 const handbook = document.getElementById('handbook-link');
 handbook.textContent = STR.handbook;

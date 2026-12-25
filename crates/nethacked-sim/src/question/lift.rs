@@ -33,6 +33,7 @@ impl LiftQuestion {
             kind: QuestionKind::YesNoQuit,
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }

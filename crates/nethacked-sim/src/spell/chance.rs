@@ -8,7 +8,7 @@ use nethacked_data::{ItemKindId as K, Material, RoleId};
 use nethacked_i18n::{CasterLine, Messages};
 use nethacked_types::{Skill, SkillLevel};
 
-use super::{spell_skilltype, KEEN};
+use super::KEEN;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -53,13 +53,13 @@ impl SimulationWorld {
     pub(crate) fn role_spells(&self) -> RoleSpells {
         match self.role_id.and_then(|r| self.ruleset.role(r)) {
             Some(role) => role.spells,
-            None => role_stats(&self.role_name).map_or_else(RoleSpells::default, |r| r.spells),
+            None => role_stats(self.role_name()).map_or_else(RoleSpells::default, |r| r.spells),
         }
     }
 
     /// C `P_SKILL(spell_skilltype(otyp))`.
     pub(crate) fn spell_skill(&self, otyp: K) -> SkillLevel {
-        let skill: Option<Skill> = spell_skilltype(otyp);
+        let skill: Option<Skill> = self.spell_skilltype(otyp);
         skill.map_or(SkillLevel::Restricted, |s| self.hero.skills.level(s))
     }
 
@@ -291,7 +291,7 @@ impl SimulationWorld {
         let metal = |obj: Option<ItemId>| obj.is_some_and(|o| self.is_metallic(o));
         let robe = worn(ArmorSlot::Cloak).and_then(|c| self.otyp(c)) == Some(K::ROBE);
         // Knights don't get metal armor penalty for clerical spells
-        let cleric = spell_skilltype(otyp) == Some(Skill::ClericSpell);
+        let cleric = self.spell_skilltype(otyp) == Some(Skill::ClericSpell);
         let paladin_bonus = self.role_is(RoleId::Knight) && cleric;
 
         let mut splcaster = urole.spelbase;
@@ -328,7 +328,7 @@ impl SimulationWorld {
 
     /// C `is_metallic(obj)`: iron to mithril.
     // C: objclass.h is_metallic
-    fn is_metallic(&self, obj: ItemId) -> bool {
+    pub(crate) fn is_metallic(&self, obj: ItemId) -> bool {
         let of = self.otyp(obj).map(|k| self.oc_material(k));
         of.is_some_and(|m| (Material::Iron..=Material::Mithril).contains(&m))
     }

@@ -6,7 +6,7 @@ use nethacked_data::ObjIdx;
 use nethacked_data::{item_skill_id, ItemKindId as K, MonsterSound, MonsterSpeciesId as M};
 use nethacked_i18n::grammar::cap_the;
 use nethacked_types::generated::grammar::SIR_TERRY_NOVELS;
-use nethacked_types::{Buc, ItemClass};
+use nethacked_types::{Buc, ItemClass, ONAME_WISH};
 
 use super::make::Making;
 use super::TinContents;
@@ -18,9 +18,9 @@ use crate::world::SimulationWorld;
 pub(crate) const WT_IRON_BALL_INCR: u32 = 160;
 
 impl SimulationWorld {
-    /// All that follows the species.
+    /// All that follows the species. `false`: the artifact is denied her.
     // C: objnam.c readobjnam
-    pub(super) fn wished_state(&mut self, w: &Making) {
+    pub(super) fn wished_state(&mut self, w: &Making) -> bool {
         self.wished_curse(w);
         self.wished_damage(w);
         self.wished_recharge_and_poison(w);
@@ -43,9 +43,20 @@ impl SimulationWorld {
         if self.permapoisoned(w.otmp) {
             self.arena.items[w.otmp].poisoned = true;
         }
-        // not modelled: a quest artifact or, by a draw on
-        // how many exist, any other that slips away (`obfree`): "For a
-        // moment, you feel something in your hands, but it disappears!" (M7)
+        // more wishing abuse: don't allow wishing for certain artifacts, and
+        // charge them for the wish anyway!
+        let denied = self.is_quest_artifact(w.otmp)
+            || (self.arena.items[w.otmp].artifact_id.is_some() && {
+                let nartifact_exist = self.arena.artiexist.len() as u32;
+                self.rn2(nartifact_exist) > 1
+            });
+        if denied && !w.wizard {
+            if let Some(art) = self.arena.items[w.otmp].artifact_id.clone() {
+                self.arena.artiexist.remove(&art);
+            }
+            self.obfree(w.otmp);
+            return false;
+        }
         if w.d.halfeaten && class == ItemClass::Food {
             let nut = self.obj_nutrition(w.otmp);
             if nut > 1 {
@@ -57,6 +68,7 @@ impl SimulationWorld {
         if w.d.very != 0 && w.typ == Some(K::HEAVY_IRON_BALL) {
             self.arena.items[w.otmp].weight += WT_IRON_BALL_INCR;
         }
+        true
     }
 
     /// The species of a tin, corpse, egg, figurine or statue, or the dragon
@@ -242,24 +254,28 @@ impl SimulationWorld {
         }
     }
 
-    /// The object's own name; a novel's is one of its titles. Not modelled:
-    /// the name of an artifact, which makes it one, alone and against the
-    /// conduct (M7).
+    /// The object's own name; a novel's is one of its titles, and an
+    /// artifact's makes it one, which the conduct counts even in vain.
     // C: objnam.c readobjnam
     fn wished_name(&mut self, w: &Making) {
         let Some(name) = w.d.named() else {
             return;
         };
+        // an artifact name might need capitalization fixing
+        let artifact = self.artifact_name(&name).filter(|a| Some(a.base) == w.typ);
         let name = match w.typ {
             // a title that is none leaves the one the book has
             Some(K::SPE_NOVEL) => match lookup_novel(&name) {
-                Some(title) => title,
+                Some(title) => title.to_owned(),
                 None => return,
             },
-            _ => &name,
+            _ => artifact.as_ref().map_or(name, |a| self.artiname(a)),
         };
-        let name = name.to_owned();
-        self.oname(w.otmp, &name);
+        self.oname_as(w.otmp, &name, ONAME_WISH, &mut Vec::new());
+        if self.arena.items[w.otmp].artifact_id.is_some() || artifact.is_some() {
+            self.arena.items[w.otmp].quantity = 1;
+            self.conducts.wisharti += 1;
+        }
     }
 }
 

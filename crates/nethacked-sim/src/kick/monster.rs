@@ -7,7 +7,7 @@ use nethacked_data::mondata::{
     bigmonst, can_teleport, haseyes, is_floater, is_flyer, is_undead, nohands, nolimbs, slithy,
     thick_skinned, verysmall,
 };
-use nethacked_data::{Material, MonsterSpeciesId as M, RoleId};
+use nethacked_data::{MonsterSpeciesId as M, RoleId};
 use nethacked_i18n::monnam::{monnam_cap, x_monnam, Article};
 use nethacked_i18n::{Evasion, KickLine, Messages};
 use nethacked_types::{Alignment, AttackType as At, Coord, Skill};
@@ -45,7 +45,7 @@ impl SimulationWorld {
         let m = &self.arena.actors[mon];
         // attack even if invisible
         let forcefight = !(m.is_peaceful || m.tameness > 0) || !self.canspotmon(m);
-        if self.attack_checks(mon, forcefight, events) {
+        if self.attack_checks(mon, None, forcefight, events) {
             if let Some(PendingQuestion::Attack(q)) = &mut self.pending {
                 q.kick = Some(at);
             }
@@ -112,6 +112,7 @@ impl SimulationWorld {
     }
 
     /// C `kick_monster(mon, x, y)`, of a hero without a form's kick.
+    // not modelled: `special_dmgval` of a form's kick, with its attacks (M7c)
     // C: dokick.c kick_monster
     fn kick_monster(&mut self, mon: ActorId, aim: Aim, events: &mut Vec<GameEvent>) {
         // anger target even if wild miss will occur
@@ -244,28 +245,10 @@ impl SimulationWorld {
         true
     }
 
-    /// C `special_dmgval(&youmonst, mon, W_ARMF)`: blessed or silver boots.
-    // C: weapon.c special_dmgval
-    fn boots_dmgval(&mut self, mon: ActorId) -> i32 {
-        let boots = self.worn_in(ArmorSlot::Boots);
-        let Some(boots) = boots.and_then(|b| self.weapon_obj(b)) else {
-            return 0;
-        };
-        let target = self.weapon_target(&self.arena.actors[mon]);
-        let mut bonus = 0;
-        if boots.blessed && target.hates_blessings {
-            bonus += self.rnd(4);
-        }
-        if boots.material == Material::Silver && target.hates_silver {
-            bonus += self.rnd(20);
-        }
-        bonus as i32
-    }
-
     /// C `check_caitiff(mon)`: a Knight does not strike the helpless or the
     /// fleeing, nor a Samurai the peaceful.
     // C: uhitm.c check_caitiff
-    fn check_caitiff(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn check_caitiff(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.alignment_record <= -10 {
             return;
         }
@@ -275,7 +258,7 @@ impl SimulationWorld {
         let weak = helpless(m) || (m.is_fleeing && !m.mon.mavenge);
         let line = if knight && lawful && !self.mdat(mon).is_some_and(is_undead) && weak {
             KickLine::Caitiff
-        } else if self.role_named("Samurai") && m.is_peaceful {
+        } else if self.role_is(nethacked_data::RoleId::Samurai) && m.is_peaceful {
             KickLine::Dishonorable
         } else {
             return;
@@ -301,7 +284,9 @@ impl SimulationWorld {
         if shade || self.mdat(mon).is_some_and(thick_skinned) {
             dmg = 0;
         }
-        let special = self.boots_dmgval(mon);
+        let special = self
+            .special_dmgval(self.player_id, mon, nethacked_data::WornMask::W_ARMF)
+            .0;
         if shade && special == 0 {
             // no skill, no abuse, no fright, and no passive counterattack
             return self.kick_says(KickLine::PassesThrough, ev);

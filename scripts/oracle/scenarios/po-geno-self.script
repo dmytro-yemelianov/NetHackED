@@ -1,0 +1,19 @@
+; po-geno-self: she genocides humans
+@turns
+@magic
+@want (?i)die|wiped
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+line human
+yn n
+key m
+key .
+key m
+key .
+log off
+probe

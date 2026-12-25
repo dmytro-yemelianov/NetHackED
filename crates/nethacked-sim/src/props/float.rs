@@ -265,7 +265,7 @@ impl SimulationWorld {
         }
         let arti = nethacked_data::WornMask::W_ARTI.bits();
         if w.intrinsic & I_SPECIAL != 0 || w.extrinsic & arti != 0 {
-            // not modelled: an artifact's invoked levitation, its age += rnz(100) (M7)
+            self.invoked_levitation_tires();
             let landed = self.float_down(I_SPECIAL | TIMEOUT, arti, events);
             let w = self.uprop(Prop::Levitation);
             if !landed && w.intrinsic == 0 && w.extrinsic == 0 {

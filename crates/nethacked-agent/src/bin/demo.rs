@@ -221,7 +221,7 @@ fn main() {
     // =========================================================================
     print_separator("PHASE 4: The Class Quest Branch, Leader Qualification & Nemesis Defeat");
     println!("Transitioning into Quest branch (Quest Home)...");
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
     visit(&mut sim, BranchId::Quest, 1);
     let down_stairs = sim.level.stairs_down;
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
@@ -488,7 +488,7 @@ fn main() {
     ));
     println!("Prior to genocide:");
     println!("  Orc on floor: {:?}", sim.arena.actors.get(orc).is_some());
-    println!("  Conduct genocideless: {}", sim.conducts.genocideless());
+    println!("  Conduct genocideless: {}", sim.genocideless());
 
     let geno_scroll = sim.arena.spawn_item(create_item_record(
         ItemKindId::SCR_GENOCIDE,
@@ -507,11 +507,11 @@ fn main() {
     );
     println!(
         "  Genocided species registered: {:?}",
-        sim.genocide_registry.genocided_species
+        sim.genocided_names()
     );
     println!(
         "  Conduct genocideless irreversibly set to: {}",
-        sim.conducts.genocideless()
+        sim.genocideless()
     );
 
     // =========================================================================
@@ -598,7 +598,7 @@ fn main() {
     );
     println!(
         "  - Genocideless:{}",
-        if sim.conducts.genocideless() {
+        if sim.genocideless() {
             "ACTIVE"
         } else {
             "BROKEN (Genocided species)"

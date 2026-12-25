@@ -74,7 +74,7 @@ impl SimulationWorld {
         let Some(wobj) = self.weapon_obj(otmp) else {
             return 5 + self.find_mac(mtmp);
         };
-        let target = self.weapon_target(&self.arena.actors[mtmp]);
+        let target = self.weapon_target(mtmp);
         let mut tmp = 5 + self.find_mac(mtmp) + self.omon_adj(mtmp, &wobj, &target, false);
         if let Some(archer) = self
             .attack
@@ -85,7 +85,9 @@ impl SimulationWorld {
             if lev > 5 {
                 tmp += lev - 5;
             }
-            // not modelled: spec_abon of an artifact launcher (M7)
+            if let Some(launcher) = self.wielded_by(archer) {
+                tmp += self.spec_abon(launcher, mtmp);
+            }
         }
         tmp
     }
@@ -104,10 +106,10 @@ impl SimulationWorld {
         let class = self.arena.items[otmp].class;
         let passes = self.mdat(mtmp).is_some_and(mondata::passes_rocks);
         let harmless = stone_missile(material, class) && passes;
-        let target = self.weapon_target(&self.arena.actors[mtmp]);
+        let target = self.weapon_target(mtmp);
         let mut damage = wobj.as_ref().map_or(0, |w| self.dmgval(w, &target));
         let otyp = self.otyp(otmp);
-        if otyp == Some(K::ACID_VENOM) && self.mon_resists_elem(mtmp, Prop::AcidRes) {
+        if otyp == Some(K::ACID_VENOM) && self.resists_elem(mtmp, Prop::AcidRes) {
             damage = 0;
         }
         if ismimic {
@@ -122,7 +124,7 @@ impl SimulationWorld {
             if !self.munstone(mtmp, false, events) {
                 self.minstapetrify(mtmp, false, events);
             }
-            if self.mon_resists_elem(mtmp, Prop::StoneRes) {
+            if self.resists_elem(mtmp, Prop::StoneRes) {
                 damage = 0;
             }
         }
@@ -197,7 +199,7 @@ impl SimulationWorld {
         if !(item.poisoned && self.is_poisonable(item, skill)) {
             return damage;
         }
-        if self.mon_resists_elem(mtmp, Prop::PoisonRes) {
+        if self.resists_elem(mtmp, Prop::PoisonRes) {
             if vis {
                 let view = self.monster_view(mtmp);
                 say(
@@ -240,7 +242,7 @@ impl SimulationWorld {
         }
         let c = self.arena.actors[mtmp].coord;
         if self.otyp(otmp) == Some(K::ACID_VENOM) && self.cansee(c) {
-            if self.mon_resists_elem(mtmp, Prop::AcidRes) {
+            if self.resists_elem(mtmp, Prop::AcidRes) {
                 if vis || unseen {
                     say(events, &Messages::ohitmon_unaffected(&view, self.locale));
                 }

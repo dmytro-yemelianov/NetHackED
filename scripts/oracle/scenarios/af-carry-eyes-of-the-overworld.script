@@ -1,0 +1,20 @@
+; af-carry-eyes-of-the-overworld: she carries the Eyes of the Overworld and reads what it gives
+@turns
+@magic
+@role Monk
+@race human
+@gender male
+@align neutral
+@want (?i)Eyes
+yn-default n
+setup
+set artifact a The_Eyes_of_the_Overworld
+identify
+probe
+log on
+key ^X
+key d
+yn a
+key ^X
+log off
+probe

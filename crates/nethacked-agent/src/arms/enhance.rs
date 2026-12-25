@@ -122,8 +122,8 @@ fn enhance_lines(w: &SimulationWorld) -> Vec<SkillLine> {
 pub(crate) fn skill_lines(w: &SimulationWorld, selectable: bool) -> Vec<SkillLine> {
     let loc = w.locale;
     let tree = &w.hero.skills;
-    // C martial_bonus(): Samurai or Monk; there is no Samurai role yet
-    let martial = w.role_id == Some(RoleId::Monk);
+    // C martial_bonus()
+    let martial = matches!(w.role_id, Some(RoleId::Samurai | RoleId::Monk));
     let name = |s: Skill| Messages::skill_name(s, martial, loc);
     let shown = Skill::ALL.into_iter().filter(|s| !tree.restricted(*s));
     let longest = shown.map(|s| name(s).chars().count()).max().unwrap_or(0);

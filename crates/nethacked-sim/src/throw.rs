@@ -18,6 +18,7 @@ mod up;
 mod volley;
 
 pub(crate) use flight::{closed_door, isok, throwing_weapon, zap_pos};
+pub(crate) use thit::msize;
 pub(crate) use volley::multishot_class_bonus;
 
 use nethacked_arena::ItemId;
@@ -27,6 +28,7 @@ use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, Direction, SlotId};
 
+use crate::attributes::{Attr, STR19_25};
 use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_pole};
 use crate::world::{say, SimulationWorld};
@@ -57,7 +59,7 @@ pub(crate) struct Shot {
 }
 
 impl Shot {
-    fn new(dir: Direction, at: Coord) -> Self {
+    pub(crate) fn new(dir: Direction, at: Coord) -> Self {
         let (dx, dy) = dir.delta();
         let dz = match dir {
             Direction::Up => -1,
@@ -182,9 +184,7 @@ impl SimulationWorld {
         if !self.ok_to_throw(&mut events) {
             return events;
         }
-        let uwep_throw_and_return = self
-            .uwep()
-            .is_some_and(|w| self.arena.items.get(w).is_some_and(|_| self.is_aklys(w)));
+        let uwep_throw_and_return = self.uwep().is_some_and(|w| self.throw_and_return(w));
         let mut obj = self.uquiver();
         let mut skip_fireassist = false;
         let quiver_ammo = obj
@@ -319,11 +319,12 @@ impl SimulationWorld {
         unknown
     }
 
-    /// Whether `id` is an aklys (C `AutoReturn(uwep, W_WEP)`; Mjollnir is
-    /// M7).
-    fn is_aklys(&self, id: ItemId) -> bool {
-        self.weapon_obj(id)
-            .is_some_and(|o| o.otyp == Some(K::AKLYS))
+    /// C `uwep_Throw_and_Return` of `dofire`: the wielded `id` returns when
+    /// thrown, and she is strong enough to throw it.
+    // C: dothrow.c dofire
+    pub fn throw_and_return(&self, id: ItemId) -> bool {
+        self.auto_return(id, WornMask::W_WEP)
+            && (!self.is_art(Some(id), "ART_MJOLLNIR") || self.acurr(Attr::Str) >= STR19_25)
     }
 
     /// Not modelled: `notake` forms (M7) and the count prefix's `multi`.

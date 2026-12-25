@@ -3,12 +3,13 @@
 
 use serde_json::{json, Value};
 
+use crate::choose_new_game;
 use crate::commands::action_args_from_json;
-use crate::parse_new_game;
 use crate::rpc::{
     self, error_response, result_response, RpcRequest, INVALID_PARAMS, METHOD_NOT_FOUND,
 };
 use crate::session::AgentSession;
+use nethacked_data::ruleset::{Ruleset, RulesetRef};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod http;
@@ -95,7 +96,7 @@ pub const M6A_STEP_ACTIONS: &[&str] = &[
     "sit", "force", "loot", "tip", "quaff", "dip", "teleport", "overview", "annotate",
 ];
 
-/// M7a: the commands of magic, also in the schema enum. The item is `index`,
+/// M7a and M7b: the commands of magic and of items, also in the schema enum. The item is `index`,
 /// the square `target`.
 pub const M7_STEP_ACTIONS: &[&str] = &[
     "cast_at",
@@ -106,6 +107,11 @@ pub const M7_STEP_ACTIONS: &[&str] = &[
     "offer",
     "engrave_with",
     "break_wand",
+    "invoke",
+    "eat_here",
+    "tin_here",
+    "terrain",
+    "genocided",
 ];
 
 /// The tools, scrolls, wands and doors, also in the schema enum: without
@@ -242,7 +248,7 @@ fn tools_list() -> Value {
                     "properties": {
                         "seed": { "type": "integer" },
                         "name": { "type": "string" },
-                        "role": { "type": "string", "enum": ["valkyrie", "wizard", "barbarian", "rogue", "knight", "monk", "healer", "tourist", "archaeologist"] },
+                        "role": { "type": "string", "enum": nethacked_data::ROLES.iter().map(|r| r.name.to_lowercase()).collect::<Vec<_>>() }, // static-ok: no world yet
                         "race": { "type": "string", "enum": ["human", "elf", "dwarf", "gnome", "orc"] },
                         "gender": { "type": "string", "enum": ["male", "female"] },
                         "alignment": { "type": "string", "enum": ["lawful", "neutral", "chaotic"] }, "pettype": { "type": "string", "enum": ["dog", "cat", "horse", "none", "random"] }
@@ -344,9 +350,9 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
                 .unwrap_or("Hero")
                 .to_string();
             let field = |k: &str| args.get(k).and_then(|v| v.as_str());
-            let config = parse_new_game(Some(name.as_str()), field)?;
-
-            *session = AgentSession::new_with_character(seed, config)?.replacing(session);
+            let choice = choose_new_game(seed, Some(name.as_str()), field)?;
+            let (rs, rref) = (Ruleset::vanilla(), RulesetRef::vanilla());
+            *session = AgentSession::new_with_choice(choice, rs, rref)?.replacing(session);
             let obs = session.get_observation();
             Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
         }

@@ -1,0 +1,172 @@
+# scenario: af-carry-eye-of-the-aethiopica
+# role: Wizard
+# race: human
+# gender: male
+# align: neutral
+# St: 9
+# Dx: 15
+# Co: 14
+# In: 18
+# Wi: 8
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: af-carry-eye-of-the-aethiopica.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3094173595
+# now: 1797163200
+# end-St: 9
+# end-Dx: 15
+# end-Co: 14
+# end-In: 18
+# end-Wi: 8
+# end-Ch: 11
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:97 146:147 147:149 149:146 161:162 162:161 166:171 167:170 168:167 169:172 170:169 171:166 172:168 173:199 174:194 175:193 176:200 177:195 178:187 179:183 180:196 181:191 182:175 183:198 184:181 185:178 186:184 187:179 188:186 189:182 190:173 191:192 192:177 193:190 194:176 195:197 196:188 197:180 198:174 199:185 200:189 201:206 202:207 203:202 204:203 206:204 207:201 208:210 209:208 210:211 211:209 297:302 298:313 299:317 300:315 301:311 302:312 303:298 304:319 305:306 306:320 307:309 308:305 309:321 310:318 311:314 312:303 313:301 314:308 315:316 316:310 317:300 318:307 319:304 320:297 321:299 323:343 324:349 325:357 326:329 327:354 328:363 329:344 330:353 331:356 332:327 333:351 334:323 335:333 336:361 337:328 338:324 339:334 340:331 341:335 342:339 343:350 344:330 345:352 346:358 347:338 348:326 349:348 350:342 351:355 352:340 353:359 354:345 355:337 356:346 357:360 358:341 359:347 360:332 361:325 362:336 363:362 366:380 367:401 368:405 369:395 370:378 371:372 372:393 373:369 374:390 375:370 376:388 377:379 378:384 379:386 380:389 381:403 382:400 383:366 384:382 385:381 386:367 387:406 388:391 389:387 390:402 391:404 392:397 393:383 395:392 396:374 397:373 398:368 399:396 400:371 401:398 402:385 403:376 404:375 405:377 406:399 410:421 411:412 412:411 413:435 414:417 415:419 416:437 417:413 418:420 419:426 420:418 421:422 422:425 423:415 424:427 425:430 426:423 427:414 428:424 429:428 430:431 431:416 432:434 433:432 434:410 435:433 437:429 457:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=9 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=343 umonster=343 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=343 race=260 gold=0 ux0=43 uy0=7 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=12 ublessed=0 multi=0 mon_moving=0 int=18 wis=8 dex=15 con=14 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[[376,1,20000],[367,2,20000]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[9,18,8,15,14,11] uhpinc=[12] ueninc=[7] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":71,"otyp":201,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"oartifact":33,"known":1,"dknown":1,"bknown":1,"rknown":1,"invlet":97,"oname":"The Eye of the Aethiopica"}]
+cmd key ^X
+menu Wizard the Wizard's attributes:
+menu
+menu Background:
+menu  You are an Evoker, a level 1 male human Wizard.
+menu  You are neutral, on a mission for Thoth
+menu  who is opposed by Ptah (lawful) and Anhur (chaotic).
+menu  You are right-handed.
+menu  You are in the Dungeons of Doom, on level 1.
+menu  You have just started your adventure.
+menu  You have 0 experience points, 20 needed to attain level 2.
+menu
+menu Basics:
+menu  You have all 900 hit points.
+menu  You have all 500 energy points (spell power).
+menu  Your armor class is 10.
+menu  Your wallet is empty.
+menu  Autopickup is off.
+menu
+menu Characteristics:
+menu  Your strength is 9.
+menu  Your dexterity is 15.
+menu  Your constitution is 14.
+menu  Your intelligence is 18.
+menu  Your wisdom is 8.
+menu  Your charisma is 11.
+menu
+menu Status:
+menu  You aren't hungry <900>.
+menu  You are unencumbered <-605>.
+menu  You are bare handed.
+menu  You are unskilled in bare handed combat.
+menu  You aren't wearing any armor.
+menu
+menu Attributes:
+menu  You are nominally aligned.
+menu  Your alignment is 0.
+menu  Your luck is zero.
+menu  You can't safely pray (300).
+menu
+menu Miscellaneous:
+menu  You are running in debug mode.
+menu  You haven't encountered any bones levels.
+menu  Total elapsed playing time is none.
+cmd key d
+ask What do you want to drop? [a or ?*]
+cmd yn a
+msg You drop the uncursed Eye of the Aethiopica.
+msg don't have quest artifact?
+msg Program in disorder!  (Saving and reloading may fix this problem.)
+msg Please report these messages to devteam@nethack.org.
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=72 @moveloop_core allmain.c:360
+sq 10 5 pile=[{"o_id":71,"otyp":201,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"oartifact":33,"known":1,"dknown":1,"bknown":1,"rknown":1,"invlet":97,"oname":"The Eye of the Aethiopica"}]
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[376,1,19999],[367,2,19999]] pack=[]
+cmd key ^X
+menu Wizard the Wizard's attributes:
+menu
+menu Background:
+menu  You are an Evoker, a level 1 male human Wizard.
+menu  You are neutral, on a mission for Thoth
+menu  who is opposed by Ptah (lawful) and Anhur (chaotic).
+menu  You are right-handed.
+menu  You are in the Dungeons of Doom, on level 1.
+menu  You entered the dungeon 2 turns ago.
+menu  You have 0 experience points, 20 needed to attain level 2.
+menu
+menu Basics:
+menu  You have all 900 hit points.
+menu  You have all 500 energy points (spell power).
+menu  Your armor class is 10.
+menu  Your wallet is empty.
+menu  Autopickup is off.
+menu
+menu Characteristics:
+menu  Your strength is 9.
+menu  Your dexterity is 15.
+menu  Your constitution is 14.
+menu  Your intelligence is 18.
+menu  Your wisdom is 8.
+menu  Your charisma is 11.
+menu
+menu Status:
+menu  You aren't hungry <900>.
+menu  You are unencumbered <-625>.
+menu  You are bare handed.
+menu  You are unskilled in bare handed combat.
+menu  You aren't wearing any armor.
+menu
+menu Attributes:
+menu  You are nominally aligned.
+menu  Your alignment is 0.
+menu  Your luck is zero.
+menu  You can't safely pray (299).
+menu
+menu Miscellaneous:
+menu  You are running in debug mode.
+menu  You haven't encountered any bones levels.
+menu  Total elapsed playing time is none.

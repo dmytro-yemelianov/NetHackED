@@ -6,6 +6,7 @@ use nethacked_i18n::objnam::fruitname;
 use nethacked_i18n::{FountainLine as Line, Messages};
 use nethacked_types::{Buc, ItemClass, Tile};
 
+use crate::detect::Detected;
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -38,6 +39,9 @@ impl SimulationWorld {
             }
         } else if self.fountain_fate(fate, events) {
             return; // C: done() does not come back
+        }
+        if self.wish_is_asked() {
+            return; // the fountain dries up after the wish
         }
         self.dryup(here, true, events);
     }
@@ -86,7 +90,7 @@ impl SimulationWorld {
                 say(events, Line::Foul.text(loc));
                 let num = self.rn1(20, 11);
                 self.more_hungry(num, events);
-                // not modelled: vomit (M7)
+                self.vomit(events);
             }
             21 => return self.contaminated(events),
             22 => self.dowatersnakes(events),
@@ -94,8 +98,10 @@ impl SimulationWorld {
             24 => self.no_good(events),
             25 => self.image_of_someone(events),
             26 => {
-                // not modelled: monster_detect(0, 0), and "The water tastes
-                // like nothing." when it finds none (M7)
+                let detected = self.monster_detect(None, None, events);
+                if !matches!(detected, Detected::Something { .. }) {
+                    say(events, Line::LikeNothing.text(loc));
+                }
                 self.exercise(Attr::Wis, true, events);
             }
             27 if !self.fountain_is_looted() => self.dofindgem(events),

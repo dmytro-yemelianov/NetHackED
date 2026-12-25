@@ -1,0 +1,19 @@
+; af-wield-excalibur: she wields Excalibur and reads what it gives
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want (?i)Excalibur
+yn-default n
+setup
+set artifact a Excalibur
+identify
+probe
+log on
+key w
+yn a
+key ^X
+log off
+probe

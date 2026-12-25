@@ -1,0 +1,18 @@
+; po-see-invisible-blessed: she drinks a blessed potion of see invisible
+@turns
+@magic
+@want @peffect_see_invisible potion\.c:867\b
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

@@ -30,12 +30,13 @@ mod annotate;
 mod attack;
 mod call;
 mod candle;
-mod charge;
+pub(crate) mod charge;
 mod climb;
 mod direction;
 mod feature;
 mod getobj;
 mod identify;
+mod items;
 mod lift;
 mod lock;
 mod loot;
@@ -67,10 +68,13 @@ pub use feature::{FeatureAsked, FeatureQuestion};
 pub(crate) use getobj::{Chosen, Getobj};
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
+pub(crate) use items::DESTROY_ARMOR;
+pub use items::{FloorStep, ItemsAsk, ItemsQuestion};
+pub(crate) use items::{FLOOR_EAT, FLOOR_TIN, OPEN_TIN};
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};
 pub use loot::{LootQuestion, LootRun, LootStage, LootStep, StashRest};
-pub use magic::{MagicAsk, MagicQuestion};
+pub use magic::{BrowseView, MagicAsk, MagicQuestion};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use music::{MusicQuestion, MusicStage};
 pub use pay::PayQuestion;
@@ -152,6 +156,8 @@ pub enum PendingQuestion {
     Tip(TipQuestion),
     /// The questions of M7a's magic.
     Magic(MagicQuestion),
+    /// The questions of M7b's commands and items.
+    Items(ItemsQuestion),
 }
 
 /// How a question is answered.
@@ -180,6 +186,9 @@ pub struct QuestionView {
     /// row it stands before; empty where the frontend groups them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub heads: Vec<(usize, String)>,
+    /// What a `Browse` question shows; `None` for every other question.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub browse: Option<BrowseView>,
 }
 
 impl SimulationWorld {
@@ -211,6 +220,7 @@ impl SimulationWorld {
             PendingQuestion::Charge(q) => q.view(),
             PendingQuestion::Tip(q) => q.view(),
             PendingQuestion::Magic(q) => q.view(),
+            PendingQuestion::Items(q) => q.view(),
         })
     }
 
@@ -256,6 +266,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Untrap(UntrapQuestion { spent, .. }))
         | Some(PendingQuestion::Charge(ChargeQuestion { spent, .. }))
         | Some(PendingQuestion::Magic(MagicQuestion { spent, .. }))
+        | Some(PendingQuestion::Items(ItemsQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -297,6 +308,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Charge(_)) => self.answer_charge(reply),
             Some(PendingQuestion::Tip(_)) => self.answer_tip(reply),
             Some(PendingQuestion::Magic(_)) => self.answer_magic(reply),
+            Some(PendingQuestion::Items(_)) => self.answer_items(reply),
         }
     }
 }

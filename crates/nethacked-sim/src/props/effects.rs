@@ -55,8 +55,15 @@ impl SimulationWorld {
         if self.hero.afflictions.transient.helpless == 0 {
             return false;
         }
-        // C "You awake" and "You are consci" are not engine lines.
-        self.moveloop.usleep != 0 || self.moveloop.nomovemsg == Some(NoMoveMsg::RegainConsciousness)
+        let coming_to = matches!(
+            self.moveloop.nomovemsg,
+            Some(
+                NoMoveMsg::RegainConsciousness
+                    | NoMoveMsg::AwakeWithHeadache
+                    | NoMoveMsg::ConsciousAgain
+            )
+        );
+        self.moveloop.usleep != 0 || coming_to
     }
 
     /// C `gethungry`'s even `accessorytime` cases (eat.c:3223-3272): 0 a
@@ -207,8 +214,9 @@ impl SimulationWorld {
     // C: worn.c recalc_telepat_range
     pub(crate) fn unblind_telepat_range(&self) -> i64 {
         let worn = WornMask(self.uprop(Prop::Telepat).extrinsic & !WornMask::W_ART.0);
-        // not modelled: ETelepat & W_ART counting as one (artifacts, M7)
-        match worn.0.count_ones() {
+        // count all artifacts with SPFX_ESP as one
+        let carried = self.uprop(Prop::Telepat).extrinsic & WornMask::W_ART.0 != 0;
+        match worn.0.count_ones() + u32::from(carried) {
             0 => -1,
             n => i64::from(BOLT_LIM * BOLT_LIM) * i64::from(n),
         }
@@ -234,8 +242,7 @@ impl SimulationWorld {
             return Vec::new();
         }
         let (_, sensed) = self.compute_perception();
-        // not modelled: a hallucinating hero's rn2_on_display_rng level and
-        // Warn_of_mon of an artifact (M7b)
+        // not modelled: a hallucinating hero's rn2_on_display_rng level (M8)
         let warned = self.arena.actors.iter().filter(|(id, m)| {
             *id != self.player_id
                 && !m.is_dead

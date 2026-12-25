@@ -42,25 +42,21 @@ pub(super) const HELD: [&str; 24] = [
     "digging",
 ];
 
-/// C's roles: (`urole.mnum`, name, the engine's id when it has one).
-const C_ROLES: [(Pm, &str, Option<RoleId>); 13] = [
-    (
-        Pm::ARCHEOLOGIST,
-        "Archeologist",
-        Some(RoleId::Archaeologist),
-    ),
-    (Pm::BARBARIAN, "Barbarian", Some(RoleId::Barbarian)),
-    (Pm::CAVE_DWELLER, "Caveman", None),
-    (Pm::HEALER, "Healer", Some(RoleId::Healer)),
-    (Pm::KNIGHT, "Knight", Some(RoleId::Knight)),
-    (Pm::MONK, "Monk", Some(RoleId::Monk)),
-    (Pm::CLERIC, "Priest", None),
-    (Pm::RANGER, "Ranger", None),
-    (Pm::ROGUE, "Rogue", Some(RoleId::Rogue)),
-    (Pm::SAMURAI, "Samurai", None),
-    (Pm::TOURIST, "Tourist", Some(RoleId::Tourist)),
-    (Pm::VALKYRIE, "Valkyrie", Some(RoleId::Valkyrie)),
-    (Pm::WIZARD, "Wizard", Some(RoleId::Wizard)),
+/// C's roles: (`urole.mnum`, the engine's id).
+const C_ROLES: [(Pm, RoleId); 13] = [
+    (Pm::ARCHEOLOGIST, RoleId::Archaeologist),
+    (Pm::BARBARIAN, RoleId::Barbarian),
+    (Pm::CAVE_DWELLER, RoleId::Caveman),
+    (Pm::HEALER, RoleId::Healer),
+    (Pm::KNIGHT, RoleId::Knight),
+    (Pm::MONK, RoleId::Monk),
+    (Pm::CLERIC, RoleId::Priest),
+    (Pm::RANGER, RoleId::Ranger),
+    (Pm::ROGUE, RoleId::Rogue),
+    (Pm::SAMURAI, RoleId::Samurai),
+    (Pm::TOURIST, RoleId::Tourist),
+    (Pm::VALKYRIE, RoleId::Valkyrie),
+    (Pm::WIZARD, RoleId::Wizard),
 ];
 
 const U_TRAP_TYPES: [UTrapType; 7] = [
@@ -101,9 +97,8 @@ fn align_code(a: Alignment) -> i64 {
 
 /// C's `urole.mnum` of the hero, 0 if the role is not one of C's.
 fn role_mnum(w: &SimulationWorld) -> i64 {
-    let by_id = C_ROLES.iter().find(|r| r.2.is_some() && r.2 == w.role_id);
-    let by_name = C_ROLES.iter().find(|r| r.1 == w.role_name);
-    by_id.or(by_name).map_or(0, |r| i64::from(r.0 .0))
+    let role = C_ROLES.iter().find(|r| Some(r.1) == w.role_id);
+    role.map_or(0, |r| i64::from(r.0 .0))
 }
 
 /// The monster the hero rides, as its `m_id` (0 for none).
@@ -316,9 +311,8 @@ fn stage_timed_props(w: &mut SimulationWorld) {
 
 fn apply_role(w: &mut SimulationWorld, mnum: i64) {
     let row = C_ROLES.iter().find(|r| i64::from(r.0 .0) == mnum);
-    let (_, name, id) = row.unwrap_or_else(|| panic!("hero role {mnum} is not a role of C"));
-    w.role_name = (*name).to_string();
-    w.role_id = *id;
+    let (_, id) = row.unwrap_or_else(|| panic!("hero role {mnum} is not a role of C"));
+    w.role_id = Some(*id);
     w.role_init();
 }
 

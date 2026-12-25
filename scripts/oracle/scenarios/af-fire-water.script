@@ -1,0 +1,25 @@
+; af-fire-water: Fire Brand vaporizes part of a water elemental
+@turns
+@magic
+@want vaporizes
+@retry 20
+yn-default n
+setup
+set artifact a Fire_Brand
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

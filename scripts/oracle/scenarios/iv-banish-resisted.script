@@ -1,0 +1,22 @@
+; iv-banish-resisted: a demon lord stays
+@turns
+@magic
+@role Priest
+@race human
+@gender male
+@align lawful
+@want @invoke_banish artifact\.c:1992\b
+@retry 30
+yn-default n
+setup
+set artifact a Demonbane
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

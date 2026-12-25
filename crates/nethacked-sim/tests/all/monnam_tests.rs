@@ -526,8 +526,8 @@ fn a_fight_with_an_unseen_monster_names_it_it() {
         w.hero.base_hp = 500;
         w.hero.base_max_hp = 500;
         let mon = spawn(&mut w, Pm::JACKAL, at(6, 5));
-        (w.arena.actors[mon].hp, w.arena.actors[mon].ac) = (12, 30);
-        w.arena.actors[mon].mon.minvis = hidden;
+        let m = &mut w.arena.actors[mon];
+        (m.hp, m.max_hp, m.ac, m.mon.minvis) = (12, 12, 30, hidden);
         let said = fight(&mut w, mon);
         assert!(said.iter().any(|l| l == kill), "{said:?}");
         assert!(said.iter().any(|l| l.starts_with(blow)), "{said:?}");

@@ -1,0 +1,14 @@
+; zd-door-locked: a ray destroys a locked door
+@turns
+@magic
+@want door
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

@@ -1,0 +1,13 @@
+; tn-kit-empty: a kit with no tins
+@turns
+@magic
+@want out of tins
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

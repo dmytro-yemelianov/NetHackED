@@ -1,0 +1,15 @@
+; lt-quaff-oil-lit: she drinks a burning potion of oil
+@turns
+@magic
+@want @peffect_oil potion\.c:1277\b
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key q
+yn a
+log off
+probe

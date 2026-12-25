@@ -44,11 +44,46 @@ export async function setup(lang) {
   return { ...page, ...harness(page, lang) };
 }
 
+// New games, and the seed of one that is fit to stage in.
+function games(wasm) {
+  const newGame = (seed, role, pet) => wasm.WasmGameSession.new_with_pet(seed, role, 'human', 'Tester', pet);
+  // The game the stages are laid in is looked for, not numbered: no monster but
+  // the pet within two steps of the hero, and bare floor to her west (one
+  // square) and east (two): nothing lies there, and a trap can be set, so it
+  // is no doorway.
+  const BOARDS = JSON.stringify({ terrain: [-1, 1, 2].map((dx) => ({ kind: 'squeaky_board', dx })) });
+  const clear = (s, role) => {
+    const at = JSON.parse(s.get_observation_json()).player_coord;
+    const grid = JSON.parse(s.screen_json());
+    const alone = grid.every((row, y) => row.every((c, x) =>
+      c[1] !== 'Monster' || c[3] || Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) > 2));
+    const empty = [-1, 1, 2].every((dx) => grid[at.y][at.x + dx]?.[0] === '.');
+    // the letters the flows name for their staged things are the ones after
+    // the valkyrie's usual four (she may also be given a lamp)
+    const kit = JSON.parse(s.get_inventory_json()).map((r) => r.letter).sort().join('');
+    // the boards are laid last: the game looked at is thrown away
+    s.setDev(true);
+    return alone && empty && (role !== 'valkyrie' || kit === 'abcd') && !JSON.parse(s.step('stage', BOARDS)).error;
+  };
+  const found = new Map();
+  const seedFor = (role, pet) => {
+    const key = `${role} ${pet}`;
+    for (let seed = 12n; !found.has(key); seed++) {
+      assert.ok(seed < 200n, `no clear game for ${key}`);
+      if (clear(newGame(seed, role, pet), role)) found.set(key, seed);
+    }
+    return found.get(key);
+  };
+  return { newGame, seedFor };
+}
+
 function harness({ wasm, state, commandOf, runCommand, promptKey, extKey, startExt, nextPage, menuLines, askPending }, lang) {
-  // A new hero; `stage` JSON puts items and questions in place. Seed 12: nothing
-  // stands beside her, and her kit leaves the flows' letters free.
-  function hero(stage = {}, role = 'valkyrie') {
-    const s = wasm.WasmGameSession.new_with_character(12n, role, 'human', 'Tester');
+  const { newGame, seedFor } = games(wasm);
+  // A new hero; `stage` JSON puts items and questions in place. She has no pet,
+  // which would stand or walk on the staged squares, unless a test asks for one.
+  // `skip` takes a later game, for a test whose own roll may go against it.
+  function hero(stage = {}, role = 'valkyrie', { pet = 'none', skip = 0n } = {}) {
+    const s = newGame(seedFor(role, pet) + skip, role, pet);
     if (lang === 'uk') s.set_locale('uk');
     s.setDev(true);
     const out = JSON.parse(s.step('stage', JSON.stringify(stage)));
@@ -211,8 +246,10 @@ export async function runFlows(lang) {
   // The pets the engine marks on the map, as [x, y].
   const pets = (s) => JSON.parse(s.screen_json()).flatMap((row, y) => row.flatMap((c, x) => (c[3] ? [[x, y, c]] : [])));
 
+  const withPet = () => hero({}, 'valkyrie', { pet: 'dog' });
+
   test(tag('a new game draws the pet marked, and only the pet'), () => {
-    const s = hero();
+    const s = withPet();
     const [one, ...rest] = pets(s);
     assert.ok(one && !rest.length, 'one pet cell');
     assert.equal(one[2][1], 'Monster');
@@ -227,6 +264,18 @@ export async function runFlows(lang) {
     assert.throws(() => wasm.WasmGameSession.new_with_pet(7n, 'valkyrie', 'human', 'Tester', 'xyz'));
   });
 
+  test(tag('the choice asks in the page language and becomes a game'), () => {
+    const c = new t.wasm.WasmChoice(7n, 'Tester', 'none', lang, '');
+    const view = () => JSON.parse(c.viewJson());
+    assert.equal(view().prompt.startsWith(lang === 'uk' ? 'Обрати' : 'Shall I pick'), true);
+    for (const key of ['n', 'w']) assert.equal(c.key(key), 'asking');
+    assert.ok(view().lines.some((l) => l.key === 'e'), 'a wizard may be an elf');
+    assert.ok(!view().lines.some((l) => l.key === 'd'), 'a wizard is never a dwarf');
+    for (let i = 0; i < 3 && c.step() === 'asking'; i += 1) c.key('*');
+    assert.equal(c.key('y'), 'done');
+    assert.equal(c.intoSession().get_locale(), lang);
+  });
+
   // The key that moves the getpos cursor from the hero one step to the pet.
   const toPet = (s) => {
     const [x, y] = pets(s)[0];
@@ -236,7 +285,7 @@ export async function runFlows(lang) {
   };
 
   test(tag('C names a monster: a position, a line; the pet then has its name'), () => {
-    const s = hero();
+    const s = withPet();
     const step = toPet(s);
     keys('C', 'm');
     assert.equal(id(), 'getpos:call');

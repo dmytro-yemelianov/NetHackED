@@ -22,7 +22,7 @@ use rand_chacha::ChaCha8Rng;
 use walk::{at, drop_at, give, grant, room, set_trap, spawn, HERO};
 
 /// The traces that agree to their end; "dig-fountain" is in `dig_tests`.
-const AGREE: [&str; 12] = [
+const AGREE: [&str; 13] = [
     "fountain-kick",
     "sink-kick",
     "fountain-dip",
@@ -34,14 +34,14 @@ const AGREE: [&str; 12] = [
     "fountain-levitate",
     "sink-dip",
     "sink-wash",
+    "sink-drink-1",
     "sink-drink-3",
 ];
 
 /// A trace that stops: the commands that agree, a word of the difference, its owner.
 type Stop = (&'static str, usize, &'static str, &'static str);
 
-const STOPS: [Stop; 3] = [
-    ("sink-drink-1", 0, "C made 2 draws", "M7: vomit"),
+const STOPS: [Stop; 2] = [
     ("sink-drink-2", 2, "C made 1 draws", "M8: can_make_bones"),
     ("sink-ring", 0, "dosinkring do.c:649", "M7: dosinkring"),
 ];
@@ -182,7 +182,6 @@ fn each_fate_of_a_drink_from_a_fountain() {
     assert!((2..=6).contains(&count(&w, "water moccasin")));
     let (w, _) = drink(&base, "You unleash a water demon!");
     assert_eq!(count(&w, "water demon"), 1);
-    drink(&base, "Grateful for ");
     let (w, _) = drink(&base, "You attract a water nymph!");
     assert_eq!(count(&w, "water nymph"), 1);
     let (w, _) = drink(&base, "You spot a gem in the sparkling waters!");
@@ -205,6 +204,45 @@ fn each_fate_of_a_drink_from_a_fountain() {
         &immune,
         "Perhaps it is runoff from the nearby slime mold farm.",
     );
+}
+
+// C: fountain.c dowaterdemon, dipfountain, dryup; potion.c mongrantswish
+#[test]
+fn a_grateful_demon_grants_one_wish_and_the_fountain_may_dry_up_after_it() {
+    let dips = holds(FOUNTAIN, K::DAGGER).0;
+    let mut dry = 0;
+    for (base, action) in [(on(FOUNTAIN), ActionAst::Quaff(None)), (dips, DIP)] {
+        for seed in 0..12_000 {
+            let mut w = base.clone();
+            w.rng = ChaCha8Rng::seed_from_u64(seed);
+            if !act(&mut w, action.clone())
+                .iter()
+                .any(|l| l.contains("Grateful for "))
+            {
+                continue;
+            }
+            assert!(matches!(w.pending, Some(PendingQuestion::Wish(_))));
+            let lives = |a: &&nethacked_arena::ActorRecord| !a.is_dead && a.hp > 0;
+            let alive = w.arena.actors.values().filter(lives);
+            assert_eq!(
+                alive.count(),
+                1,
+                "the hero alone: the demon goes before the wish"
+            );
+            assert_eq!(tile(&w), FOUNTAIN, "it does not dry up before the wish");
+            let before = w.scheduler;
+            w.step_player_action(ActionAst::Answer(Reply::Text("blessed ruby".into())));
+            assert_eq!(w.invent().len(), base.invent().len() + 1);
+            assert!(w.pending.is_none());
+            assert_ne!(
+                format!("{:?}", w.scheduler),
+                format!("{before:?}"),
+                "it took her move"
+            );
+            dry += usize::from(tile(&w) == Tile::Room);
+        }
+    }
+    assert!(dry > 0);
 }
 
 // C: fountain.c drinkfountain, case 24
@@ -241,8 +279,9 @@ fn a_blind_hero_hears_and_feels_what_comes() {
 fn the_species_that_are_gone_do_not_come() {
     let gone = |w: &mut SimulationWorld| {
         let all = [M::WATER_MOCCASIN, M::WATER_DEMON, M::WATER_NYMPH];
-        w.extinct
-            .extend(all.into_iter().chain([M::SEWER_RAT, M::WATER_ELEMENTAL]));
+        for m in all.into_iter().chain([M::SEWER_RAT, M::WATER_ELEMENTAL]) {
+            w.add_mvflags(m, nethacked_sim::mvitals::G_EXTINCT);
+        }
     };
     let base = with(on(FOUNTAIN), gone);
     let calm = "The fountain bubbles furiously for a moment, then calms.";

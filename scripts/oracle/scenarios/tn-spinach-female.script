@@ -1,0 +1,38 @@
+; tn-spinach-female: the sustained strong woman feels like Olive Oyl
+@turns
+@magic
+@want Olive Oyl
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+yn r
+key e
+yn b
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

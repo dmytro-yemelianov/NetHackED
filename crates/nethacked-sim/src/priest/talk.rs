@@ -190,7 +190,6 @@ impl SimulationWorld {
     }
 
     /// C `adjalign(n)` with the turn's limit.
-    // not modelled: adj_erinys as the abuse grows (M7)
     // C: attrib.c adjalign
     pub(crate) fn adjalign_now(&mut self, n: i32) {
         let lim = alignlim(self.scheduler.turn);
@@ -203,6 +202,7 @@ impl SimulationWorld {
     pub(crate) fn adjalign_with(&mut self, n: i32, lim: i32) {
         if n < 0 {
             self.gods.ualign_abuse = self.gods.ualign_abuse.saturating_add(n.unsigned_abs());
+            self.adj_erinys();
         }
         self.alignment_record = adjalign(self.alignment_record, n, lim);
     }
@@ -240,8 +240,8 @@ impl SimulationWorld {
         while offer >= 2 * suggested {
             let b = self.divine_protection;
             if b == 0 {
-                self.divine_protection = self.rn1(3, 2) as u32;
-            } else if b < 20 && (b < 9 || self.rn2(b) == 0) {
+                self.divine_protection = self.rn1(3, 2);
+            } else if b < 20 && (b < 9 || self.rn2(b as u32) == 0) {
                 self.divine_protection += 1;
             }
             offer -= 2 * suggested;

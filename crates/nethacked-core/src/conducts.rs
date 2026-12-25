@@ -4,11 +4,6 @@ pub fn record_kill(tracker: &mut ConductTracker) {
     tracker.killer += 1;
 }
 
-pub fn record_eat_meat(tracker: &mut ConductTracker) {
-    tracker.unvegan += 1;
-    tracker.unvegetarian += 1;
-}
-
 pub fn record_read(tracker: &mut ConductTracker) {
     tracker.literate += 1;
 }

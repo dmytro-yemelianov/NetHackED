@@ -18,22 +18,7 @@ use crate::polyself::POLY_NOFLAGS;
 use crate::ray::c_oclass;
 use crate::world::{say, SimulationWorld};
 
-/// The artifacts that give magic resistance as they are carried: `CARY(
-/// AD_MAGM)` of C artilist.h:221, 257 and 293.
-const CARRIED_MAGM: [&str; 3] = [
-    "ART_ORB_OF_DETECTION",
-    "ART_MAGIC_MIRROR_OF_MERLIN",
-    "ART_YENDORIAN_EXPRESS_CARD",
-];
-
 impl SimulationWorld {
-    /// C `defends_when_carried(AD_MAGM, otmp)`.
-    // C: artifact.c defends_when_carried
-    fn carried_defends_magm(&self, obj: ItemId) -> bool {
-        let art = self.get_artifact(obj);
-        art.is_some_and(|a| CARRIED_MAGM.contains(&self.ruleset.artifacts[a].id.as_str()))
-    }
-
     /// C `trapeffect_anti_magic(mtmp, trap, trflags)`.
     // C: trap.c trapeffect_anti_magic
     pub(super) fn trapeffect_anti_magic(
@@ -97,7 +82,9 @@ impl SimulationWorld {
         // having an artifact--other than own quest one--which confers magic
         // resistance simply by being carried also increases the effect
         let mut pack = self.invent().into_iter();
-        if pack.any(|o| self.carried_defends_magm(o) && !self.is_quest_artifact(o)) {
+        if pack.any(|o| {
+            self.defends_when_carried(DamageType::MagicMissile, o) && !self.is_quest_artifact(o)
+        }) {
             dmg += self.rnd(4) as i32;
         }
         if self.passes_walls() {
@@ -143,7 +130,7 @@ impl SimulationWorld {
             dmg += self.rnd(4);
         }
         let mut pack = self.minvent(mon).into_iter();
-        if pack.any(|o| self.carried_defends_magm(o)) {
+        if pack.any(|o| self.defends_when_carried(DamageType::MagicMissile, o)) {
             dmg += self.rnd(4);
         }
         if self.mdat(mon).is_some_and(mondata::passes_walls) {

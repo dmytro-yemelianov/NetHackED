@@ -1,0 +1,19 @@
+; dx-gold-cursed: a cursed scroll of gold detection
+@turns
+@magic
+@want (?i)gold|coin|trap|feel|materials
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key \\n
+key m
+key .
+key m
+key .
+log off
+probe

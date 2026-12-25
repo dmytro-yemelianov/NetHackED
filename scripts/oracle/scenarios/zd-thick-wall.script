@@ -1,0 +1,14 @@
+; zd-thick-wall: a ray through several walls
+@turns
+@magic
+@want @zap_dig dig\.c:1622\b
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

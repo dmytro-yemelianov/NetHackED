@@ -1,0 +1,25 @@
+; ea-garlic: she eats clove of garlic
+@turns
+@magic
+@want clove of garlic is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

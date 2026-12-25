@@ -1,0 +1,20 @@
+; po-weapon-blessed-low: blessed on a plain sword
+@turns
+@magic
+@want @seffect_enchant_weapon read\.c:1670\b
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn b
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

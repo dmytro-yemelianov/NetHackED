@@ -1,0 +1,30 @@
+; tn-trapped-2: a cursed tin explodes
+@turns
+@magic
+@want (?i)kaboom|booby|trap|blow
+@retry 80
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

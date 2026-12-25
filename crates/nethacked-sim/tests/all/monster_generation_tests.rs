@@ -250,12 +250,10 @@ fn public_occupied_column_zero_no_eligible_and_genocide_reject_without_initializ
         }
         let mut w = world(rs);
         if control == 4 {
-            w.genocide_registry
-                .genocided_species
-                .insert("owned candidate".into());
+            w.genocide_by_name("owned candidate");
         }
         if control == 5 {
-            w.genocide_registry.genocided_classes.insert('c');
+            w.genocide_by_name("owned candidate");
         }
         let before = w.rng.clone();
         assert_eq!(born(&mut w, DEST), None);

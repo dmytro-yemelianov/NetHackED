@@ -9,7 +9,7 @@ use nethacked_sim::occupation::Occupation;
 use nethacked_sim::oracle::{self, replay_turns};
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
-use nethacked_types::{Coord, DoorState, Tile};
+use nethacked_types::{Alignment, Coord, DoorState, Tile};
 
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -164,6 +164,9 @@ fn the_trap_of_a_door_goes_off_unless_the_master_key_finds_it() {
         w.arena.actors[hero].hp = 200;
         let key = w.arena.items_carried_by(hero)[0];
         if bless {
+            // whom the key does not blast (artifact.c touch_artifact)
+            w.role_id = Some(nethacked_data::RoleId::Rogue);
+            w.arena.actors[hero].alignment = Alignment::Chaotic;
             w.arena.items[key].artifact_id = Some("ART_MASTER_KEY_OF_THIEVERY".into());
             w.arena.items[key].buc = Buc::Blessed;
         }

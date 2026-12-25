@@ -1,0 +1,20 @@
+; af-carry-magic-mirror-of-merlin: she carries the Magic Mirror of Merlin and reads what it gives
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want (?i)Magic
+yn-default n
+setup
+set artifact a The_Magic_Mirror_of_Merlin
+identify
+probe
+log on
+key ^X
+key d
+yn a
+key ^X
+log off
+probe

@@ -29,6 +29,7 @@ pub(super) fn hall() -> SimulationWorld {
         x2: 79,
         y2: 20,
     };
+    (w.level.rooms[0].irregular, w.level.rooms[0].nsubrooms) = (false, 0);
     w.level.lit = None; // the room is lit
     let floor: Vec<_> = w.arena.items.iter().map(|(id, _)| id).collect();
     floor.into_iter().for_each(|id| w.dealloc_obj(id));

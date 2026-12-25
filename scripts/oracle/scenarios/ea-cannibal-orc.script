@@ -1,0 +1,17 @@
+; ea-cannibal-orc: she eats a orc corpse
+@turns
+@magic
+@role Barbarian
+@race orc
+@gender male
+@align chaotic
+@want finish eating the orc corpse
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

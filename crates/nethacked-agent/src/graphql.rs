@@ -2,7 +2,7 @@
 
 use crate::graphql_actor::SessionRequest;
 use crate::naming::{DiscoveryRow, InventoryRow};
-use crate::{commands::whole_square, parse_new_game, ActionArgs};
+use crate::{choose_new_game, commands::whole_square, ActionArgs};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
 use nethacked_data::ruleset::Ruleset;
 use std::sync::Arc;
@@ -342,13 +342,13 @@ impl MutationRoot {
             "alignment" => alignment.as_deref(),
             _ => pettype.as_deref(),
         };
-        let config = parse_new_game(Some(name.as_deref().unwrap_or("Hero")), field)
-            .map_err(async_graphql::Error::new)?;
+        let name = Some(name.as_deref().unwrap_or("Hero"));
+        let choice =
+            choose_new_game(seed.unwrap_or(42), name, field).map_err(async_graphql::Error::new)?;
         let (obs, ascii_map) = state
             .actor
             .call(|respond| SessionRequest::ResetWithCharacter {
-                seed: seed.unwrap_or(42),
-                config,
+                choice: Box::new(choice),
                 respond,
             })
             .await
@@ -437,7 +437,7 @@ mod tests {
         let data = res.data.into_json().unwrap();
         assert_eq!(data["playerState"]["hp"], 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
         assert!(data["bestiary"].as_array().unwrap().len() >= 10);
-        assert_eq!(data["roles"].as_array().unwrap().len(), 9);
+        assert_eq!(data["roles"].as_array().unwrap().len(), 13);
     }
 
     #[tokio::test]
@@ -488,7 +488,7 @@ mod tests {
             .await;
         assert!(!res.errors.is_empty());
         let res = schema
-            .execute(r#"mutation { resetWithCharacter(role: "samurai") { hp } }"#)
+            .execute(r#"mutation { resetWithCharacter(role: "convict") { hp } }"#)
             .await;
         assert!(!res.errors.is_empty());
     }

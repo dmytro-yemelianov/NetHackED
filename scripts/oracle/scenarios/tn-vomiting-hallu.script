@@ -1,0 +1,52 @@
+; tn-vomiting-hallu: the warnings while hallucinating
+@turns
+@magic
+@want @vomiting_dialogue timeout\.c:221\b
+yn-default n
+setup
+set vomiting 16
+set hallu 100
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

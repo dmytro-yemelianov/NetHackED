@@ -1,12 +1,13 @@
 //! The hero's standing with the gods: C `struct you`'s fields and the
 //! globals of a prayer, with C's names.
 
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::{Messages, OfferLine};
 use nethacked_types::Alignment;
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
+use crate::mon_types::MmFlags;
 use crate::world::{say, SimulationWorld};
 
 /// C `u.ualignbase[]`'s indexes.
@@ -132,17 +133,32 @@ impl SimulationWorld {
                 say(events, Messages::helm_mind(true, halluc, loc));
                 let xtime = self.rn1(2, 3) as u32;
                 self.make_confused(xtime, false, events);
-                // not modelled: summon_furies, always with limit 0 on the Astral Plane, else
-                // with limit 1 when rn2(50) < u.ualign.abuse (M8)
-                if !self.is_astral_level() {
-                    let _ = self.rn2(50);
+                if self.is_astral_level() {
+                    self.summon_furies(None, events);
+                } else if self.rn2(50) < self.gods.ualign_abuse {
+                    self.summon_furies(Some(1), events);
                 }
             }
             AlignChange::HelmOff => say(events, Messages::helm_mind(false, halluc, loc)),
         }
         if new != old {
             self.alignment_record = 0; // slate is wiped clean
-                                       // not modelled: retouch_equipment (M7)
+            self.retouch_equipment(0, events);
+        }
+    }
+
+    /// C `summon_furies(limit)`: `limit` of them come, or with `None` as many
+    /// as there are.
+    // C: makemon.c summon_furies
+    fn summon_furies(&mut self, limit: Option<u32>, events: &mut Vec<GameEvent>) {
+        let Some(erinys) = self.species_index(M::ERINYS) else {
+            return;
+        };
+        let flags = MmFlags::ADJACENTOK | MmFlags::NOWAIT;
+        let mut made = 0;
+        while !self.is_gone(erinys) && limit.is_none_or(|limit| made < limit) {
+            self.makemon(Some(erinys), Some(self.hero_coord()), flags, events);
+            made += 1;
         }
     }
 }

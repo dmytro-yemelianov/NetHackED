@@ -767,6 +767,108 @@ orc_set_magic(const char *key, const char *val, const char *val2)
     return 1;
 }
 
+/* O1 (M7b): the character the game gave her, for the trace's header */
+void
+oracle_chosen(void)
+{
+    char buf[BUFSZ];
+    int i = flags.initrole, j = flags.initrace, k = flags.initgend,
+        l = flags.initalign;
+
+    if (i < 0 || j < 0 || k < 0 || l < 0)
+        return;
+    Sprintf(buf, "%s %s %s %s",
+            (flags.female && roles[i].name.f) ? roles[i].name.f
+                                              : roles[i].name.m,
+            races[j].noun, genders[flags.female ? 1 : 0].adj, aligns[l].adj);
+    for (i = 0; buf[i]; i++)
+        if (buf[i] == ' ')
+            buf[i] = '/';
+    {
+        char line[BUFSZ];
+
+        Sprintf(line, "=== chosen %s", buf);
+        rnglog_note(line);
+    }
+}
+
+/* O1 (M7b): C's own choice of a character, which the shim leaves out */
+void
+oracle_choose(void)
+{
+    if (!genl_player_setup(80)) {
+        rnglog_note("!! the choice of a character was quit");
+        exit(0);
+    }
+}
+
+/* O1 (M7b): the `set` items of the hero's food, light, artifacts and
+   genocide; 0 for no such key */
+static int
+orc_set_hero(const char *key, const char *val, const char *val2)
+{
+    char name[64];
+    struct obj *o;
+    int n = atoi(val2 ? val2 : val), mndx;
+
+    if (!strcmp(key, "hunger")) {
+        u.uhunger = n;
+        newuhs(FALSE);
+        return 1;
+    }
+    if (!strcmp(key, "confused")) {
+        make_confused((long) n, FALSE);
+        return 1;
+    }
+    if (!strcmp(key, "glib")) {
+        make_glib(n);
+        return 1;
+    }
+    if (!strcmp(key, "hallu") || !strcmp(key, "blind")
+        || !strcmp(key, "sick") || !strcmp(key, "vomiting")) {
+        if (key[0] == 'h')
+            make_hallucinated((long) n, FALSE, 0L);
+        else if (key[0] == 'b')
+            make_blinded((long) n, FALSE);
+        else if (key[0] == 's')
+            make_sick((long) n, "a scene", FALSE, SICK_VOMITABLE);
+        else
+            make_vomiting((long) n, FALSE);
+        return 1;
+    }
+    if (!strcmp(key, "genocided")) {
+        Strcpy(name, val);
+        orc_unscore(name);
+        if ((mndx = name_to_mon(name, (int *) 0)) < LOW_PM)
+            return 0;
+        svm.mvitals[mndx].mvflags |= (G_GENOD | G_NOCORPSE);
+        return 1;
+    }
+    if (strcmp(key, "fuel") && strcmp(key, "rot") && strcmp(key, "artifact")
+        && strcmp(key, "hatch"))
+        return -1;
+    for (o = gi.invent; o; o = o->nobj)
+        if (o->invlet == val[0])
+            break;
+    if (!o || !val2)
+        return 0;
+    if (!strcmp(key, "fuel"))
+        o->age = n; /* a lamp's or candle's turns of light left */
+    else if (!strcmp(key, "rot"))
+        o->age = svm.moves - n; /* a corpse n turns old */
+    else if (!strcmp(key, "hatch")) {
+        stop_timer(HATCH_EGG, obj_to_any(o)); /* an egg hatching in n turns */
+        return start_timer((long) n, TIMER_OBJECT, HATCH_EGG, obj_to_any(o));
+    }
+    else {
+        Strcpy(name, val2);
+        orc_unscore(name);
+        o = oname(o, name, ONAME_NO_FLAGS);
+        return o->oartifact != 0;
+    }
+    return 1;
+}
+
 int
 oracle_stage(const char *item)
 {
@@ -776,6 +878,8 @@ oracle_stage(const char *item)
 
     if ((got = sscanf(item, "set %31s %63s %63s", key, val, val2)) >= 2) {
         n = atoi(val);
+        if ((x = orc_set_hero(key, val, got == 3 ? val2 : (char *) 0)) >= 0)
+            return x;
         if (orc_set_magic(key, val, got == 3 ? val2 : (char *) 0))
             return 1;
         if (!strcmp(key, "tune"))
@@ -1157,6 +1261,7 @@ orc_hero_magic(OSB *b)
           (int) u.uspellprot, (int) u.usptime, (int) u.uspmtime, u.ugifts);
     /* the letter the pack gave last: the next one follows it (assigninvlet) */
     osb_f(b, " lastinvnr=%d", gl.lastinvnr);
+    osb_f(b, " umconf=%u", u.umconf);
 }
 
 static void

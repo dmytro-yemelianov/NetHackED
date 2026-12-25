@@ -1,0 +1,25 @@
+; ea-apple: she eats apple
+@turns
+@magic
+@want Delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

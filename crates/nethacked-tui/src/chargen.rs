@@ -1,222 +1,167 @@
+//! The choice of a character on the terminal: the engine's questions, one screen each. What is
+//! asked and what fits together is the engine's ([`Chooser`]); here are keys and drawing.
+
 use crate::keys::map_ukrainian_key;
 use crate::render::screen_offsets;
 use crossterm::{
     cursor::MoveTo,
-    event::{Event, KeyCode, KeyEventKind},
-    execute,
+    event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
+    queue,
     style::{Color, Print, ResetColor, SetForegroundColor},
     terminal::{Clear, ClearType},
 };
-use nethacked_i18n::{t, Locale};
-use nethacked_sim::{Alignment, CharacterConfig, Gender, RaceId, RoleId};
-use std::io::{self, Stdout};
+use nethacked_agent::{Chooser, ChooserLine, ChooserStep, ChooserView};
+use nethacked_i18n::{Locale, Messages};
+use std::io::{self, Stdout, Write};
 
-pub(crate) fn role_ui_keys(role_id: RoleId) -> (char, &'static str, &'static str, &'static str) {
-    match role_id {
-        RoleId::Valkyrie => (
-            'v',
-            "role.valkyrie",
-            "role.valkyrie.race",
-            "role.valkyrie.desc",
-        ),
-        RoleId::Wizard => ('w', "role.wizard", "role.wizard.race", "role.wizard.desc"),
-        RoleId::Barbarian => (
-            'b',
-            "role.barbarian",
-            "role.barbarian.race",
-            "role.barbarian.desc",
-        ),
-        RoleId::Rogue => ('r', "role.rogue", "role.rogue.race", "role.rogue.desc"),
-        RoleId::Knight => ('k', "role.knight", "role.knight.race", "role.knight.desc"),
-        RoleId::Monk => ('m', "role.monk", "role.monk.race", "role.monk.desc"),
-        RoleId::Healer => ('h', "role.healer", "role.healer.race", "role.healer.desc"),
-        RoleId::Tourist => (
-            't',
-            "role.tourist",
-            "role.tourist.race",
-            "role.tourist.desc",
-        ),
-        RoleId::Archaeologist => (
-            'a',
-            "role.archaeologist",
-            "role.archaeologist.race",
-            "role.archaeologist.desc",
-        ),
+/// The rows of a window of the menu under its title and blank line, over its footer.
+const PAGE: usize = 20;
+
+/// The line of a menu as C's tty draws it: the letter, `+` for a ticked row, and the text.
+fn shown(line: &ChooserLine) -> String {
+    match line.key {
+        Some(key) => format!("{key} {} {}", if line.on { '+' } else { '-' }, line.text),
+        None => line.text.clone(),
     }
 }
 
-pub(crate) fn select_character(
-    stdout: &mut Stdout,
-    locale: Locale,
-    ruleset: &nethacked_data::ruleset::Ruleset,
-) -> io::Result<Option<CharacterConfig>> {
+/// The lines of page `page` of `view`, the prompt first, and the number of pages.
+pub(crate) fn window(view: &ChooserView, page: usize, locale: Locale) -> (Vec<String>, usize) {
+    let pages = view.lines.len().div_ceil(PAGE).max(1);
+    let page = page.min(pages - 1);
+    let mut out = vec![view.prompt.clone(), String::new()];
+    out.extend(view.lines.iter().skip(page * PAGE).take(PAGE).map(shown));
+    if pages > 1 {
+        out.push(Messages::inventory_page_footer(page + 1, pages, locale));
+    }
+    (out, pages)
+}
+
+fn draw(stdout: &mut Stdout, lines: &[String]) -> io::Result<()> {
     let (ox, oy) = screen_offsets();
-    execute!(stdout, Clear(ClearType::All))?;
-
-    let border_top =
-        "+------------------------------------------------------------------------------+";
-    let title_line = format!(
-        "|{:^78}|",
-        "NetHackED: Classic NetHack 5.0 in Rust & Lean 4"
-    );
-    let border_mid = format!("+{:-^78}+", " from Yemelianov (Emelyanov Dmytro) ");
-    let border_bot = border_top;
-
-    execute!(
-        stdout,
-        MoveTo(ox, oy),
-        SetForegroundColor(Color::Cyan),
-        Print(border_top),
-        MoveTo(ox, oy + 1),
-        SetForegroundColor(Color::Yellow),
-        Print(title_line),
-        MoveTo(ox, oy + 2),
-        SetForegroundColor(Color::Cyan),
-        Print(border_mid),
-        ResetColor
-    )?;
-
-    let header_desc = t("tui.pick_role", locale);
-
-    execute!(
-        stdout,
-        MoveTo(ox + 2, oy + 4),
-        SetForegroundColor(Color::White),
-        Print(header_desc),
-        ResetColor
-    )?;
-
-    let roles: Vec<(String, &str, &str)> = ruleset
-        .roles
-        .iter()
-        .map(|r| {
-            let (hotkey, key, race_key, desc_key) = role_ui_keys(r.id);
-            (
-                format!("[{hotkey}] {}", t(key, locale)),
-                t(race_key, locale),
-                t(desc_key, locale),
-            )
-        })
-        .collect();
-
-    for (idx, (role_name, align_race, details)) in roles.iter().enumerate() {
-        let line = format!("    {role_name:<18} - {align_race:<18} {details}");
-        execute!(
+    queue!(stdout, Clear(ClearType::All))?;
+    for (y, line) in lines.iter().enumerate() {
+        let color = if y == 0 { Color::Yellow } else { Color::White };
+        queue!(
             stdout,
-            MoveTo(ox, oy + 6 + idx as u16),
-            SetForegroundColor(Color::White),
+            MoveTo(ox + 1, oy + y as u16),
+            SetForegroundColor(color),
             Print(line),
             ResetColor
         )?;
     }
+    stdout.flush()
+}
 
-    execute!(
-        stdout,
-        MoveTo(ox + 2, oy + 17),
-        SetForegroundColor(Color::Green),
-        Print(t("tui.role_prompt", locale)),
-        MoveTo(ox, oy + 19),
-        SetForegroundColor(Color::Cyan),
-        Print(border_bot),
-        ResetColor
-    )?;
+/// The character of a key event, as the chooser reads it: Enter is `\n`, Escape `\x1b`.
+/// Ctrl+C and Ctrl+D leave, as Escape does.
+pub(crate) fn char_of(key: KeyEvent) -> Option<char> {
+    let control = key.modifiers.contains(KeyModifiers::CONTROL);
+    match key.code {
+        KeyCode::Char('c' | 'd') if control => Some('\x1b'),
+        KeyCode::Char(c) => Some(map_ukrainian_key(c)),
+        KeyCode::Enter => Some('\n'),
+        KeyCode::Esc => Some('\x1b'),
+        _ => None,
+    }
+}
 
+/// One key on the menu: `>`, `<` and, before the last page, space turn its pages.
+pub(crate) fn turn(page: usize, pages: usize, key: char) -> Option<usize> {
+    match key {
+        '>' => Some((page + 1).min(pages - 1)),
+        '<' => Some(page.saturating_sub(1)),
+        ' ' if page + 1 < pages => Some(page + 1),
+        _ => None,
+    }
+}
+
+fn read_char() -> io::Result<char> {
     loop {
         if let Event::Key(key) = crate::input::read_event()? {
             if key.kind != KeyEventKind::Press {
                 continue;
             }
-            let code = match key.code {
-                KeyCode::Char(c) => KeyCode::Char(map_ukrainian_key(c)),
-                other => other,
-            };
-            match code {
-                KeyCode::Char('q') | KeyCode::Esc => return Ok(None),
-                KeyCode::Char('v') | KeyCode::Enter | KeyCode::Char(' ') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.valkyrie", locale).into(),
-                        role: RoleId::Valkyrie,
-                        gender: Gender::Female,
-                        alignment: Alignment::Neutral,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('w') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.wizard", locale).into(),
-                        role: RoleId::Wizard,
-                        gender: Gender::Male,
-                        alignment: Alignment::Neutral,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('b') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.barbarian", locale).into(),
-                        role: RoleId::Barbarian,
-                        race: RaceId::Orc,
-                        gender: Gender::Male,
-                        alignment: Alignment::Chaotic,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('r') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.rogue", locale).into(),
-                        role: RoleId::Rogue,
-                        gender: Gender::Female,
-                        alignment: Alignment::Chaotic,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('k') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.knight", locale).into(),
-                        role: RoleId::Knight,
-                        race: RaceId::Dwarf,
-                        gender: Gender::Male,
-                        alignment: Alignment::Lawful,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('m') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.monk", locale).into(),
-                        role: RoleId::Monk,
-                        gender: Gender::Male,
-                        alignment: Alignment::Neutral,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('h') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.healer", locale).into(),
-                        role: RoleId::Healer,
-                        race: RaceId::Gnome,
-                        gender: Gender::Female,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('t') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.tourist", locale).into(),
-                        role: RoleId::Tourist,
-                        gender: Gender::Male,
-                        alignment: Alignment::Neutral,
-                        ..Default::default()
-                    }));
-                }
-                KeyCode::Char('a') => {
-                    return Ok(Some(CharacterConfig {
-                        name: t("role.archaeologist", locale).into(),
-                        role: RoleId::Archaeologist,
-                        gender: Gender::Female,
-                        alignment: Alignment::Lawful,
-                        ..Default::default()
-                    }));
-                }
-                _ => {}
+            if let Some(c) = char_of(key) {
+                return Ok(c);
             }
         }
+    }
+}
+
+/// Puts the questions of `chooser` until it is done (true) or left (false).
+pub(crate) fn choose(
+    stdout: &mut Stdout,
+    chooser: &mut Chooser,
+    locale: Locale,
+) -> io::Result<bool> {
+    let mut page = 0;
+    loop {
+        // C `pline`: what the engine said is read before the next window
+        let said = chooser.take_messages();
+        if !said.is_empty() {
+            let more = format!("{}  --More--", said.join("  "));
+            draw(stdout, std::slice::from_ref(&more))?;
+            read_char()?;
+        }
+        let Some(view) = chooser.view() else {
+            return Ok(chooser.step() == ChooserStep::Done);
+        };
+        let (lines, pages) = window(&view, page, locale);
+        draw(stdout, &lines)?;
+        let key = read_char()?;
+        if let Some(to) = turn(page, pages, key) {
+            page = to;
+            continue;
+        }
+        let before = view.prompt;
+        chooser.key(key);
+        if chooser.view().is_some_and(|v| v.prompt != before) {
+            page = 0;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chooser(locale: Locale) -> Chooser {
+        Chooser::new(7, "Ann", Default::default(), Default::default(), locale)
+    }
+
+    /// Every question of the choice is one window with C's letters, in both languages.
+    #[test]
+    fn the_questions_are_drawn_in_both_languages() {
+        for (locale, role) in [(Locale::En, "Pick a role"), (Locale::Uk, "Оберіть")] {
+            let mut c = chooser(locale);
+            c.key('n');
+            let (lines, pages) = window(&c.view().unwrap(), 0, locale);
+            assert!(lines[0].starts_with(role), "{lines:?}");
+            assert!(lines.iter().any(|l| l.starts_with("w - ")), "{lines:?}");
+            assert_eq!(pages, 2, "{lines:?}");
+        }
+    }
+
+    /// The filter is longer than a screen: its pages turn, and space confirms on the last.
+    #[test]
+    fn the_filter_turns_its_pages() {
+        let mut c = chooser(Locale::En);
+        "n~".chars().for_each(|k| {
+            c.key(k);
+        });
+        let view = c.view().unwrap();
+        let (_, pages) = window(&view, 0, Locale::En);
+        assert_eq!(turn(0, pages, ' '), Some(1));
+        assert_eq!(turn(pages - 1, pages, ' '), None);
+        assert_eq!(turn(0, pages, '<'), Some(0));
+    }
+
+    #[test]
+    fn control_c_leaves_and_enter_is_a_newline() {
+        let key = |code, m| char_of(KeyEvent::new(code, m));
+        assert_eq!(key(KeyCode::Char('c'), KeyModifiers::CONTROL), Some('\x1b'));
+        assert_eq!(key(KeyCode::Enter, KeyModifiers::NONE), Some('\n'));
+        assert_eq!(key(KeyCode::F(1), KeyModifiers::NONE), None);
     }
 }

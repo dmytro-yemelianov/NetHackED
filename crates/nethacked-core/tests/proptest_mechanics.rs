@@ -3,29 +3,28 @@
 //! Every property test here corresponds to a machine-checked theorem in `NetMechanics`.
 
 use nethacked_core::{
-    apply_erosion, apply_vorpal_strike, arm_bonus, attack_hits, attack_nemesis, buy_price,
-    calculate_damage, calculate_encumbrance, calculate_malign, calculate_summon_count,
-    calculate_tournament_score, can_detect_monster, choose_pet_goal, consult_leader,
-    corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
-    dilute_potion, dmgval, enchant_armor, enchant_weapon, feed_pet, find_ac, hero_damage_after_ac,
-    hunger_of_nutrition, hunger_tier, interact_with_occupant, is_elbereth_ward_active,
-    is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level, luck_decay_period,
-    mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit, monster_attack_damage,
-    monster_attack_hits, monster_hit_damage, monster_to_hit_value, onscary_exempt, peace_minded,
-    pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
-    priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
-    protection_purchase_step, quest_progress_rank, recharge_wand, reflect, resisted,
-    resolve_breath_damage, resolve_gaze, return_to_leader_with_artifact, sell_price,
-    step_luck_decay, step_ray, swap_displacement, tick_light_fuel, tick_prayer_timeout,
-    to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment,
-    ArtifactLocation, BagCheckItem, BagCheckKind, BeamRay, BreathType, Buc, Combatant, Coord,
-    DilutionState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth,
-    EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
-    HeroInteraction, HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput,
-    PetFamily, PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult,
-    SchedulerState, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext,
-    Tile, Velocity, WandCharges, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
-    QUEST_MIN_LEVEL,
+    apply_erosion, arm_bonus, attack_hits, attack_nemesis, buy_price, calculate_damage,
+    calculate_encumbrance, calculate_malign, calculate_summon_count, calculate_tournament_score,
+    can_detect_monster, choose_pet_goal, consult_leader, corrupt_buc_on_death, create_ghost_hp,
+    decide_tactical_action, destroy_drawbridge, dilute_potion, dmgval, feed_pet, find_ac,
+    hero_damage_after_ac, hunger_of_nutrition, hunger_tier, interact_with_occupant,
+    is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level,
+    luck_decay_period, mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit,
+    monster_attack_damage, monster_attack_hits, monster_hit_damage, monster_to_hit_value,
+    onscary_exempt, peace_minded, pet_tile_steppable, pick_up_quest_artifact,
+    priest_donation_outcome, priest_donation_quan, priest_suggested_donation, priest_uncurse,
+    promote_pet, protection_purchase_count, protection_purchase_step, quest_progress_rank,
+    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze,
+    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
+    tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
+    weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
+    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DonationOutcome, DoorState,
+    DrawbridgeState, DrawbridgeTransition, DungeonDepth, EncumbranceTier, Engraving,
+    EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction, HeroQuestEligibility,
+    Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier,
+    PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState, StepAction, StepResult,
+    SurfaceOrientation, TacticalAction, TacticalContext, Tile, Velocity, WandCharges,
+    MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -60,69 +59,6 @@ prop_compose! {
             is_dead: false,
         }
     }
-}
-
-/// Reference for `seffect_enchant_armor` (read.c:1115-1200), written from the C
-/// with i64 math. `None` = evaporated.
-fn ref_enchant_armor(
-    spe: i8,
-    buc: Buc,
-    special: bool,
-    magical: bool,
-    rn2_s: u32,
-    gain_roll: u32,
-) -> Option<i8> {
-    let scursed = buc == Buc::Cursed;
-    let sblessed = buc == Buc::Blessed;
-    let otmp_spe = i64::from(spe);
-    let mut s = if scursed { -otmp_spe } else { otmp_spe };
-    if s > (if special { 5 } else { 3 }) && i64::from(rn2_s).min(s - 1) != 0 {
-        return None;
-    }
-    s = (4 - s) / 2;
-    if special {
-        s += 1;
-    }
-    if !magical {
-        s += 1;
-    }
-    if sblessed {
-        s += 1;
-    }
-    if s <= 0 {
-        s = 0;
-        if otmp_spe > 0 && i64::from(gain_roll).min(otmp_spe - 1) == 0 {
-            s = 1;
-        }
-    } else {
-        s = i64::from(gain_roll).clamp(1, s);
-    }
-    if s > 11 {
-        s = 11;
-    }
-    if scursed {
-        s = -s;
-    }
-    Some((otmp_spe + s).clamp(-128, 127) as i8)
-}
-
-/// Reference for `seffect_enchant_weapon` (read.c:1667) + `chwepon`
-/// (wield.c:999-1000). `None` = evaporated.
-fn ref_enchant_weapon(spe: i8, buc: Buc, rn2_3: u32, gain_roll: u32) -> Option<i8> {
-    let spe = i64::from(spe);
-    let amount = if buc == Buc::Cursed {
-        -1
-    } else if spe >= 9 {
-        i64::from(i64::from(gain_roll).min(spe - 1) == 0)
-    } else if buc == Buc::Blessed {
-        i64::from(gain_roll).clamp(1, 3 - spe / 3)
-    } else {
-        1
-    };
-    if ((spe > 5 && amount >= 0) || (spe < -5 && amount < 0)) && rn2_3.min(2) != 0 {
-        return None;
-    }
-    Some((spe + amount).clamp(-128, 127) as i8)
 }
 
 fn arb_bag_kind() -> impl Strategy<Value = BagCheckKind> {
@@ -963,73 +899,6 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // Theorems: enchant_armor_* & enchant_weapon_* (read.c:1115, wield.c:999)
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_enchant_armor_matches_c_reference(
-        spe in any::<i8>(),
-        buc in arb_buc(),
-        special in proptest::bool::ANY,
-        magical in proptest::bool::ANY,
-        evap in 0u32..300,
-        gain in 0u32..300,
-    ) {
-        let expected = match ref_enchant_armor(spe, buc, special, magical, evap, gain) {
-            Some(v) => EnchantOutcome::Changed(v),
-            None => EnchantOutcome::Evaporated,
-        };
-        prop_assert_eq!(enchant_armor(spe, buc, special, magical, evap, gain), expected);
-    }
-
-    #[test]
-    fn prop_enchant_weapon_matches_c_reference(
-        spe in any::<i8>(),
-        buc in arb_buc(),
-        evap in 0u32..10,
-        gain in 0u32..300,
-    ) {
-        let expected = match ref_enchant_weapon(spe, buc, evap, gain) {
-            Some(v) => EnchantOutcome::Changed(v),
-            None => EnchantOutcome::Evaporated,
-        };
-        prop_assert_eq!(enchant_weapon(spe, buc, evap, gain), expected);
-    }
-
-    #[test]
-    fn prop_enchant_safe_at_or_below_limit(
-        spe in -3i8..=5,
-        buc in arb_buc(),
-        special in proptest::bool::ANY,
-        magical in proptest::bool::ANY,
-        evap in any::<u32>(),
-        gain in any::<u32>(),
-    ) {
-        // enchant_weapon_safe_le_limit: weapon at spe <= 5 never evaporates.
-        prop_assert_ne!(enchant_weapon(spe, buc, evap, gain), EnchantOutcome::Evaporated);
-        // enchant_armor_safe_le_limit: armor at spe <= 3 (5 special) never evaporates.
-        if spe <= if special { 5 } else { 3 } {
-            prop_assert_ne!(
-                enchant_armor(spe, buc, special, magical, evap, gain),
-                EnchantOutcome::Evaporated
-            );
-        }
-    }
-
-    #[test]
-    fn prop_enchant_weapon_increases_below_limit(
-        spe in -100i8..=5,
-        blessed in proptest::bool::ANY,
-        evap in any::<u32>(),
-        gain in any::<u32>(),
-    ) {
-        let buc = if blessed { Buc::Blessed } else { Buc::Uncursed };
-        match enchant_weapon(spe, buc, evap, gain) {
-            EnchantOutcome::Changed(v) => prop_assert!(v > spe),
-            EnchantOutcome::Evaporated => prop_assert!(false, "evaporated below limit"),
-        }
-    }
-
-    // -------------------------------------------------------------
     // Theorems: proofed_impermeable & erosion_monotonic
     // -------------------------------------------------------------
     #[test]
@@ -1074,16 +943,6 @@ proptest! {
     fn prop_prayer_cooldown_strictly_decreases(timeout in 1i32..500) {
         let next_timeout = tick_prayer_timeout(timeout);
         prop_assert!(next_timeout < timeout);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: vorpal_decapitation_fatal
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_vorpal_decapitation_fatal(hp in 1u32..500) {
-        let (new_hp, is_dead) = apply_vorpal_strike(hp, true);
-        prop_assert_eq!(new_hp, 0);
-        prop_assert!(is_dead);
     }
 
     // -------------------------------------------------------------
@@ -1623,6 +1482,8 @@ proptest! {
             nemesis_hp,
             killed_leader: false,
             killed_nemesis: false,
+            ldrgend: 0,
+            nemgend: 0,
         };
 
         let rank_before = quest_progress_rank(state.progress);
@@ -1723,34 +1584,6 @@ proptest! {
         }
         let result = polypile_stack(&items, seed);
         prop_assert!(result.len() <= items.len());
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: is_genocided_species_and_class
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_is_genocided_species_and_class(
-        species in ".*",
-        glyph in any::<char>(),
-        other_species in ".*",
-        other_glyph in any::<char>(),
-    ) {
-        use nethacked_types::GenocideRegistry;
-        use nethacked_core::{is_genocided, apply_genocide};
-        use nethacked_types::GenocideTarget;
-
-        let mut registry = GenocideRegistry {
-            genocided_species: std::collections::HashSet::new(),
-            genocided_classes: std::collections::HashSet::new(),
-        };
-        apply_genocide(&mut registry, GenocideTarget::Species(species.clone()));
-        apply_genocide(&mut registry, GenocideTarget::Class(glyph));
-
-        prop_assert!(is_genocided(&registry, &species, glyph));
-
-        if species != other_species && glyph != other_glyph {
-            prop_assert!(!is_genocided(&registry, &other_species, other_glyph));
-        }
     }
 
     // -------------------------------------------------------------
@@ -1892,40 +1725,16 @@ prop_compose! {
         unvegetarian in 0u32..3,
         gnostic in 0u32..3,
         literate in 0u32..3,
-        genocides in 0u32..3,
         polypiles in 0u32..3,
         wishes in 0u32..3,
     ) -> nethacked_types::ConductTracker {
         nethacked_types::ConductTracker {
-            killer, unvegan, unvegetarian, gnostic, literate, genocides, polypiles, wishes, ..Default::default()
+            killer, unvegan, unvegetarian, gnostic, literate, polypiles, wishes, ..Default::default()
         }
     }
 }
 
 proptest! {
-    // -------------------------------------------------------------
-    // Theorem: prop_corpse_tainted_threshold
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_corpse_tainted_threshold(age in 0u32..1000, rot_threshold in 0u32..1000) {
-        prop_assert_eq!(
-            nethacked_core::nutrition::is_corpse_tainted(age, rot_threshold),
-            age > rot_threshold
-        );
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: prop_cannibalism_same_race
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_cannibalism_same_race(corpse_race in "[a-z]+", hero_race in "[a-z]+") {
-        let expected = corpse_race == hero_race;
-        prop_assert_eq!(
-            nethacked_core::nutrition::is_cannibalism(&corpse_race, &hero_race),
-            expected
-        );
-    }
-
     // -------------------------------------------------------------
     // Theorem: prop_conduct_irreversibility
     // -------------------------------------------------------------
@@ -1934,11 +1743,6 @@ proptest! {
         let mut t1 = tracker_base.clone();
         nethacked_core::conducts::record_kill(&mut t1);
         if !tracker_base.pacifist() { prop_assert!(!t1.pacifist()); }
-
-        let mut t2 = tracker_base.clone();
-        nethacked_core::conducts::record_eat_meat(&mut t2);
-        if !tracker_base.vegan() { prop_assert!(!t2.vegan()); }
-        if !tracker_base.vegetarian() { prop_assert!(!t2.vegetarian()); }
 
         let mut t3 = tracker_base.clone();
         nethacked_core::conducts::record_read(&mut t3);

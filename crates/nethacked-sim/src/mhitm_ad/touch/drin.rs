@@ -50,8 +50,8 @@ impl SimulationWorld {
         } else if mdef == self.player_id {
             // mhitu
             self.handler_hitmsg(magr, mattk, events);
-            // not modelled: defends(AD_DRIN, uwep), an artifact (M7)
-            if !self.youmonst_data().is_some_and(mondata::has_head) {
+            let warded = (self.uwep()).is_some_and(|w| self.defends(DamageType::DrainInt, w));
+            if warded || !self.youmonst_data().is_some_and(mondata::has_head) {
                 say(events, &Messages::touch_fails(None, 2, self.locale));
                 // attacker should skip remaining AT_TENT+AD_DRIN attacks
                 self.attack.skipdrin = true;

@@ -1,0 +1,14 @@
+; ea-tainted-veg: she eats a blue jelly corpse
+@turns
+@magic
+@want protoplasm
+yn-default n
+setup
+set rot a 800
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

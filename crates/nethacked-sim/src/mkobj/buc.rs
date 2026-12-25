@@ -104,10 +104,16 @@ impl SimulationWorld {
     /// C `bcsign(otmp)`: 1 blessed, -1 cursed, else 0.
     // C: mkobj.c bcsign
     pub fn bcsign(&self, id: ItemId) -> i32 {
-        match self.arena.items[id].buc {
-            Buc::Blessed => 1,
-            Buc::Uncursed => 0,
-            Buc::Cursed => -1,
-        }
+        buc_sign(self.arena.items[id].buc)
+    }
+}
+
+/// C `bcsign` of an object that is no longer there.
+// C: mkobj.c bcsign
+pub(crate) fn buc_sign(buc: Buc) -> i32 {
+    match buc {
+        Buc::Blessed => 1,
+        Buc::Uncursed => 0,
+        Buc::Cursed => -1,
     }
 }

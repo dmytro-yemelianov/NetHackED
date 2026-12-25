@@ -42,6 +42,11 @@ pub enum Occupation {
 }
 
 impl Occupation {
+    /// C `go.occupation == eatfood || go.occupation == opentin`.
+    pub(crate) fn is_meal(&self) -> bool {
+        matches!(self, Occupation::Eating(_) | Occupation::OpeningTin)
+    }
+
     /// The verb of C's `occtxt`.
     pub fn verb(&self) -> &'static str {
         match self {
@@ -231,8 +236,7 @@ impl SimulationWorld {
             Some(Occupation::ForcingLock) => self.forcelock(&mut events),
             Some(Occupation::Studying) => self.learn(&mut events),
             Some(Occupation::Engraving) => self.engrave(&mut events),
-            // not ported: opentin (M7); none is started
-            Some(Occupation::OpeningTin) => false,
+            Some(Occupation::OpeningTin) => self.opentin(&mut events),
             None => false,
         };
         if !going {

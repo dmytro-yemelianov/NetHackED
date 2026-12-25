@@ -117,7 +117,7 @@ impl SimulationWorld {
         if self.arena.actors[you].hp <= 1 {
             return None;
         }
-        if id.is_some_and(|i| self.extinct.contains(&i)) {
+        if id.is_some_and(|i| self.mvflags(i) & crate::mvitals::G_EXTINCT != 0) {
             return None;
         }
         let flags = MmFlags::NO_MINVENT | MmFlags::EDOG | MmFlags::NOMSG;

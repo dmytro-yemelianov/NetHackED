@@ -1,0 +1,27 @@
+; ea-continue-no: she stops eating when asked
+@turns
+@magic
+@want Continue eating
+yn-default n
+setup
+set hunger 1400
+identify
+probe
+log on
+key e
+yn a
+yn n
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

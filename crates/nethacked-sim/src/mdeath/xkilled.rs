@@ -244,7 +244,7 @@ impl SimulationWorld {
             // the arena records an artifact it frees as made: un-create it after
             self.delobj(otmp, events);
             if let Some(art) = artifact {
-                self.arena.artifact_history.remove(&art);
+                self.arena.artiexist.remove(&art);
             }
         } else if !self.flooreffects(otmp, at, if nomsg { "" } else { "fall" }, events) {
             self.place_object_with(otmp, at, events);
@@ -268,7 +268,9 @@ impl SimulationWorld {
             self.clear_intrinsic(Prop::Telepat, INTRINSIC);
             self.change_luck(-2);
             say(events, Messages::you_murderer(self.locale));
-            // not modelled: see_monsters, the map is drawn from the world
+            if self.blind() && !self.blind_telepat() {
+                self.see_monsters(events); // can't sense monsters any more
+            }
         }
         if (mon.is_peaceful && self.rn2(2) == 0) || mon.is_tame {
             self.change_luck(-1);
@@ -290,7 +292,7 @@ impl SimulationWorld {
     /// engine knows the leader by name (C by `m_id`).
     // C: part of xkilled (mon.c)
     fn kill_alignment(&mut self, mon: &ActorRecord, events: &mut Vec<GameEvent>) {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         let rules = std::sync::Arc::clone(&self.ruleset);
         let mdat = rules.monster_for_actor(mon);
         let sound = |s| mdat.is_some_and(|m| m.msound == s);

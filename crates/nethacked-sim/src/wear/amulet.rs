@@ -20,7 +20,7 @@ impl SimulationWorld {
     // C: do_wear.c Amulet_on
     pub(crate) fn amulet_on(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) {
         self.remove_worn_item(amul, false, events);
-        self.setworn(Some(amul), WornMask::W_AMUL);
+        self.setworn_said(Some(amul), WornMask::W_AMUL, events);
         let Some(otyp) = self.otyp(amul) else { return };
         let on_msg_done = self.amulet_on_effect(amul, otyp, events);
         if !on_msg_done {
@@ -121,7 +121,7 @@ impl SimulationWorld {
         }
         // not modelled: livelog_newform (M8)
         say(events, Messages::amulet_disintegrates(loc));
-        self.setnotworn(amul);
+        self.setnotworn_said(amul, events);
         self.arena.destroy_item(amul);
     }
 
@@ -194,7 +194,7 @@ impl SimulationWorld {
         let Some(otyp) = self.otyp(amul) else { return };
         let mut mkn = false;
         let early_off_msg = self.amulet_off_effect(amul, otyp, &mut mkn, events);
-        self.setworn(None, WornMask::W_AMUL);
+        self.setworn_said(None, WornMask::W_AMUL, events);
         if !early_off_msg {
             self.off_msg(amul, events);
         }
@@ -214,9 +214,9 @@ impl SimulationWorld {
     ) -> bool {
         match otyp {
             ItemKindId::AMULET_OF_ESP => {
-                self.setworn(None, WornMask::W_AMUL);
+                self.setworn_said(None, WornMask::W_AMUL, events);
                 self.off_msg(amul, events);
-                // not modelled: see_monsters (the frontends draw each step)
+                self.see_monsters(events);
                 true
             }
             ItemKindId::AMULET_OF_LIFE_SAVING
@@ -226,13 +226,13 @@ impl SimulationWorld {
             | ItemKindId::AMULET_OF_UNCHANGING
             | ItemKindId::FAKE_AMULET_OF_YENDOR => false,
             ItemKindId::AMULET_OF_MAGICAL_BREATHING => {
-                self.setworn(None, WornMask::W_AMUL);
+                self.setworn_said(None, WornMask::W_AMUL, events);
                 self.off_msg(amul, events);
                 self.breath_ends(mkn, events);
                 true
             }
             ItemKindId::AMULET_OF_STRANGULATION => {
-                self.setworn(None, WornMask::W_AMUL);
+                self.setworn_said(None, WornMask::W_AMUL, events);
                 self.off_msg(amul, events);
                 if self.strangled() {
                     self.hero_props.get_mut(Prop::Strangled).intrinsic = 0;
@@ -243,7 +243,7 @@ impl SimulationWorld {
                 true
             }
             ItemKindId::AMULET_OF_RESTFUL_SLEEP => {
-                self.setworn(None, WornMask::W_AMUL);
+                self.setworn_said(None, WornMask::W_AMUL, events);
                 let w = self.uprop(Prop::Sleepy);
                 if w.extrinsic == 0 && w.intrinsic & !TIMEOUT == 0 {
                     self.hero_props.get_mut(Prop::Sleepy).intrinsic &= !TIMEOUT;
@@ -288,7 +288,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let was_flying = self.flying();
-        self.setworn(None, WornMask::W_AMUL);
+        self.setworn_said(None, WornMask::W_AMUL, events);
         self.off_msg(amul, events);
         self.float_vs_flight();
         if was_flying && !self.flying() {

@@ -1,0 +1,29 @@
+; po-create-spell-wizard-2: the spell of create monster, wizard
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want @seffect_create_monster read\.c:1616\b
+@retry 40
+yn-default n
+setup
+set forget 1
+set spell create_monster 20000
+set int 25
+set level 30
+set skill clerical_spells 6
+set skill matter_spells 6
+identify
+probe
+log on
+key Z
+pick a
+line jackal
+key m
+key .
+key m
+key .
+log off
+probe

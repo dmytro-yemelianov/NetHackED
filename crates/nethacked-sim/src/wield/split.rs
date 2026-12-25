@@ -28,13 +28,16 @@ impl SimulationWorld {
         otmp.obj.pickup_prev = false;
         // C owornmask = 0 (mkobj.c:472): the engine's slots name `obj`, not the copy
         otmp.obj.owornmask = 0;
-        // lamplit stays as it is: C clears it and obj_split_light_source sets it again
+        otmp.obj.lamplit = false; // ditto; obj_split_light_source sets it again
         let otmp = self.arena.spawn_item(otmp);
         self.arena.items[obj].quantity -= num;
         self.set_own_weight(obj);
         self.set_own_weight(otmp);
         if self.arena.items[obj].obj.unpaid {
             self.splitbill(obj, otmp);
+        }
+        if self.obj_sheds_light(obj) {
+            self.obj_split_light_source(obj, otmp);
         }
         self.obj_split_timers(obj, otmp);
         otmp

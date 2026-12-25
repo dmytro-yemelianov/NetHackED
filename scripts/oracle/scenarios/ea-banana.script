@@ -1,0 +1,25 @@
+; ea-banana: she eats banana
+@turns
+@magic
+@want This banana is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

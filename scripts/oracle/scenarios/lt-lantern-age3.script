@@ -1,0 +1,22 @@
+; lt-lantern-age3: a brass lantern with 3 turns of light
+@turns
+@magic
+@want msg .*(gone out|go out|out of power)
+yn-default n
+setup
+set fuel a 3
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

@@ -1,0 +1,26 @@
+; ea-egg-stone: she eats a cockatrice egg
+@turns
+@magic
+@want slowing down|stiffening|turn(ed|ing)? (in)?to stone
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

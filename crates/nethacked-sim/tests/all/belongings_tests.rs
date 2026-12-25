@@ -317,7 +317,7 @@ fn shopkeepers_and_priests_have_the_things_of_their_trade() {
 fn the_leader_of_a_monk_and_of_a_priest_is_dressed_as_one() {
     let robe = |role: &str, species, robes, maces| {
         let mut w = hero();
-        w.role_name = role.into();
+        w.role_id = nethacked_data::choice_ok::str2role(role).is();
         shares_for(&mut w, species, &[(K::ROBE, robes), (K::MACE, maces)]);
     };
     robe("Monk", M::GRAND_MASTER, 91, 0);

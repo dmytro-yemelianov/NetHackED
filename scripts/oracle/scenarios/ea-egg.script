@@ -1,0 +1,25 @@
+; ea-egg: she eats egg
+@turns
+@magic
+@want This egg is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

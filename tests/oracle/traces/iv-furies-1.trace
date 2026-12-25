@@ -1,0 +1,294 @@
+# scenario: iv-furies-1
+# role: Knight
+# race: human
+# gender: male
+# align: lawful
+# St: 16
+# Dx: 8
+# Co: 11
+# In: 5
+# Wi: 16
+# Ch: 17
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: iv-furies-1.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1717168337
+# now: 1797163200
+# end-St: 16
+# end-Dx: 8
+# end-Co: 11
+# end-In: 5
+# end-Wi: 16
+# end-Ch: 17
+# end-hp: 863
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 7
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 99:98 100:99 147:148 148:147 159:162 160:161 161:159 162:160 166:172 167:171 170:166 171:170 172:167 173:181 174:188 175:173 176:189 177:185 178:187 179:198 180:177 181:195 182:179 183:193 184:191 185:176 186:196 187:190 188:180 189:192 190:200 191:186 192:183 193:182 195:184 196:197 197:178 198:199 199:175 200:174 201:207 202:210 203:206 204:208 205:203 206:202 207:211 208:204 209:201 210:209 211:205 297:314 299:315 300:309 301:317 302:312 303:313 304:300 305:304 306:305 307:303 308:318 309:319 310:320 311:307 312:311 313:299 314:316 315:308 316:301 317:302 318:310 319:306 320:297 323:354 324:358 325:336 326:351 327:355 328:349 329:324 330:352 331:362 332:328 333:343 334:347 335:359 336:350 337:357 338:330 339:325 340:331 341:342 342:326 343:340 344:329 345:337 346:361 347:334 348:332 349:327 350:356 351:353 352:323 353:333 354:345 355:348 356:339 357:338 358:341 359:335 360:346 361:363 362:360 363:344 366:405 367:393 368:387 369:372 370:375 371:385 372:381 373:402 374:406 375:378 376:401 377:366 378:394 379:389 380:368 381:373 382:388 383:367 384:376 385:390 386:380 387:398 388:396 389:374 390:379 391:371 392:382 393:369 394:391 395:400 396:370 397:403 398:377 400:395 401:386 402:383 403:384 404:392 405:404 406:397 410:434 411:413 412:431 413:437 414:417 415:428 416:420 417:418 418:422 419:429 420:436 421:424 422:430 423:410 424:426 425:415 426:414 427:411 428:425 429:433 430:421 431:432 432:416 433:435 434:423 435:419 436:427 437:412 448:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=1 alignrecord=10 alignabuse=0 uhave=0 moves=1 ident=93 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=335 umonster=335 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=335 race=260 gold=0 ux0=3 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=5 wis=16 dex=8 con=11 cha=17 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[45,0,0,67108864]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,1,2,0],[2,1,2,0],[3,1,3,0],[4,1,2,0],[5,1,3,0],[6,1,3,0],[7,2,4,20],[8,1,3,0],[9,1,3,0],[10,1,2,0],[11,1,3,0],[12,1,3,0],[13,1,2,0],[14,1,2,0],[16,1,3,0],[17,1,3,0],[18,1,2,0],[19,2,4,20],[20,1,2,0],[22,1,3,0],[28,1,3,0],[29,1,3,0],[32,1,3,0],[35,1,4,0],[36,1,3,0],[37,2,4,20]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[16,5,16,8,11,17] uhpinc=[16] ueninc=[5] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":91,"otyp":99,"quan":1,"spe":-1,"corpsenm":-1,"owt":50,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+cmd key W
+ask What do you want to wear? [a or ?*]
+cmd yn a
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(64)=24 @moveloop_core allmain.c:360
+msg You finish your dressing maneuver.
+msg Your mind oscillates briefly.
+rng rn2(2)=0 @uchangealign attrib.c:1346
+rng rn2(50)=3 @uchangealign attrib.c:1347
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=4 @collect_coords teleport.c:700
+rng rn2(15)=11 @collect_coords teleport.c:700
+rng rn2(14)=2 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=20 @collect_coords teleport.c:700
+rng rn2(23)=12 @collect_coords teleport.c:700
+rng rn2(22)=7 @collect_coords teleport.c:700
+rng rn2(21)=6 @collect_coords teleport.c:700
+rng rn2(20)=17 @collect_coords teleport.c:700
+rng rn2(19)=4 @collect_coords teleport.c:700
+rng rn2(18)=0 @collect_coords teleport.c:700
+rng rn2(17)=1 @collect_coords teleport.c:700
+rng rn2(16)=14 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(13,8)=65 @newmonhp makemon.c:1042
+rng rnd(12)=6 @m_initweap makemon.c:533
+rng rn2(75)=66 @m_initweap makemon.c:570
+rng rn2(50)=37 @m_initinv makemon.c:826
+rng rn2(100)=11 @m_initinv makemon.c:828
+rng rn2(40)=7 @rnd_misc_item muse.c:2669
+rng rn2(3)=2 @rnd_misc_item muse.c:2672
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=70 @makemon makemon.c:1447
+msg An erinys suddenly appears next to you!
+mon 93 mnum=292 species=292 cham=-1 x=9 y=6 mux=10 muy=5 mhp=65 mhpmax=65 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=10 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":94,"otyp":309,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":2}]
+hero align=-1 alignrecord=0 alignabuse=7 moves=2 ident=96 props=[[14,0,0,3],[45,0,0,67108864]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":91,"otyp":99,"quan":1,"spe":-1,"corpsenm":-1,"owt":50,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":4,"invlet":97}]
+vitals 292 born=1 died=0 flags=16
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(64)=59 @moveloop_core allmain.c:360
+mon 93 movement=12
+hero moves=3 props=[[14,0,0,2],[45,0,0,67108864]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The erinys drinks a dark potion!
+msg The erinys seems more experienced.
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(8)=3 @grow_up makemon.c:2103
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(64)=36 @moveloop_core allmain.c:360
+rng rn2(31)=21 @moveloop_core allmain.c:415
+mon 93 mhp=68 mhpmax=68 m_lev=14 minvent=[]
+hero moves=4 props=[[14,0,0,1],[45,0,0,67108864]] track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=0 @summonmu mhitu.c:972
+rng rn2(20)=4 @msummon minion.c:99
+rng rn2(6)=2 @msummon minion.c:99
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=9 @collect_coords teleport.c:700
+rng rn2(15)=12 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=11 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=6 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=2 @collect_coords teleport.c:700
+rng rn2(23)=19 @collect_coords teleport.c:700
+rng rn2(22)=14 @collect_coords teleport.c:700
+rng rn2(21)=10 @collect_coords teleport.c:700
+rng rn2(20)=4 @collect_coords teleport.c:700
+rng rn2(19)=11 @collect_coords teleport.c:700
+rng rn2(18)=5 @collect_coords teleport.c:700
+rng rn2(17)=16 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=9 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(13,8)=46 @newmonhp makemon.c:1042
+rng rnd(12)=6 @m_initweap makemon.c:533
+rng rn2(75)=24 @m_initweap makemon.c:570
+rng rn2(50)=33 @m_initinv makemon.c:826
+rng rn2(100)=19 @m_initinv makemon.c:828
+rng rn2(100)=29 @makemon makemon.c:1447
+msg An erinys appears in a cloud of smoke!
+rng rnd(20)=18 @mattacku mhitu.c:916
+rng d(2,4)=4 @hitmu mhitu.c:1191
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The erinys hits!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+msg You feel less confused now.
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(64)=6 @moveloop_core allmain.c:360
+mon 96 mnum=292 species=292 cham=-1 x=11 y=6 mux=10 muy=5 mhp=46 mhpmax=46 m_lev=13 movement=12 mtame=0 mpeaceful=0 malign=10 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0}
+mon 93 weapon_check=1
+hero hp=896 moves=5 ident=97 props=[[45,0,0,67108864]] track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+vitals 292 born=2 died=0 flags=16
+cmd key m
+cmd key .
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=10 @summonmu mhitu.c:972
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(2,4)=6 @hitmu mhitu.c:1191
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The erinys hits!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=13 @summonmu mhitu.c:972
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(2,4)=5 @hitmu mhitu.c:1191
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The erinys hits!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The erinys' attack was poisoned!
+rng rn2(30)=19 @poisoned attrib.c:362
+rng rn2(10)=4 @poisoned attrib.c:388
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(64)=13 @moveloop_core allmain.c:360
+mon 96 weapon_check=1
+hero hp=875 moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(16)=13 @summonmu mhitu.c:972
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(2,4)=6 @hitmu mhitu.c:1191
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The erinys hits!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=11 @summonmu mhitu.c:972
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(2,4)=7 @hitmu mhitu.c:1191
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The erinys hits!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(64)=3 @moveloop_core allmain.c:360
+hero hp=863 moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}

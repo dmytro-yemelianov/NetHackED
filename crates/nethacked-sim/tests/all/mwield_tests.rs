@@ -155,26 +155,26 @@ fn the_balrog_takes_its_whip_to_an_armed_hero() {
 #[test]
 fn an_artifact_comes_before_everything_else() {
     let mut w = hero();
-    let (orc, ids) = armed(
+    let (samurai, ids) = armed(
         &mut w,
-        "hill orc",
+        "samurai",
         &[K::TSURUGI, K::LONG_SWORD, K::TWO_HANDED_SWORD],
     );
     w.arena.items[ids[1]].artifact_id = Some("ART_EXCALIBUR".into());
-    assert_eq!(w.select_hwep(orc), Some(ids[1]));
+    assert_eq!(w.select_hwep(samurai), Some(ids[1]));
     w.arena.items[ids[1]].artifact_id = None;
     w.arena.items[ids[0]].artifact_id = Some("ART_TSURUGI_OF_MURAMASA".into());
-    assert_eq!(w.select_hwep(orc), Some(ids[0]));
+    assert_eq!(w.select_hwep(samurai), Some(ids[0]));
     // two hands, and one holds a shield
     give_worn(
         &mut w,
-        orc,
+        samurai,
         K::SMALL_SHIELD,
         Buc::Uncursed,
         0,
         WornMask::W_ARMS,
     );
-    assert_eq!(w.select_hwep(orc), Some(ids[1]));
+    assert_eq!(w.select_hwep(samurai), Some(ids[1]));
 }
 
 // C: weapon.c:485-488, 730-732
@@ -570,11 +570,11 @@ fn a_robbed_monster_looks_for_a_weapon() {
     assert_eq!((m.mw, m.weapon_check), (None, NEED_WEAPON));
 }
 
-/// Sunsword in the pack of an orc.
+/// Sunsword in the pack of a dwarf, who is lawful.
 fn sunsword(w: &mut SimulationWorld) -> (ActorId, ItemId) {
-    let (orc, ids) = armed(w, "hill orc", &[K::LONG_SWORD]);
+    let (dwarf, ids) = armed(w, "dwarf", &[K::LONG_SWORD]);
     w.arena.items[ids[0]].artifact_id = Some("ART_SUNSWORD".into());
-    (orc, ids[0])
+    (dwarf, ids[0])
 }
 
 // C: weapon.c:918-923, 1819-1824
@@ -586,15 +586,15 @@ fn sunsword_shines_while_it_is_wielded() {
         (Buc::Cursed, "dimly"),
     ] {
         let mut w = hero();
-        let (orc, sword) = sunsword(&mut w);
+        let (dwarf, sword) = sunsword(&mut w);
         w.arena.items[sword].buc = buc;
-        let (took, lines) = wield(&mut w, orc, NEED_HTH_WEAPON);
+        let (took, lines) = wield(&mut w, dwarf, NEED_HTH_WEAPON);
         assert!(took);
-        let want = format!(" shines {how} in the hill orc's hand!");
+        let want = format!(" shines {how} in the dwarf's hand!");
         assert!(lines.last().unwrap().ends_with(&want), "{lines:?}");
         assert!(w.arena.items[sword].obj.lamplit);
-        let lines = said(&mut w, |w, ev| w.mwepgone(orc, ev));
-        let want = " in the hill orc's hand stops shining.";
+        let lines = said(&mut w, |w, ev| w.mwepgone(dwarf, ev));
+        let want = " in the dwarf's hand stops shining.";
         assert_eq!(lines.len(), 1);
         assert!(lines[0].ends_with(want), "{lines:?}");
         assert!(!w.arena.items[sword].obj.lamplit);
@@ -605,9 +605,9 @@ fn sunsword_shines_while_it_is_wielded() {
 #[test]
 fn an_unseen_hand_takes_sunsword() {
     let mut w = hero();
-    let (orc, sword) = sunsword(&mut w);
-    w.arena.actors[orc].mon.minvis = true;
-    let (took, lines) = wield(&mut w, orc, NEED_HTH_WEAPON);
+    let (dwarf, sword) = sunsword(&mut w);
+    w.arena.actors[dwarf].mon.minvis = true;
+    let (took, lines) = wield(&mut w, dwarf, NEED_HTH_WEAPON);
     assert!(took);
     assert_eq!(lines, ["Light begins shining nearby."]);
     assert!(w.arena.items[sword].obj.lamplit);
@@ -618,14 +618,14 @@ fn an_unseen_hand_takes_sunsword() {
 fn the_lines_are_ukrainian_too() {
     let mut w = hero();
     w.set_locale(nethacked_types::Locale::Uk);
-    let (orc, ids) = armed(&mut w, "hill orc", &[K::AKLYS]);
-    aims_at(&mut w, orc, 10);
+    let (dwarf, ids) = armed(&mut w, "dwarf", &[K::AKLYS]);
+    aims_at(&mut w, dwarf, 10);
     w.arena.items[ids[0]].buc = Buc::Cursed;
-    let mut lines = wield(&mut w, orc, NEED_RANGED_WEAPON).1;
-    give(&mut w, orc, K::SCIMITAR, Buc::Uncursed, 0);
-    lines.extend(wield(&mut w, orc, NEED_HTH_WEAPON).1);
-    give(&mut w, orc, K::PICK_AXE, Buc::Uncursed, 0);
-    lines.extend(wield(&mut w, orc, NEED_PICK_AXE).1);
+    let mut lines = wield(&mut w, dwarf, NEED_RANGED_WEAPON).1;
+    give(&mut w, dwarf, K::SCIMITAR, Buc::Uncursed, 0);
+    lines.extend(wield(&mut w, dwarf, NEED_HTH_WEAPON).1);
+    give(&mut w, dwarf, K::PICK_AXE, Buc::Uncursed, 0);
+    lines.extend(wield(&mut w, dwarf, NEED_PICK_AXE).1);
     assert_eq!(lines.len(), 7, "{lines:?}");
     for line in &lines {
         let latin = line.chars().filter(char::is_ascii_alphabetic).count();

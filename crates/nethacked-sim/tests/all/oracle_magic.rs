@@ -1,27 +1,31 @@
-//! M7a's traces (those with the `@magic` fields), each replayed by
+//! M7a's and M7b's traces (those with the `@magic` fields), each replayed by
 //! `replay_turns_from`: how far it goes and what stops it, against
-//! `tests/oracle/magic/<card>.tsv`, a file a card so that the lanes of wave 1
+//! `tests/oracle/magic/<card>.tsv` (the choice of a hero by `replay_choice`), a file a card so that the lanes of wave 1
 //! change their own. A row is the trace, then `whole`, `stub <C function>`
 //! (a stub it entered, or a command the engine does not have) or
 //! `differs <kind>` (before any stub: a finding), then the command, from 0.
 //!
 //! A port that changes a row writes the tables anew:
-//! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`
+//! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`.
+//! `SHOW_MAGIC_REPLAY=<trace>,<trace>` prints what stops those traces instead.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_sim::oracle::{self, replay_turns_from, TurnReport};
+use nethacked_data::{get_pantheon_for_role, ItemKindId as K, RoleId, WornMask};
+use nethacked_sim::oracle::{self, replay_turns_from, Trace, TurnReport};
 use nethacked_sim::world::SimulationWorld;
+
+use crate::m7b_choice_tests::parts;
+use crate::m7b_new_game_tests::config_of;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
 
 /// The card of a trace, by the first word of its name.
 fn card_of(name: &str) -> &'static str {
     let first = name.split('-').next().unwrap_or(name);
-    let cards: [(&str, &[&str]); 8] = [
+    let cards: [(&str, &[&str]); 17] = [
         ("B1", &["ball", "field", "moon"]),
         ("S1", &["spell", "jump"]),
         ("P1", &["pray", "angry"]),
@@ -30,6 +34,16 @@ fn card_of(name: &str) -> &'static str {
         ("Q1", &["potion", "dip"]),
         ("G1", &["engrave", "marker"]),
         ("C1", &["poly", "golem", "were"]),
+        // M7b's, by the card of wave 1 that owns the scenes
+        ("R1", &["r"]),
+        ("E1", &["ea"]),
+        ("E2", &["tn"]),
+        ("L1", &["lt"]),
+        ("K1", &["zd"]),
+        ("A1", &["af"]),
+        ("A2", &["iv"]),
+        ("D2", &["po"]),
+        ("D1", &["dx"]),
     ];
     let found = cards.iter().find(|c| c.1.contains(&first));
     found
@@ -69,17 +83,19 @@ fn script(name: &str) -> Vec<String> {
     script.lines().map(|l| l.trim().to_string()).collect()
 }
 
-/// The scenario's file `ext`; "" if there is none.
+/// The scenario's file `ext`; "" if there is none. A trace's name may end in the number of
+/// a run, which its scenario's does not.
 fn scenario(name: &str, ext: &str) -> String {
     let scripts = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/oracle/scenarios"
     );
-    let stem = match name.rsplit_once('-') {
-        Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
-        _ => name,
+    let read = |stem: &str| std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).ok();
+    let run_of = || match name.rsplit_once('-') {
+        Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => read(stem),
+        _ => None,
     };
-    std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).unwrap_or_default()
+    read(name).or_else(run_of).unwrap_or_default()
 }
 
 /// `gl.lastinvnr`, which no line tells: the letter of the last object that
@@ -112,10 +128,13 @@ fn saddle_letter(name: &str, w: &mut SimulationWorld) {
 }
 
 /// The types of what she carries, known without the exercise C gave before
-/// the log.
+/// the log, and her artifacts, which ^I discovers too.
 // C: invent.c fully_identify_obj
 fn discover_pack(w: &mut SimulationWorld) {
     for id in w.invent() {
+        if w.arena.items[id].artifact_id.is_some() {
+            w.fully_identify_obj(id);
+        }
         if let Some(kind) = w.otyp(id) {
             w.discover_object(kind, true, true, false);
         }
@@ -157,37 +176,74 @@ fn before_the_log(name: &str, w: &mut SimulationWorld) {
     last_letter(name, w);
 }
 
-/// The trace of a priest, whose gods are those of a role that C drew before the log: no line
-/// tells which, so in her messages each god goes by the name the engine has for want of one.
-// C: role.c role_init
-fn nameless_gods(trace: String) -> String {
-    if !trace.contains("# role: Priest\n") {
-        return trace;
+/// Whether her kit had taught her the scroll that she writes, which no line tells: C asks her
+/// luck only for a type she does not know (write.c:321). The engine's own kit taught her others.
+// C: write.c dowrite
+fn written_type(name: &str, trace: &str, w: &mut SimulationWorld) {
+    let writes = |l: &String| l.starts_with("line ") && l.ends_with("identify");
+    if script(name).iter().any(writes) && trace.contains("\ncmd line ") {
+        let known = !trace.contains("@dowrite write.c:321");
+        w.set_oc_name_known(K::SCR_IDENTIFY, known);
     }
-    let roles = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../data/nethack-5.0/roles.toml"
-    );
-    let roles = std::fs::read_to_string(roles).expect("the roles");
-    let gods = roles.lines().filter_map(|l| l.strip_prefix("gods = "));
-    let gods: Vec<&str> = gods
-        .flat_map(|l| l.split('"').skip(1).step_by(2))
-        .map(|god| god.trim_start_matches('_'))
-        .filter(|god| !god.is_empty())
-        .collect();
-    let nameless = |line: &str| match line.starts_with("msg ") {
-        true => gods
-            .iter()
-            .fold(line.to_string(), |l, god| l.replace(god, "Moloch")),
-        false => line.to_string(),
-    };
-    trace.lines().map(|l| nameless(l) + "\n").collect()
 }
 
-fn replay(name: &str) -> TurnReport {
+/// A priest's gods are those of a role that C drew before the log. No line tells which, so it is
+/// the one role of whose gods her messages name any.
+// C: role.c role_init
+fn borrowed_gods(trace: &str, w: &mut SimulationWorld) {
+    if !trace.contains("# role: Priest\n") {
+        return;
+    }
+    let named = |god: &str| {
+        let messages = trace.lines().filter(|l| l.starts_with("msg "));
+        messages.into_iter().any(|l| {
+            l.match_indices(god).any(|(at, _)| {
+                let ends = (
+                    l[..at].chars().next_back(),
+                    l[at + god.len()..].chars().next(),
+                );
+                !ends.0.is_some_and(char::is_alphabetic) && !ends.1.is_some_and(char::is_alphabetic)
+            })
+        })
+    };
+    let hers = RoleId::ALL.into_iter().filter(|role| {
+        let p = get_pantheon_for_role(*role);
+        *role != RoleId::Priest
+            && [&p.lawful, &p.neutral, &p.chaotic]
+                .iter()
+                .any(|g| named(&g.name))
+    });
+    let hers: Vec<RoleId> = hers.collect();
+    assert!(hers.len() < 2, "gods of {hers:?}");
+    w.pantheon = hers.first().copied().or(w.pantheon);
+}
+
+/// The row of a trace whose hero is chosen before there is a world.
+fn choice_row(trace: &Trace) -> Option<String> {
+    Some(match oracle::replay_choice(trace)? {
+        Err(why) => format!("differs Choice {why}"),
+        Ok((c, _)) if parts(&c.config()) != parts(&Some(config_of(trace))) => {
+            format!("differs Choice {:?}", c.picks)
+        }
+        Ok((_, answers)) => format!("whole\t{answers}"),
+    })
+}
+
+fn replay(name: &str) -> String {
     let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
-    let trace = oracle::parse(&nameless_gods(trace)).expect("a trace");
-    replay_turns_from(&trace, |w| before_the_log(name, w))
+    let parsed = oracle::parse(&trace).expect("a trace");
+    if let Some(row) = choice_row(&parsed) {
+        return row;
+    }
+    let replayed = replay_turns_from(&parsed, |w| {
+        before_the_log(name, w);
+        borrowed_gods(&trace, w);
+        written_type(name, &trace, w);
+    });
+    if std::env::var_os("SHOW_MAGIC_REPLAY").is_some() {
+        println!("{name}: {:#?}", replayed.difference);
+    }
+    outcome(&replayed)
 }
 
 /// The row of each trace, by card.
@@ -198,7 +254,7 @@ fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, Strin
         for _ in 0..4 {
             s.spawn(|| {
                 while let Some(name) = names.get(next.fetch_add(1, Ordering::SeqCst)) {
-                    let row = outcome(&replay(name));
+                    let row = replay(name);
                     let mut rows = rows.lock().expect("no panic held it");
                     rows.entry(card_of(name))
                         .or_default()
@@ -212,6 +268,12 @@ fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, Strin
 
 #[test]
 fn every_magic_trace_replays_up_to_the_stub_its_table_names() {
+    if let Ok(names) = std::env::var("SHOW_MAGIC_REPLAY") {
+        for name in names.split(',') {
+            println!("{name}: {}", replay(name));
+        }
+        return;
+    }
     let names = magic_traces();
     assert!(!names.is_empty(), "no trace with the @magic fields");
     let bless = std::env::var_os("BLESS_MAGIC_REPLAYS").is_some();

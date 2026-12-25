@@ -2,6 +2,7 @@
 // answers of a question (a menu's pages and counts, yes and no, a line, a
 // direction, an item's letter) and a tap on the map. Every control sends what
 // the page already takes (bar.js says which); no rule is kept here.
+import { choiceBarData, choiceTapKey } from './choice.js';
 import { state } from './state.js';
 import { menuLines, menuTapKey, setLine, tapMap } from './prompt.js';
 import { canvas, term, pixel } from './env.js';
@@ -56,6 +57,14 @@ function cellAt(e) {
 function tap(e) {
   const at = e.button > 0 ? null : cellAt(e);
   if (!at || state.messages.length) return;
+  if (state.mode === 'pick') {
+    const key = at.col < COLS ? choiceTapKey(at.row) : null;
+    if (key !== null) {
+      e.preventDefault();
+      press(key);
+    }
+    return;
+  }
   const p = state.mode === 'prompt' && state.pending;
   if (p && !state.overlay && (p.kind === 'Menu' || p.kind === 'Item')) {
     const lines = menuLines();
@@ -83,7 +92,8 @@ export const panelDraw = () => panelSync(...panel);
 
 export function touchSync() {
   const at = splashOpen() ? null : fpShows(), hall = at === 'hall' ? hallBarData() : null;
-  const spec = splashOpen() || !(state.session || hall) ? null : barFor(state, STR.bar, { hall, fp: at === 'game', help: helpOpen() });
+  const choice = !splashOpen() && !hall && state.mode === 'pick' ? choiceBarData() : null;
+  const spec = splashOpen() || !(state.session || hall || choice) ? null : barFor(state, STR.bar, { hall, choice, fp: at === 'game', help: helpOpen() });
   root.hidden = !spec;
   document.body.classList.toggle('touch', Boolean(spec)); // the screen makes room for the bar
   document.body.classList.toggle('touch-menu', spec?.kind === 'menu');

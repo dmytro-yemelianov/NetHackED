@@ -266,7 +266,7 @@ impl SimulationWorld {
     /// C `bagotricks(bag, tipping, &seencount)`: how many monsters came, and
     /// how many of them she sees.
     // C: makemon.c bagotricks
-    fn bagotricks(
+    pub(crate) fn bagotricks(
         &mut self,
         bag: ItemId,
         tipping: bool,

@@ -27,19 +27,18 @@ fn traces() -> Vec<String> {
 }
 
 /// The scenes whose hero dies at the bridge: C's debug mode asks `Die?`, the answer is no
-/// (end.c:1112) and its hero lives on; the engine's game ends there (F188, later M8). The number
-/// is how many draws C makes after it.
-const DIES: &[(&str, usize)] = &[
-    ("db-break-closed-hero", 7),
-    ("db-break-flyer-hero", 5),
-    ("db-break-port-both", 5),
-    ("db-close-port-both", 49),
-    ("db-port-locking-down", 49),
-    ("db-port-locking-up", 50),
-    ("db-port-striking-down", 4),
-    ("db-port-striking-up", 4),
-    ("db-span-locking-down", 49),
-    ("db-span-striking-down", 50),
+/// (end.c:1112) and its hero lives on; the engine's game ends there and with it the replay.
+const DIES: &[&str] = &[
+    "db-break-closed-hero",
+    "db-break-flyer-hero",
+    "db-break-port-both",
+    "db-close-port-both",
+    "db-port-locking-down",
+    "db-port-locking-up",
+    "db-port-striking-down",
+    "db-port-striking-up",
+    "db-span-locking-down",
+    "db-span-striking-down",
 ];
 
 /// Every scene agrees with C draw by draw, line by line and square by square, but for what follows
@@ -52,15 +51,8 @@ fn every_scene_of_the_bridge_replays() {
     let mut wrong = Vec::new();
     for name in &names {
         let r = replay_turns(&load(name));
-        let dies = DIES.iter().find(|(n, _)| n == name);
-        let ok = match (&r.difference, dies) {
-            (None, None) => r.stopped.is_none() && r.agreed == r.commands,
-            (Some(d), Some((_, left))) => {
-                let text = format!("C made {left} draws Rust did not");
-                d.command == 0 && d.kind == DiffKind::Draw && d.text == text
-            }
-            _ => false,
-        };
+        let whole = DIES.contains(&name.as_str()) || r.agreed == r.commands;
+        let ok = r.difference.is_none() && r.stopped.is_none() && whole;
         if !ok {
             wrong.push(format!("{name}: {:?} {:?}", r.difference, r.stopped));
         }
@@ -80,7 +72,7 @@ fn until_death(mut t: Trace) -> Trace {
 // C: dbridge.c e_died
 #[test]
 fn a_hero_dies_at_the_bridge_by_cs_draws_and_lines() {
-    for (name, _) in DIES {
+    for name in DIES {
         let t = until_death(load(name));
         let r = replay_turns(&t);
         // no line tells the state of that moment, so only the state may differ

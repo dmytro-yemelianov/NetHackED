@@ -254,6 +254,14 @@ impl Messages {
         }
     }
 
+    /// C `trapeffect_pit` (trap.c:1896): a Ranger in the pits of her quest.
+    pub fn it_has_a_bottom(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Fortunately it has a bottom after all...",
+            Locale::Uk => "На щастя, дно в неї таки є...",
+        }
+    }
+
     /// C `trapeffect_pit` (trap.c:1905, 1996): a pit viper or a pit fiend.
     pub fn how_pitiful(locale: Locale) -> &'static str {
         match locale {

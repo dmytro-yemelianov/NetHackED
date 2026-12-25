@@ -1,0 +1,13 @@
+; ea-giant-bat: she eats a giant bat corpse
+@turns
+@magic
+@want finish eating the giant bat corpse
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

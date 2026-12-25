@@ -120,7 +120,7 @@ pub(crate) fn summary(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     } else {
         g.role.clone()
     };
-    let bye = Messages::goodbye(&w.role_name, loc);
+    let bye = Messages::goodbye(w.role_name(), loc);
     let how = end.how as usize;
     let first = if matches!(end.how, EndHow::Escaped | EndHow::Ascended) {
         Messages::escaped_with(end.how == EndHow::Ascended, end.score, loc)

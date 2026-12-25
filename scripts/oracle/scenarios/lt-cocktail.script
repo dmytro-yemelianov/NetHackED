@@ -1,0 +1,19 @@
+; lt-cocktail: she lights oil and throws it
+@turns
+@magic
+@want (?i)burst|explode|flame|crash
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key t
+yn a
+yn l
+key .
+key .
+log off
+probe

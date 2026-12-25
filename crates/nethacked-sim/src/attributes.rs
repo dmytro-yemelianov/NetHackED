@@ -4,7 +4,6 @@
 //! `peffect_gain_ability`, `peffect_restore_ability`). Exercise is in
 //! `exercise.rs`.
 
-use nethacked_arena::ItemRecord;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::roles::race_stats;
@@ -16,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::actions::equipment::resolve_item_def;
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::identify::Quaffed;
 use crate::world::{say, SimulationWorld};
 
 /// C `A_STR`..`A_CHA`, in C's order.
@@ -192,6 +192,20 @@ impl SimulationWorld {
         true
     }
 
+    /// A minor variation of the attributes of a new hero.
+    // C: attrib.c vary_init_attr
+    pub(crate) fn vary_init_attr(&mut self) {
+        for a in Attr::ALL {
+            if self.rn2(20) != 0 {
+                continue;
+            }
+            let xd = self.rn2(7) as i32 - 2; // biased variation
+            self.adjattrib_into(a, xd, 1, &mut Vec::new());
+            let (i, p) = (a.index(), &mut self.progress);
+            p.attr_max[i] = p.attr_max[i].min(p.attr_base[i]);
+        }
+    }
+
     /// C `ATTRMIN(i)` and `ATTRMAX(i)`: the race's, but for the strength of
     /// another form.
     // C: attrib.h ATTRMAX
@@ -310,34 +324,20 @@ impl SimulationWorld {
         self.hunger_state() <= HungerState::Weak
     }
 
-    /// The attribute potions of `dopotion`; false for any other potion.
-    // C: potion.c peffects
-    pub(crate) fn quaff_attribute_potion(
-        &mut self,
-        potion: &ItemRecord,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let kind = resolve_item_def(potion, &self.ruleset).and_then(|def| def.id);
-        if kind == Some(ItemKindId::POT_GAIN_ABILITY) {
-            self.peffect_gain_ability(potion.buc, events);
-        } else if kind == Some(ItemKindId::POT_RESTORE_ABILITY) {
-            self.peffect_restore_ability(potion.buc, true, events);
-        } else if kind == Some(ItemKindId::POT_GAIN_LEVEL) {
-            self.peffect_gain_level(potion.buc, events);
-        } else {
-            return false;
-        }
-        true
-    }
-
     /// C `peffect_gain_ability`: cursed tastes foul; blessed raises every
     /// attribute; otherwise up to six random tries for one that can rise.
-    /// Sustain ability ("nothing happens") is not modelled yet.
     // C: potion.c peffect_gain_ability
-    fn peffect_gain_ability(&mut self, buc: Buc, events: &mut Vec<GameEvent>) {
+    pub(crate) fn peffect_gain_ability(
+        &mut self,
+        buc: Buc,
+        events: &mut Vec<GameEvent>,
+    ) -> Quaffed {
         if buc == Buc::Cursed {
             say(events, Messages::gain_ability_cursed(self.locale));
-            return;
+            return Quaffed::Unknown;
+        }
+        if self.fixed_abil() {
+            return Quaffed::Nothing;
         }
         let blessed = buc == Buc::Blessed;
         let mut i = 0;
@@ -351,6 +351,7 @@ impl SimulationWorld {
             }
             i += usize::from(blessed);
         }
+        Quaffed::Shown
     }
 
     /// C `peffect_restore_ability`: from a random attribute, raise the first

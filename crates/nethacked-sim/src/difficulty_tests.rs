@@ -224,7 +224,10 @@ fn species_follow_the_difficulty() {
         (w.current_branch, w.depth) = (BranchId::Gehennom, 5);
         let born = w.makemon(None, Some(at), MmFlags::NOGRP, &mut Vec::new());
         if let Some(id) = born {
-            let def = w.ruleset.monster_for_actor(&w.arena.actors[id]);
+            // a shapechanger is born in the form of another species
+            let m = &w.arena.actors[id];
+            let own = (m.mon.cham.as_ref()).or(m.species.as_ref());
+            let def = own.and_then(|s| w.ruleset.monster_for_species(s));
             hardest.1 = hardest.1.max(def.expect("vanilla").difficulty);
         }
     }

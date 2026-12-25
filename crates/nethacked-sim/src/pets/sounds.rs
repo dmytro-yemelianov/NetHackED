@@ -181,7 +181,7 @@ impl SimulationWorld {
         let mut msound = ptr.msound;
         let (species, mlet) = (ptr.id, ptr.glyph);
         // C `urole.guardnum`
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         let guardnum = self.ruleset.monster(quest.guardian_name).and_then(|d| d.id);
         let m = &self.arena.actors[mon];
         let coaligned = self.p_coaligned(m);

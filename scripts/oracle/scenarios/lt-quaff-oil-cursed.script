@@ -1,0 +1,13 @@
+; lt-quaff-oil-cursed: she drinks a cursed potion of oil
+@turns
+@magic
+@want castor oil
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+log off
+probe

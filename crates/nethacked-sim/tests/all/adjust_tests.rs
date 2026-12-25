@@ -293,7 +293,7 @@ fn an_undone_split_keeps_the_total() {
     // eggs that will hatch merge with nothing but the rest of their split
     let hatching = |w: &mut SimulationWorld, id: ItemId| {
         w.arena.items[id].obj.corpsenm = Some(CorpseSpecies::Vanilla("CHICKATRICE".into()));
-        w.arena.items[id].obj.hatch_at = 170;
+        set_hatching(w, id);
         id
     };
     let mut w = hero();
@@ -439,10 +439,10 @@ fn a_part_is_offered_its_own_letter_only_if_it_merges_back() {
             K::CORPSE => item.corpse_species = species.clone(),
             _ => item.obj.corpsenm = species.clone(),
         }
-        if kind == K::EGG && species.is_some() {
-            item.obj.hatch_at = 170;
-        }
         item.obj.lamplit = lit;
+        if kind == K::EGG && species.is_some() {
+            set_hatching(&mut w, id);
+        }
         let letters = [false, true].map(|split| w.adjust_letters(id, split));
         assert_eq!(letters[0], "a-zA-Z", "the whole stack keeps its letter");
         // the same letters once the part is there: Escape leaves two stacks
@@ -523,4 +523,11 @@ fn letters_survive_a_reload() {
     let said = |w: &mut SimulationWorld| adjust(w, 'a', 'K', Some(1));
     assert_eq!(said(&mut back), said(&mut w));
     assert_eq!(pack(&back), pack(&w));
+}
+
+/// Gives the egg a `HATCH_EGG` timer.
+fn set_hatching(w: &mut SimulationWorld, egg: ItemId) {
+    let egg = nethacked_sim::ObjectTimerTarget::Active(egg);
+    let kind = nethacked_sim::ObjectTimerKind::HatchEgg;
+    w.start_object_timer(egg, kind, 170).expect("one timer");
 }

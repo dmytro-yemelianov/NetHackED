@@ -1,0 +1,25 @@
+; ea-cockatrice-die: she eats a cockatrice corpse
+@turns
+@magic
+@want turn(ing)? to stone|petrif|[Ss]tone
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

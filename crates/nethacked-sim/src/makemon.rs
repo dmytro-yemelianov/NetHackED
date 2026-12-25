@@ -7,7 +7,6 @@
 //! - `weapons`, `belongings`, `things`: what it carries, by way of its
 //!   `outfit`; `rnd_items`: what it may have to use;
 //! - `rooms`: the monsters a level is made with;
-//! - `sends`: those a cursed scroll of genocide or a spell sends;
 //! - `mimic`: what a mimic looks like; `clone`: one that becomes two;
 //! - `births`: how many of a species there were; `appears`: the line.
 
@@ -39,7 +38,6 @@ mod outfit;
 mod place;
 mod rnd_items;
 mod rooms;
-mod sends;
 mod staging;
 mod things;
 mod weapons;
@@ -174,6 +172,8 @@ impl SimulationWorld {
             ActorSex::Female
         } else if mondata::is_male(def) || (mmflags.contains(MmFlags::MALE) && maleok) {
             ActorSex::Male
+        } else if let Some(gend) = self.quest_person_gender(def) {
+            gend
         } else if !femaleok {
             ActorSex::Neuter
         } else if self.rn2(2) != 0 {
@@ -181,6 +181,24 @@ impl SimulationWorld {
         } else {
             ActorSex::Male
         }
+    }
+
+    /// The gender `role_init` chose for the leader or the nemesis of her quest, if `def` is one.
+    // C: makemon.c makemon
+    fn quest_person_gender(&self, def: &MonsterDef) -> Option<ActorSex> {
+        use nethacked_data::MonsterSound as Ms;
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
+        let (name, gend) = match def.msound {
+            Ms::Leader => (quest.leader_name, self.quest_state.ldrgend),
+            Ms::Nemesis => (quest.nemesis_name, self.quest_state.nemgend),
+            _ => return None,
+        };
+        let hers = self.quest_species(name)?;
+        (self.ruleset.monsters[hers].id == def.id).then_some(match gend {
+            0 => ActorSex::Male,
+            1 => ActorSex::Female,
+            _ => ActorSex::Neuter,
+        })
     }
 
     /// The traps it knows from birth: those of Sokoban and the Castle, where it is made,

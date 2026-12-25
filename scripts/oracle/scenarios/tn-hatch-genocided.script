@@ -1,0 +1,38 @@
+; tn-hatch-genocided: a genocided egg does not hatch
+@turns
+@magic
+@want @hatch_egg timeout\.c:1042\b
+@retry 5
+yn-default n
+setup
+set genocided giant ant
+set hatch a 3
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

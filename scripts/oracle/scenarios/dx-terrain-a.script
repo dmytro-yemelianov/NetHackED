@@ -1,0 +1,19 @@
+; dx-terrain-a: she views the terrain
+@turns
+@magic
+@want Showing |levl|legend
+@retry 2
+yn-default n
+setup
+probe
+log on
+key #
+ext terrain
+pick a
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -17,8 +17,11 @@ mod findit;
 mod hard_book;
 mod invocation;
 mod openit;
+mod read_garment;
 mod scrolls;
 mod water;
+
+pub(crate) use by_quaff::Quaffed;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};
@@ -117,7 +120,9 @@ impl SimulationWorld {
         if (!obj.cknown && contents) || (!obj.lknown && otyp.is_some_and(is_box)) {
             return true;
         }
-        // not modelled: undiscovered_artifact (M7)
+        if (item.artifact_id.as_deref()).is_some_and(|a| self.undiscovered_artifact(a)) {
+            return true;
+        }
         // `rknown' only matters if xname() will provide the info about it
         let skill = otyp.and_then(item_skill_id);
         let erodes = matches!(
@@ -177,7 +182,7 @@ impl SimulationWorld {
         if self.blind() {
             return; // sanity check
         }
-        let cleric = self.role_named("Priest");
+        let cleric = self.role_is(nethacked_data::RoleId::Priest);
         let archeologist = self.role_id == Some(nethacked_data::RoleId::Archaeologist);
         for id in self.invent() {
             let item = &self.arena.items[id];

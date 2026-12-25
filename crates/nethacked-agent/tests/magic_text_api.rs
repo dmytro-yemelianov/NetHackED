@@ -87,7 +87,7 @@ const CASES: [Case; 7] = [
 ];
 
 fn session(case: &Case) -> AgentSession {
-    let config = parse_new_game(None, |k| (k == "role").then_some(case.role)).unwrap();
+    let config = parse_new_game(1, None, |k| (k == "role").then_some(case.role)).unwrap();
     let mut s = AgentSession::new_with_character(19, config).unwrap();
     s.set_dev(true);
     s.stage(case.stage).unwrap();

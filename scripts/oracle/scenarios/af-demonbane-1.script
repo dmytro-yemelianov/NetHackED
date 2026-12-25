@@ -1,0 +1,29 @@
+; af-demonbane-1: she hits a water demon with Demonbane
+@turns
+@magic
+@role Priest
+@race human
+@gender male
+@align lawful
+@want @spec_abon artifact\.c:1085\b
+@retry 10
+yn-default n
+setup
+set artifact a Demonbane
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

@@ -88,9 +88,9 @@ impl SimulationWorld {
         if !sokoban {
             fall.deliberate = self.says_into_the_pit(fall, events);
         }
-        // not modelled: "Fortunately it has a bottom after all..." and
-        // trap->once: the Ranger, a role the engine does not have (M7)
-        if self.youmonst_data().is_some_and(of_the_pits) {
+        if self.pit_has_a_bottom(trap) {
+            say(events, Messages::it_has_a_bottom(self.locale));
+        } else if self.youmonst_data().is_some_and(of_the_pits) {
             say(events, Messages::how_pitiful(self.locale));
         }
         let spikes = self.on_the_spikes(fall, events);
@@ -100,6 +100,22 @@ impl SimulationWorld {
             self.hurt_in_the_pit(fall, spikes, events);
         }
         TRAP_EFFECT_FINISHED
+    }
+
+    /// The wumpus reference: whether a Ranger falls for the first time into this pit of the
+    /// quest's locate level.
+    // C: part of trap.c trapeffect_pit
+    fn pit_has_a_bottom(&mut self, trap: Coord) -> bool {
+        let locate = self.at_level(self.dungeon.topology.qlocate_level);
+        if !locate || !self.role_is(nethacked_data::RoleId::Ranger) {
+            return false;
+        }
+        let pit = self.level.traps.get_mut(&trap);
+        let Some(pit) = pit.filter(|t| !t.madeby_u && !t.once) else {
+            return false;
+        };
+        pit.once = true;
+        true
     }
 
     /// `trapeffect_pit` of a hero who clings to the ceiling.
@@ -147,7 +163,6 @@ impl SimulationWorld {
         };
         let line = Messages::into_the_pit(how, fall.yours, self.locale);
         say(events, &line);
-        // not modelled: a Ranger's "it has a bottom after all", `In_quest` and `Is_qlocate` (M7, with the role)
         matches!(how, PitFall::Carefully(_))
     }
 

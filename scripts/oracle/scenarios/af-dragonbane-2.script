@@ -1,0 +1,25 @@
+; af-dragonbane-2: she hits a red dragon with Dragonbane
+@turns
+@magic
+@want @spec_abon artifact\.c:1085\b
+@retry 10
+yn-default n
+setup
+set artifact a Dragonbane
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

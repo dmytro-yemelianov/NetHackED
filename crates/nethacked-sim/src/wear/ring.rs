@@ -19,7 +19,7 @@ impl SimulationWorld {
         let mut oldprop = self.oc_oprop(obj).map_or(0, |p| self.uprop(p).extrinsic);
         // can't use remove_worn_item(): it is already worn on a hand
         if self.worn.uwep == Some(obj) {
-            self.set_uwep(None);
+            self.setworn_said(None, WornMask::W_WEP, events);
         } else if self.worn.uswapwep == Some(obj) {
             self.set_uswapwep(None);
         } else if self.worn.uquiver == Some(obj) {
@@ -60,8 +60,7 @@ impl SimulationWorld {
             | ItemKindId::RIN_SUSTAIN_ABILITY
             | ItemKindId::MEAT_RING => {}
             ItemKindId::RIN_STEALTH => self.toggle_stealth(obj, oldprop, true, events),
-            // not modelled: see_monsters, the map redraws from the predicates
-            ItemKindId::RIN_WARNING => {}
+            ItemKindId::RIN_WARNING => self.see_monsters(events),
             ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_on(obj, oldprop, events),
             ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_on(obj, oldprop, events),
             ItemKindId::RIN_LEVITATION => self.ring_of_levitation_on(obj, oldprop, events),
@@ -111,10 +110,10 @@ impl SimulationWorld {
         self.worn.takeoff.mask &= !mask.bits();
         // not modelled: impossible("Strange... I didn't know you had that ring."), a debug line
         if gone {
-            self.setnotworn(obj);
+            self.setnotworn_said(obj, events);
         } else {
             let all = self.worn.owornmask(obj);
-            self.setworn(None, all);
+            self.setworn_said(None, all, events);
         }
         let Some(otyp) = self.otyp(obj) else { return };
         self.ring_off_effect(obj, otyp, mask, events);
@@ -150,8 +149,7 @@ impl SimulationWorld {
                 let others = self.uprop(Prop::Stealth).extrinsic & !mask.bits();
                 self.toggle_stealth(obj, others, false, events);
             }
-            // not modelled: see_monsters, the map redraws from the predicates
-            ItemKindId::RIN_WARNING => {}
+            ItemKindId::RIN_WARNING => self.see_monsters(events),
             ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_off(obj, events),
             ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_off(obj, events),
             ItemKindId::RIN_LEVITATION => {
@@ -206,7 +204,8 @@ impl SimulationWorld {
 
     /// `Ring_on`'s ring of see invisible: an invisible hero sees herself.
     fn ring_see_invisible_on(&mut self, obj: ItemId, oldprop: u32, events: &mut Vec<GameEvent>) {
-        // not modelled: set_mimic_blocking, see_monsters and newsym (the map)
+        // not modelled: set_mimic_blocking and newsym (the map, M8)
+        self.see_monsters(events);
         let h_see = self.uprop(Prop::SeeInvis).intrinsic;
         if self.invis() && oldprop == 0 && h_see == 0 && !self.blind() {
             say(events, Messages::transparent_but_there(self.locale));
@@ -234,7 +233,10 @@ impl SimulationWorld {
 
     /// `Ring_off_or_gone`'s ring of see invisible.
     fn ring_see_invisible_off(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: set_mimic_blocking, see_monsters and newsym (the map)
+        // not modelled: set_mimic_blocking and newsym (the map, M8)
+        if !self.see_invisible() {
+            self.see_monsters(events); // make invisible monsters go away
+        }
         if self.invisible() && !self.blind() {
             say(
                 events,

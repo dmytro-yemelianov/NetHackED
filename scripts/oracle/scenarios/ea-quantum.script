@@ -1,0 +1,13 @@
+; ea-quantum: she eats a quantum mechanic corpse
+@turns
+@magic
+@want velocity suddenly seems very uncertain
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

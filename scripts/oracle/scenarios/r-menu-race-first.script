@@ -1,0 +1,18 @@
+; r-menu-race-first: she picks her race first
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want Pick race first
+@lua -
+@log start
+yn n
+pickrow Pick race first
+pickrow elf
+pickrow Priest
+pickrow female
+pick y
+probe

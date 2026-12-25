@@ -2,11 +2,12 @@
 //! state. The port of the asking function opens one and goes on from its
 //! answer; until then an answer of the right kind ends the question.
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
-use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
+use super::{CallQuestion, PendingQuestion, QuestionKind, QuestionRow, QuestionView};
 use crate::engrave::Doengrave;
 use crate::events::GameEvent;
 use crate::spell::cast::Casting;
@@ -26,7 +27,7 @@ pub enum MagicAsk {
         casting: Option<Casting>,
     },
     /// detect.c `browse_map` -> `getpos`: a look about the map.
-    Browse { ter_typ: u32 },
+    Browse { view: BrowseView },
     /// read.c `do_stinking_cloud` -> `getpos`.
     CloudWhere { mention_stinking: bool },
     /// apply.c `use_mirror` -> `getdir`.
@@ -65,6 +66,36 @@ pub enum MagicAsk {
     EarlierWishes { wishes: Vec<String> },
 }
 
+/// What a `Browse` question shows (C `getpos` with `iflags.terrainmode`):
+/// the layers of `ter_typ` and what was detected.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BrowseView {
+    pub ter_typ: u32,
+    /// Monsters detected, each at its square.
+    pub monsters: Vec<(Coord, ActorId)>,
+    /// Objects detected, each at its square.
+    pub objects: Vec<(Coord, ItemId)>,
+}
+
+impl BrowseView {
+    /// Magic detection, rather than `#terrain`.
+    // C: flag.h TER_DETECT
+    pub fn detects(&self) -> bool {
+        self.ter_typ & crate::detect::TER_DETECT != 0
+    }
+
+    /// The map stays under what was found; the others begin with a clear screen.
+    // C: flag.h TER_MAP; detect.c cls in the detections without it
+    pub fn keeps_map(&self) -> bool {
+        self.ter_typ & crate::detect::TER_MAP != 0
+    }
+
+    // C: flag.h TER_TRP
+    pub fn keeps_traps(&self) -> bool {
+        self.ter_typ & crate::detect::TER_TRP != 0
+    }
+}
+
 /// A question of magic.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MagicQuestion {
@@ -79,6 +110,8 @@ pub struct MagicQuestion {
     /// Energy the command spent before it asked.
     #[serde(default)]
     pub spent: u32,
+    /// `trycall`'s question, which waits for the end of a look about the map.
+    pub then_call: Option<CallQuestion>,
 }
 
 impl MagicAsk {
@@ -124,6 +157,10 @@ impl MagicQuestion {
             kind: self.ask.kind(),
             rows: self.rows.clone(),
             heads: self.heads.clone(),
+            browse: match &self.ask {
+                MagicAsk::Browse { view } => Some(view.clone()),
+                _ => None,
+            },
         }
     }
 }
@@ -137,6 +174,7 @@ impl SimulationWorld {
             rows,
             heads: Vec::new(),
             spent: 0,
+            then_call: None,
         };
         debug_assert!(self.pending.is_none(), "a question waits already");
         self.pending = Some(PendingQuestion::Magic(q));
@@ -179,10 +217,7 @@ impl SimulationWorld {
         match &q.ask {
             MagicAsk::BreakWand { wand } => self.answer_break_wand(*wand, &reply, &mut events),
             MagicAsk::MirrorDirection { mirror } => {
-                if let Some(dir) = self.getdir_reply(reply, &mut events) {
-                    self.mirror_towards(*mirror, dir, &mut events);
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                }
+                self.answer_mirror(*mirror, reply, &mut events);
             }
             MagicAsk::CastDirection { .. }
             | MagicAsk::CastWhere { .. }
@@ -216,10 +251,27 @@ impl SimulationWorld {
             }
             _ => {}
         }
-        if q.spent >= NORMAL_SPEED {
-            self.scheduler.hero_act(q.spent);
-        }
+        self.magic_is_answered(q.then_call, q.spent);
         events
+    }
+
+    /// The command goes on with `trycall`'s question, and takes its time when
+    /// that is answered; else it ends here.
+    fn magic_is_answered(&mut self, then_call: Option<CallQuestion>, spent: u32) {
+        if let Some(call) = then_call {
+            self.pending = Some(PendingQuestion::Call(CallQuestion { spent, ..call }));
+        } else if spent >= NORMAL_SPEED {
+            self.scheduler.hero_act(spent);
+        }
+    }
+
+    /// The answer to where the hero looks with the `mirror`.
+    fn answer_mirror(&mut self, mirror: ItemId, reply: Reply, events: &mut Vec<GameEvent>) {
+        let dir = self.getdir_reply(reply, events);
+        if let Some(dir) = dir {
+            self.mirror_towards(mirror, dir, events);
+        }
+        self.applied(mirror, dir.is_some(), events);
     }
 
     /// The answer to where a spell, or a jump, goes.

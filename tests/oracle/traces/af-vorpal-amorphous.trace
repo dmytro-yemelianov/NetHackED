@@ -1,0 +1,606 @@
+# scenario: af-vorpal-amorphous
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 14
+# Co: 14
+# In: 9
+# Wi: 9
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: af-vorpal-amorphous.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1811895232
+# now: 1797163200
+# end-St: 18
+# end-Dx: 14
+# end-Co: 14
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 11
+# end-hp: 880
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 27
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 99:100 100:99 146:147 147:148 148:149 149:146 160:162 161:160 162:161 166:171 168:166 169:170 170:168 171:169 173:188 174:195 175:198 176:185 177:179 178:176 179:194 180:197 181:189 182:190 184:186 185:174 186:180 187:173 188:182 189:181 190:177 191:187 192:175 193:178 194:193 195:192 196:199 197:196 198:191 199:184 201:203 202:206 203:211 204:205 205:207 206:210 207:201 208:204 209:208 210:209 211:202 297:309 298:300 299:308 300:321 301:306 302:318 303:304 304:313 305:312 306:299 308:319 309:302 310:311 311:314 312:298 313:305 314:315 315:316 316:303 317:297 318:310 319:301 321:317 323:343 324:357 325:362 326:345 327:324 328:349 329:337 330:346 331:356 332:331 333:323 334:326 335:363 336:348 337:328 338:339 339:358 340:352 341:351 342:353 343:355 344:340 345:342 346:335 347:333 348:336 349:354 350:360 351:330 352:325 353:359 354:347 355:329 356:341 357:334 358:332 359:350 360:344 361:327 362:338 363:361 366:388 367:372 368:399 369:377 370:391 372:375 373:390 374:376 375:378 376:385 377:405 378:370 379:394 380:368 381:366 382:401 383:396 384:373 385:367 386:400 387:383 388:387 389:380 390:406 391:386 392:393 393:392 394:382 395:369 396:395 397:389 398:397 399:381 400:384 401:404 402:398 403:402 404:374 405:403 406:379 410:423 411:412 412:420 413:417 414:410 415:437 416:431 417:435 418:436 419:433 420:429 421:424 422:416 423:419 424:426 425:422 426:415 427:418 428:430 429:414 430:434 431:411 432:428 433:421 434:432 435:427 436:413 437:425 446:443 448:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 38 mnum=209 species=209 cham=-1 x=11 y=5 mux=0 muy=0 mhp=45 mhpmax=45 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=39 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=58 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=14 con=14 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[18,9,9,14,14,11] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":37,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"oartifact":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"invlet":97,"oname":"Vorpal Blade"}]
+vitals 209 born=1 died=0 flags=16
+cmd key w
+ask What do you want to wield? [- a or ?*]
+cmd yn a
+msg a - the +0 Vorpal Blade (weapon in right hand).
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=69 @moveloop_core allmain.c:360
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":37,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"oartifact":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"owornmask":256,"invlet":97,"oname":"Vorpal Blade"}]
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(5)=4 @spec_abon artifact.c:1085
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(12)=5 @dmgval weapon.c:227
+rng rnd(1)=1 @spec_dbon artifact.c:1107
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=11 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=11 @collect_coords teleport.c:700
+rng rn2(23)=15 @collect_coords teleport.c:700
+rng rn2(22)=10 @collect_coords teleport.c:700
+rng rn2(21)=4 @collect_coords teleport.c:700
+rng rn2(20)=15 @collect_coords teleport.c:700
+rng rn2(19)=0 @collect_coords teleport.c:700
+rng rn2(18)=1 @collect_coords teleport.c:700
+rng rn2(17)=7 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=1 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg The black pudding divides as you hit it!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=0 @known_hitum uhitm.c:625
+rng rn2(3)=1 @known_hitum uhitm.c:628
+msg The black pudding turns to flee.
+msg Your Vorpal Blade corrodes!
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=5 @moveloop_core allmain.c:360
+mon 39 mnum=209 species=209 cham=-1 x=12 y=5 mux=0 muy=0 mhp=19 mhpmax=45 m_lev=9 movement=12 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mcloned=1 meverseen=1
+mon 38 mhp=20 movement=12 mflee=1
+hero moves=3 ident=40 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,1],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] pack=[{"o_id":37,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"oartifact":18,"oeroded2":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"owornmask":256,"invlet":97,"oname":"Vorpal Blade"}]
+cmd key l
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(5)=2 @spec_abon artifact.c:1085
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(12)=12 @dmgval weapon.c:227
+rng rnd(1)=1 @spec_dbon artifact.c:1107
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=3 @collect_coords teleport.c:700
+rng rn2(15)=12 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=8 @collect_coords teleport.c:700
+rng rn2(23)=3 @collect_coords teleport.c:700
+rng rn2(22)=8 @collect_coords teleport.c:700
+rng rn2(21)=3 @collect_coords teleport.c:700
+rng rn2(20)=9 @collect_coords teleport.c:700
+rng rn2(19)=10 @collect_coords teleport.c:700
+rng rn2(18)=6 @collect_coords teleport.c:700
+rng rn2(17)=4 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=10 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg The black pudding divides as you hit it!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=8 @known_hitum uhitm.c:625
+msg Your Vorpal Blade corrodes further!
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(40)=38 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(40)=27 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=1 @moveloop_core allmain.c:360
+mon 40 mnum=209 species=209 cham=-1 x=13 y=3 mux=10 muy=5 mhp=4 mhpmax=45 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[12,4],[0,0],[0,0],[0,0]] female=1 mcloned=1 mflee=1 meverseen=1
+mon 39 x=11 y=4 mux=10 muy=5 mtrack=[[12,5],[0,0],[0,0],[0,0]]
+mon 38 x=12 y=6 mux=10 muy=5 mhp=4 mtrack=[[11,5],[0,0],[0,0],[0,0]]
+hero moves=4 ident=41 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,2],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] pack=[{"o_id":37,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"oartifact":18,"oeroded2":2,"known":1,"dknown":1,"bknown":1,"rknown":1,"owornmask":256,"invlet":97,"oname":"Vorpal Blade"}]
+cmd key l
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(3,8)=15 @hitmu mhitu.c:1191
+msg The black pudding bites!
+rng rn2(5)=1 @erode_armor uhitm.c:137
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=6 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=20 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(82)=42 @moveloop_core allmain.c:360
+mon 39 mux=11
+mon 38 x=13 y=7 mux=11 mtrack=[[12,6],[11,5],[0,0],[0,0]]
+hero x=11 hp=886 moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[11,5]]}
+cmd key l
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(3,8)=13 @hitmu mhitu.c:1191
+msg The black pudding bites!
+rng rn2(5)=0 @erode_armor uhitm.c:137
+rng rn2(5)=0 @erode_armor uhitm.c:137
+rng rn2(5)=1 @erode_armor uhitm.c:137
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=15 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=0 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(82)=41 @moveloop_core allmain.c:360
+mon 39 mux=12 movement=0
+mon 38 x=14 y=8 mux=12 mtrack=[[13,7],[12,6],[11,5],[0,0]]
+hero x=12 hp=873 moves=6 ux0=11 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5]]}
+cmd key l
+rng rn2(40)=0 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(32)=14 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(82)=80 @moveloop_core allmain.c:360
+mon 39 movement=12
+mon 38 x=15 y=9 mux=13 movement=0 mtrack=[[14,8],[13,7],[12,6],[11,5]]
+hero x=13 hp=874 moves=7 ux0=12 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5]]}
+cmd key l
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=30 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=41 @regen_hp allmain.c:662
+rng rn2(82)=8 @moveloop_core allmain.c:360
+mon 39 x=12 mux=14 movement=0 mtrack=[[11,4],[12,5],[0,0],[0,0]]
+mon 38 movement=12
+hero x=14 moves=8 ux0=13 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5]]}
+cmd key l
+rng rn2(40)=23 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=13 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=65 @regen_hp allmain.c:662
+rng rn2(82)=74 @moveloop_core allmain.c:360
+mon 38 y=8 mux=15 movement=0 mtrack=[[15,9],[14,8],[13,7],[12,6]]
+hero x=15 moves=9 ux0=14 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5]]}
+cmd key l
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(82)=76 @moveloop_core allmain.c:360
+mon 39 movement=12
+hero x=16 moves=10 ux0=15 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5]]}
+cmd key l
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(28)=2 @m_move monmove.c:1963
+rng rn2(24)=18 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(82)=24 @moveloop_core allmain.c:360
+mon 40 movement=12
+mon 39 x=13 y=5 mux=17 mtrack=[[12,4],[11,4],[12,5],[0,0]]
+mon 38 movement=12
+hero x=17 hp=875 moves=11 ux0=16 track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5]]}
+cmd key l
+rng rn2(40)=6 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=14 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(32)=30 @m_move monmove.c:1963
+rng rn2(24)=7 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(40)=26 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(28)=6 @m_move monmove.c:1963
+rng rn2(32)=12 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(82)=14 @moveloop_core allmain.c:360
+mon 40 x=12 y=2 mux=18 movement=0 mtrack=[[13,3],[12,4],[0,0],[0,0]]
+mon 39 x=14 mux=18 mtrack=[[13,5],[12,4],[11,4],[12,5]]
+mon 38 x=14 y=9 mux=18 mtrack=[[15,8],[15,9],[14,8],[13,7]]
+hero x=18 hp=876 moves=12 ux0=17 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5]]}
+cmd key l
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(40)=8 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(24)=3 @m_move monmove.c:1963
+rng rn2(32)=1 @m_move monmove.c:1963
+rng rn2(28)=14 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(82)=28 @moveloop_core allmain.c:360
+mon 39 x=15 mux=19 movement=0 mtrack=[[14,5],[13,5],[12,4],[11,4]]
+mon 38 x=13 y=10 mux=19 mtrack=[[14,9],[15,8],[15,9],[14,8]]
+hero x=19 moves=13 ux0=18 track={"cnt":12,"pnt":12,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5]]}
+cmd key l
+rng rn2(40)=37 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=13 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(82)=30 @moveloop_core allmain.c:360
+rng rn2(31)=9 @moveloop_core allmain.c:415
+mon 40 movement=12
+mon 39 movement=12
+mon 38 x=12 y=11 mux=20 movement=0 mtrack=[[13,10],[14,9],[15,8],[15,9]]
+hero x=20 moves=14 ux0=19 track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5]]}
+cmd key l
+rng rn2(40)=9 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=7 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=31 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(82)=36 @moveloop_core allmain.c:360
+mon 40 x=11 y=1 mux=21 movement=0 mtrack=[[12,2],[13,3],[12,4],[0,0]]
+mon 39 x=16 mux=21 movement=0 mtrack=[[15,5],[14,5],[13,5],[12,4]]
+mon 38 movement=12
+hero x=21 moves=15 ux0=20 track={"cnt":14,"pnt":14,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5]]}
+cmd key l
+rng rn2(40)=13 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=8 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(82)=56 @moveloop_core allmain.c:360
+mon 40 movement=12
+mon 39 movement=12
+mon 38 x=11 y=12 mux=22 movement=0 mtrack=[[12,11],[13,10],[14,9],[15,8]]
+hero x=22 hp=877 moves=16 ux0=21 track={"cnt":15,"pnt":15,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5]]}
+cmd key l
+rng rn2(40)=13 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=9 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=14 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(82)=36 @moveloop_core allmain.c:360
+mon 40 x=10 y=0 mux=23 movement=0 mtrack=[[11,1],[12,2],[13,3],[12,4]]
+mon 39 x=17 mux=23 movement=0 mtrack=[[16,5],[15,5],[14,5],[13,5]]
+hero x=23 moves=17 ux0=22 track={"cnt":16,"pnt":16,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5]]}
+cmd key l
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(82)=73 @moveloop_core allmain.c:360
+hero x=24 moves=18 ux0=23 track={"cnt":17,"pnt":17,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5]]}
+cmd key l
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(82)=52 @moveloop_core allmain.c:360
+mon 40 movement=12
+mon 38 movement=12
+hero x=25 moves=19 ux0=24 track={"cnt":18,"pnt":18,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5]]}
+cmd key l
+rng rn2(40)=37 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(20)=12 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(40)=12 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=16 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(82)=25 @moveloop_core allmain.c:360
+mon 40 x=9 mux=26 mtrack=[[10,0],[11,1],[12,2],[13,3]]
+mon 39 movement=12
+mon 38 x=10 y=13 mux=26 mtrack=[[11,12],[12,11],[13,10],[14,9]]
+hero x=26 hp=878 moves=20 ux0=25 track={"cnt":19,"pnt":19,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5]]}
+cmd key l
+rng rn2(40)=38 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(20)=12 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=27 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(40)=20 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=5 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(82)=56 @moveloop_core allmain.c:360
+mon 40 x=8 mux=27 mhp=5 mtrack=[[9,0],[10,0],[11,1],[12,2]]
+mon 39 x=18 mux=27 mhp=20 movement=0 mtrack=[[17,5],[16,5],[15,5],[14,5]]
+mon 38 x=9 y=14 mux=27 mhp=5 mtrack=[[10,13],[11,12],[12,11],[13,10]]
+hero x=27 hp=879 moves=21 ux0=26 track={"cnt":20,"pnt":20,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[27,5]]}
+cmd key l
+rng rn2(40)=37 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(20)=3 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(40)=37 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=25 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=57 @regen_hp allmain.c:662
+rng rn2(82)=17 @moveloop_core allmain.c:360
+mon 40 x=7 mux=28 mtrack=[[8,0],[9,0],[10,0],[11,1]]
+mon 39 movement=12
+mon 38 x=8 y=15 mux=28 movement=0 mtrack=[[9,14],[10,13],[11,12],[12,11]]
+hero x=28 moves=22 ux0=27 track={"cnt":21,"pnt":21,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[27,5],[28,5]]}
+cmd key l
+rng rn2(40)=8 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(20)=5 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=15 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(82)=81 @moveloop_core allmain.c:360
+mon 40 x=6 mux=29 movement=0 mtrack=[[7,0],[8,0],[9,0],[10,0]]
+mon 39 x=19 mux=29 mtrack=[[18,5],[17,5],[16,5],[15,5]]
+mon 38 movement=12
+hero x=29 moves=23 ux0=28 track={"cnt":22,"pnt":22,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[27,5],[28,5],[29,5]]}
+cmd key l
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=9 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(40)=19 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=28 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(82)=67 @moveloop_core allmain.c:360
+mon 40 movement=12
+mon 39 x=20 mux=30 movement=0 mtrack=[[19,5],[18,5],[17,5],[16,5]]
+mon 38 x=7 y=16 mux=30 mtrack=[[8,15],[9,14],[10,13],[11,12]]
+hero x=30 hp=880 moves=24 ux0=29 track={"cnt":23,"pnt":23,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[27,5],[28,5],[29,5],[30,5]]}
+cmd key l
+rng rn2(40)=2 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(20)=5 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(40)=24 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=12 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(82)=31 @moveloop_core allmain.c:360
+mon 40 x=5 mux=31 mtrack=[[6,0],[7,0],[8,0],[9,0]]
+mon 38 x=6 y=17 mux=31 movement=0 mtrack=[[7,16],[8,15],[9,14],[10,13]]
+hero x=31 moves=25 ux0=30 track={"cnt":24,"pnt":24,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[27,5],[28,5],[29,5],[30,5],[31,5]]}
+cmd key l
+rng rn2(40)=9 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(20)=17 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(82)=1 @moveloop_core allmain.c:360
+mon 40 x=4 mux=32 movement=0 mtrack=[[5,0],[6,0],[7,0],[8,0]]
+mon 38 movement=12
+hero x=32 moves=26 ux0=31 track={"cnt":25,"pnt":25,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[27,5],[28,5],[29,5],[30,5],[31,5],[32,5]]}
+cmd key l
+rng rn2(40)=3 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=7 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(82)=35 @moveloop_core allmain.c:360
+mon 40 movement=12
+mon 38 x=5 y=18 mux=33 mtrack=[[6,17],[7,16],[8,15],[9,14]]
+hero x=33 moves=27 ux0=32 track={"cnt":26,"pnt":26,"sq":[[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[27,5],[28,5],[29,5],[30,5],[31,5],[32,5],[33,5]]}

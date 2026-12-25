@@ -188,8 +188,6 @@ impl SimulationWorld {
 
     /// steal.c:461-473: whether the hero could not give `otmp` up herself
     /// (an animal cannot overcome a curse).
-    // not modelled: u.uhandedness, the hero is right-handed, so
-    // RING_ON_PRIMARY is uright (M7)
     fn monkey_stuck(&self, otmp: ItemId) -> bool {
         if self.worn.uball == Some(otmp) {
             return true; // effectively worn; curse is implicit
@@ -200,10 +198,8 @@ impl SimulationWorld {
         let cursed = self.arena.items[otmp].buc == nethacked_types::Buc::Cursed;
         let uwep = self.uwep();
         (cursed && self.owornmask(otmp).bits() != 0)
-            || (Some(otmp) == self.worn.slot(WornMask::W_RINGR) && self.welded(uwep))
-            || (Some(otmp) == self.worn.slot(WornMask::W_RINGL)
-                && self.welded(uwep)
-                && self.bimanual(uwep))
+            || (Some(otmp) == self.ring_on_primary() && self.welded(uwep))
+            || (Some(otmp) == self.ring_on_secondary() && self.welded(uwep) && self.bimanual(uwep))
     }
 
     /// steal.c:374-399 (`nothing_to_steal`): the thief finds nothing she wants;
@@ -276,7 +272,7 @@ impl SimulationWorld {
         if self.is_unpaid(otmp) {
             self.subfrombill_ushops(otmp, events);
         }
-        self.freeinv(otmp);
+        self.freeinv(otmp, events);
         let nymph = self.mdat(t.mtmp).is_some_and(|d| d.glyph == 'n'); // S_NYMPH
         if self.last_msg(events) == PlnMsg::MonTakesOffItem && nymph {
             t.named = true;

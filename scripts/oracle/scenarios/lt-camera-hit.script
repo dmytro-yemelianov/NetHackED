@@ -1,0 +1,16 @@
+; lt-camera-hit: she hits a monster with the camera
+@turns
+@magic
+@want (?i)shatter|camera
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key F
+key l
+log off
+probe

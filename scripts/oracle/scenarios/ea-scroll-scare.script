@@ -1,0 +1,29 @@
+; ea-scroll-scare: a gelatinous cube eats blessed scroll of scare monster
+@turns
+@magic
+@want Yuck
+@retry 20
+yn-default n
+setup
+key #
+ext polyself
+line gelatinous cube
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

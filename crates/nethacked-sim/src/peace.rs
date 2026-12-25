@@ -82,7 +82,7 @@ impl SimulationWorld {
 
     /// C `set_malign(mtmp)` (`makemon.c:2320-2366`): precalculate alignment adjustment upon monster death.
     pub(crate) fn set_monster_malign(&self, rec: &mut ActorRecord, def: &MonsterDef) {
-        let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest_cfg = nethacked_core::get_role_quest_config_or_default(self.role_name());
         let is_leader = matches!(def.msound, MonsterSound::Leader)
             || rec.name.eq_ignore_ascii_case(quest_cfg.leader_name);
         rec.malign = calculate_malign(

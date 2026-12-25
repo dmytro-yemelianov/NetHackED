@@ -295,7 +295,7 @@ fn capitalized(name: &str) -> String {
 
 /// C `max_rank_sz`: the longest rank title of the hero's role, either gender.
 fn max_rank_len(w: &SimulationWorld, loc: Locale) -> usize {
-    let ranks = role_stats(&w.role_name).map_or(&[][..], |r| &r.ranks[..]);
+    let ranks = role_stats(w.role_name()).map_or(&[][..], |r| &r.ranks[..]);
     let titles = ranks
         .iter()
         .flat_map(|r| [Some(r.male), r.female])

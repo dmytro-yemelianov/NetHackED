@@ -42,14 +42,14 @@ fn align_word(a: Alignment, loc: Locale) -> String {
     t_align(a, loc).to_lowercase()
 }
 
-// C: insight.c background_enlightenment (final; no rank title, handedness
+// C: insight.c background_enlightenment (final; no rank title
 // or the hour kept from the moment of the end)
 fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let loc = w.locale;
     let g = Greeting::of(w);
     let level = w.arena.actors.get(w.player_id).map_or(1, |p| p.level);
     let mut out = vec![Messages::enl_hero(level, &g.race, &g.role, loc)];
-    if let Some(role) = w.role_id {
+    if let Some(role) = w.pantheon_role() {
         let p = get_pantheon_for_role(role);
         let gods = [
             (Alignment::Lawful, p.lawful.name),
@@ -71,6 +71,7 @@ fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
             out.push(Messages::enl_opposed((&a.0, &a.1), (&b.0, &b.1), loc));
         }
     }
+    out.push(Messages::enl_handed(!w.is_handed(), w.lefty(), loc));
     let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
     out.push(Messages::enl_location(dungeon, w.shown_level(), loc));
     out.push(Messages::enl_turns(end.turn, loc));
@@ -199,38 +200,6 @@ pub(crate) fn vanquished_page(w: &SimulationWorld) -> Vec<String> {
     out
 }
 
-/// The genocided species, as C lists them (`num_gone`, then by level).
-pub(crate) fn genocided(w: &SimulationWorld) -> Vec<String> {
-    let mut list: Vec<(String, u32)> = w
-        .genocide_registry
-        .genocided_species
-        .iter()
-        .map(|n| (n.clone(), 0))
-        .collect();
-    list.sort_by_key(|(name, _)| w.ruleset.monster(name).and_then(|d| d.id));
-    by_level(w, &mut list);
-    list.into_iter().map(|(name, _)| name).collect()
-}
-
-// C: insight.c list_genocided (no extinctions: the sim keeps no birth counts)
-pub(crate) fn genocided_page(w: &SimulationWorld) -> Vec<String> {
-    let loc = w.locale;
-    let list = genocided(w);
-    let mut out = vec![Messages::genocided_title(loc).to_string(), String::new()];
-    for name in &list {
-        let shown = t_monster(name, loc);
-        let plural = if loc == Locale::En {
-            makeplural(&shown)
-        } else {
-            shown
-        };
-        out.push(format!(" {plural}"));
-    }
-    let n = i64::try_from(list.len()).unwrap_or(0);
-    out.extend([String::new(), Messages::genocided_total(n, loc)]);
-    out
-}
-
 // C: insight.c show_conduct (final; only the conducts the sim tracks)
 pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     let loc = w.locale;
@@ -244,7 +213,7 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
         (c.illiterate(), "illiterate"),
     ];
     out.extend(kept.iter().filter(|(k, _)| *k).map(|(_, key)| line(key)));
-    let genocides = w.genocide_registry.genocided_species.len();
+    let genocides = w.num_genocides();
     if genocides == 0 {
         out.push(line("genocideless"));
     } else {

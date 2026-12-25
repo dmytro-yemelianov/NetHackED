@@ -4,7 +4,6 @@ use super::room_item_tests::{fill, one_square, roll_of};
 use super::*;
 use nethacked_data::ItemKindId;
 use nethacked_types::Tile;
-use std::collections::BTreeSet;
 
 // C: mkobj.c mksobj_init (a weapon: !rn2(20 + 10 * nartifacts))
 #[test]
@@ -24,8 +23,8 @@ fn a_room_draws_the_artifact_before_its_next_object() {
         ("rn2", 5, 1),  // no more objects
     ];
     fill(&mut w, BranchId::DungeonsOfDoom, &draws);
-    let history = BTreeSet::from(["ART_FIRE_BRAND".to_owned()]);
-    assert_eq!(w.arena.artifact_history, history);
+    assert!(w.arena.artiexist.contains("ART_FIRE_BRAND"));
+    assert_eq!(w.arena.artiexist.len(), 1);
     let item = w.arena.items.values().next().expect("the sword");
     assert_eq!(item.artifact_id.as_deref(), Some("ART_FIRE_BRAND"));
     assert_eq!(item.obj.age, 0, "artifact.c:385: not the turn");
@@ -52,7 +51,7 @@ fn poison_draw_precedes_artifact_chance_even_without_candidates() {
         ("rn2", 5, 1),
     ];
     fill(&mut w, BranchId::DungeonsOfDoom, &draws);
-    assert!(w.arena.artifact_history.is_empty());
+    assert!(w.arena.artiexist.is_empty());
     let item = w.arena.items.values().next().expect("the arrows");
     assert!(item.poisoned && item.artifact_id.is_none());
     assert_eq!(item.quantity, 6);

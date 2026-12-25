@@ -45,8 +45,8 @@ dip-misc-nothing	whole	3
 dip-misc-oil-cursed	whole	3
 dip-misc-oil-dagger	whole	3
 dip-misc-oil-lamp	whole	3
-dip-misc-oil-lit-lamp-01	differs Draw	0
-dip-misc-oil-lit-lamp-02	differs Draw	0
+dip-misc-oil-lit-lamp-01	whole	4
+dip-misc-oil-lit-lamp-02	whole	4
 dip-misc-oil-magic-lamp	whole	3
 dip-misc-oil-rusty	whole	3
 dip-misc-self	whole	2
@@ -387,8 +387,8 @@ potion-hit-sleeping-01	whole	3
 potion-hit-sleeping-02	whole	3
 potion-hit-speed-01	whole	3
 potion-hit-speed-02	whole	3
-potion-oil-lit-01	differs Draw	0
-potion-oil-lit-02	differs Draw	0
+potion-oil-lit-01	whole	4
+potion-oil-lit-02	whole	4
 potion-para-down-01	whole	9
 potion-para-down-02	whole	9
 potion-para-down-03	whole	9

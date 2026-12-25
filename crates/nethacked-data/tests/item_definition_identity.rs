@@ -1,7 +1,7 @@
 use nethacked_arena::{EntityArena, ItemDefinition, ItemLocation, ItemRecord};
 use nethacked_data::{ItemKindId as I, Ruleset, WandDir};
+use nethacked_types::ArtiExist;
 use nethacked_types::{BonesItem, Buc};
-use std::collections::BTreeSet;
 
 #[test]
 fn owned_and_static_factories_use_canonical_or_exact_normalized_custom_keys() {
@@ -115,7 +115,7 @@ fn artifact_identity_and_creation_history_remain_separate_from_base_definition()
     let mut sword = rules
         .create_item_record_by_id(I::LONG_SWORD, ItemLocation::Limbo, Buc::Uncursed)
         .unwrap();
-    let mut history = BTreeSet::new();
+    let mut history = ArtiExist::default();
     rules.make_existing_artifact(&mut sword, I::LONG_SWORD, "Knight", &mut history, |n| {
         assert_eq!(n, 5);
         0
@@ -125,11 +125,12 @@ fn artifact_identity_and_creation_history_remain_separate_from_base_definition()
         sword.definition,
         Some(ItemDefinition::Vanilla("LONG_SWORD".into()))
     );
-    assert_eq!(history, BTreeSet::from(["ART_FROST_BRAND".into()]));
+    assert!(history.contains("ART_FROST_BRAND"));
+    assert_eq!(history.len(), 1);
     let mut arena = EntityArena::new();
     let id = arena.spawn_item(sword);
     arena.destroy_item(id).unwrap();
-    assert!(arena.artifact_history.contains("ART_FROST_BRAND"));
+    assert!(arena.artiexist.contains("ART_FROST_BRAND"));
     let explicit =
         nethacked_data::create_item_record(I::ART_EXCALIBUR, ItemLocation::Limbo, Buc::Uncursed);
     assert_eq!(

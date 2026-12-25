@@ -168,7 +168,7 @@ fn count(first: u64, levels: u32) -> (Vec<Depth>, u64) {
 /// `counts.json` of `levels` levels at each depth, from the games `first` on.
 pub fn counts_file(first: u64, levels: u32) -> String {
     let world = SimulationWorld::new_with_seed(first);
-    let role = roles().into_iter().find(|r| r.name == world.role_name);
+    let role = roles().into_iter().find(|r| r.name == world.role_name());
     let role = role.expect("the new game's role").pm;
     let branch = world.dungeon.dungeons[0].dname.clone();
     let (depths, last) = count(first, levels);

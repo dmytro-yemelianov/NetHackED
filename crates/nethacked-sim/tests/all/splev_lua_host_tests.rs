@@ -139,7 +139,7 @@ fn a_square_has_the_timer_of_melting_ice_only() {
 fn u_reads_the_hero_and_cannot_be_written() {
     let mut w = world();
     let at = w.hero_coord();
-    let place = format!("{} {} {}", at.x, at.y, w.role_name);
+    let place = format!("{} {} {}", at.x, at.y, w.role_name());
     gives(&mut w, "return u.ux, u.uy, u.role", &place);
     gives(
         &mut w,

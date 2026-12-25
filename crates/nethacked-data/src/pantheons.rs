@@ -1,135 +1,40 @@
 use crate::roles::RoleId;
 use nethacked_types::{Alignment, Deity, Pantheon};
 
+#[rustfmt::skip]
+#[path = "generated/pantheons.rs"]
+mod gods;
+use gods::{god_names, goddesses};
+
 /// Returns the 3-deity pantheon (Lawful, Neutral, Chaotic) for a character role.
+/// A Priest has none of her own: her world asks for the role in its `pantheon`.
 pub fn get_pantheon_for_role(role: RoleId) -> Pantheon {
-    match role {
-        RoleId::Valkyrie => Pantheon {
-            lawful: Deity {
-                name: "Tyr".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Odin".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Loki".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Wizard => Pantheon {
-            lawful: Deity {
-                name: "Ptah".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Thoth".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Anhur".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Barbarian => Pantheon {
-            lawful: Deity {
-                name: "Mitra".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Crom".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Set".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Rogue => Pantheon {
-            lawful: Deity {
-                name: "Issek".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Mog".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Kos".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Knight => Pantheon {
-            lawful: Deity {
-                name: "Lugh".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Brigit".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Manannan Mac Lir".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Monk => Pantheon {
-            lawful: Deity {
-                name: "Shan Lai Ching".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Chih Sung-tzu".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Huan Ti".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Healer => Pantheon {
-            lawful: Deity {
-                name: "Athena".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Hermes".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Poseidon".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Tourist => Pantheon {
-            lawful: Deity {
-                name: "Blind Io".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "The Lady".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Offler".into(),
-                align: Alignment::Chaotic,
-            },
-        },
-        RoleId::Archaeologist => Pantheon {
-            lawful: Deity {
-                name: "Quetzalcoatl".into(),
-                align: Alignment::Lawful,
-            },
-            neutral: Deity {
-                name: "Camaxtli".into(),
-                align: Alignment::Neutral,
-            },
-            chaotic: Deity {
-                name: "Huhetotl".into(),
-                align: Alignment::Chaotic,
-            },
-        },
+    let [lawful, neutral, chaotic] = god_names(role).unwrap_or(["Moloch"; 3]);
+    let deity = |name: &str, align| Deity {
+        name: name.into(),
+        align,
+    };
+    Pantheon {
+        lawful: deity(lawful, Alignment::Lawful),
+        neutral: deity(neutral, Alignment::Neutral),
+        chaotic: deity(chaotic, Alignment::Chaotic),
+    }
+}
+
+/// C `align_gtitle(alignment)`: "god", or "goddess" when the role's god of `align` is one.
+// typed: C's own words for the quest texts' `%G`
+// C: pray.c align_gtitle
+pub fn align_gtitle(role: RoleId, align: Option<Alignment>) -> &'static str {
+    let [lawful, neutral, chaotic] = goddesses(role);
+    let goddess = match align {
+        Some(Alignment::Lawful) => lawful,
+        Some(Alignment::Neutral) => neutral,
+        Some(Alignment::Chaotic) => chaotic,
+        Some(Alignment::Unaligned) | None => false,
+    };
+    match goddess {
+        true => "goddess",
+        false => "god",
     }
 }
 

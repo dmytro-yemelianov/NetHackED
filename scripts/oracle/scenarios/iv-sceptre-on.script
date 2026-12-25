@@ -1,0 +1,22 @@
+; iv-sceptre-on: The Sceptre of Might turns its property on
+@turns
+@magic
+@role Caveman
+@race human
+@gender male
+@align lawful
+@want rabble-rouser
+@retry 5
+yn-default n
+setup
+set artifact a The_Sceptre_of_Might
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

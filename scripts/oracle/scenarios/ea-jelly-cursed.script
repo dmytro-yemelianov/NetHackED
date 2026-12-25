@@ -1,0 +1,26 @@
+; ea-jelly-cursed: she eats cursed lump of royal jelly
+@turns
+@magic
+@want Rotten food
+@retry 1
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

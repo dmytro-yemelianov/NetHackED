@@ -1,0 +1,41 @@
+; af-rings-both: silver rings on both hands
+@turns
+@magic
+@want @special_dmgval weapon\.c:412\b
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+yn l
+key P
+yn b
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

@@ -233,7 +233,7 @@ fn expired(events: &[GameEvent]) -> Vec<Kind> {
 // do.c:1823; restore.c:930
 #[test]
 fn a_corpse_and_ice_keep_their_timers_through_a_save_and_a_trip() {
-    let mut w = one_hero::new(806);
+    let mut w = one_hero::new(807);
     w.arena.actors.retain(|id, _| id == w.player_id);
     let ice = floor(&w);
     let was_moat = false;
@@ -307,8 +307,7 @@ fn a_bitten_human_gets_up_as_a_zombie() {
         let body = w.ruleset.create_corpse_record(&name, on).unwrap();
         let body = w.arena.spawn_item(body);
         if genocided {
-            let gone = &mut w.genocide_registry.genocided_species;
-            gone.insert("human zombie".into());
+            w.genocide(nethacked_data::MonsterSpeciesId::HUMAN_ZOMBIE);
         }
         w.start_object_timer(Target::Active(body), Kind::ZombifyMon, 1)
             .unwrap();

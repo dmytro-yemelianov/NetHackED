@@ -196,6 +196,13 @@
 "do_name.c monverbself" = "M5c"
 "end.c panic" = "ui"
 "end.c NH_abort" = "ui"
+# the engine derives its lights from the lit objects at each look and keeps its own timer queue (object_timers/)
+"light.c delete_ls" = "ui"
+"light.c discard_flashes" = "ui"
+"light.c new_light_core" = "ui"
+"light.c new_light_source" = "ui"
+"timeout.c insert_timer" = "ui"
+"timeout.c start_timer" = "ui"
 "mkobj.c obj_extract_self" = "ui"
 "mkobj.c remove_object" = "ui"
 "mkobj.c extract_nexthere" = "ui"
@@ -204,7 +211,6 @@
 "cmd.c dirtocoord" = "ui"
 "cmd.c xytodir" = "ui"
 # reached from M5b's ports (2026-12-20): Q3 ported or tagged the rest; these are its markers' owners
-"invent.c u_carried_gloves" = "M7"  # doseduce's leap-day line: the engine has no date
 "end.c delayed_killer" = "M7"  # the engine keeps no list of delayed killers (a field of state)
 "end.c find_delayed_killer" = "M7"  # the same list
 "mkobj.c maybe_adjust_light" = "M7"  # a lit artifact's radius, light.c

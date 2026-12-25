@@ -257,7 +257,11 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
         let is_top = |id| got.arena.items.get(id) == Some(top);
         match top.location {
             ItemLocation::Buried(_) => true,
-            ItemLocation::Migrating => got.carry.migrating_objs.iter().any(|m| is_top(m.item)),
+            ItemLocation::Migrating => {
+                let packs = got.migrating.iter().flat_map(|m| m.pack.iter().copied());
+                let objs = got.carry.migrating_objs.iter().map(|m| m.item);
+                objs.chain(packs).any(is_top)
+            }
             // C's OBJ_FREE: the ball and the chain of a hero who is swallowed
             ItemLocation::Limbo if bound.into_iter().flatten().any(is_top) => true,
             _ => got.level.billobjs.iter().any(|id| is_top(*id)),
@@ -335,21 +339,10 @@ fn changes(got: &SimulationWorld, exp: &SimulationWorld, t: &Touched) -> Changes
             ch.vitals.insert(k.0 as i64);
         }
     }
-    ch.vitals.extend(
-        got.extinct
-            .symmetric_difference(&exp.extinct)
-            .chain(got.known_eggs.symmetric_difference(&exp.known_eggs))
-            .map(|m| i64::from(m.0)),
-    );
-    if got.genocide_registry != exp.genocide_registry {
-        ch.vitals.extend(
-            got.ruleset
-                .monsters
-                .iter()
-                .filter_map(|d| d.id)
-                .map(|m| i64::from(m.0)),
-        );
-    }
+    let differ = |(k, _): &(&_, &u8)| got.mvflags(**k) != exp.mvflags(**k);
+    let both = got.mvflags.iter().chain(exp.mvflags.iter());
+    ch.vitals
+        .extend(both.filter(differ).map(|(m, _)| i64::from(m.0)));
     ch
 }
 

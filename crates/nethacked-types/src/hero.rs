@@ -10,8 +10,22 @@ pub struct MountState {
     pub steed_id: ActorId,
 }
 
+/// C `u.uhandedness`: `RIGHT_HANDED` or `LEFT_HANDED`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Handedness {
+    #[default]
+    Right,
+    Left,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Hero {
+    /// C `u.uhandedness`: `URIGHTY` or `ULEFTY`.
+    pub uhandedness: Handedness,
+    /// C `u.uedibility`: her next meals warn her of what is wrong with them.
+    pub uedibility: bool,
+    /// C `u.umconf`: how many of the hero's next hits confuse, 0 with hands that do not glow.
+    pub umconf: u32,
     /// C `u.uhp` while polymorphed (else a copy of the player actor's HP).
     pub base_hp: i32,
     /// C `u.uhpmax`, likewise.

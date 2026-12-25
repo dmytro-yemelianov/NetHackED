@@ -349,9 +349,7 @@ fn blocked_all_map_attempts_and_genocided_disabled_or_exhausted_selection_have_e
             w.level.set_tile(HERO, Tile::Room);
         }
         if mode == "genocide" {
-            w.genocide_registry
-                .genocided_species
-                .insert("owned candidate".into());
+            w.genocide_by_name("owned candidate");
         }
         let mut oracle = w.rng.clone();
         assert_eq!(count(&mut oracle), 2);
@@ -543,7 +541,6 @@ fn a_hero_without_a_species_makes_the_monster_as_a_human_would() {
         let mut w = world(rules(), seed_for(1));
         if mode == "unknown" {
             w.role_id = None;
-            w.role_name = "Owned profession".into();
         } else {
             let mut rs = (*w.ruleset).clone();
             match mode {

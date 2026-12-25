@@ -1,0 +1,25 @@
+; ea-green-slime: she eats a green slime corpse
+@turns
+@magic
+@want [Ss]lime
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

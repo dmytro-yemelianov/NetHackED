@@ -238,8 +238,7 @@ impl SimulationWorld {
             let zap = Some(otyp - first).filter(|t| ray && !dig_or_sleep && (0..=9).contains(t));
             kind = zap.unwrap_or(0);
         }
-        // not modelled: PM_CLERIC, a role this build has not
-        let damu = if self.role_is(RoleId::Monk) || self.role_is(RoleId::Wizard) {
+        let damu = if self.role_is_any(&[RoleId::Priest, RoleId::Monk, RoleId::Wizard]) {
             dam / 5
         } else if self.role_is(RoleId::Healer) || self.role_is(RoleId::Knight) {
             dam / 2
@@ -379,7 +378,8 @@ impl SimulationWorld {
         let itemdmg = self.destroy_items(mtmp, b.adtyp, b.dam, events);
         if b.adtyp == DamageType::Fire {
             self.burnarmor(mtmp, events);
-            // not modelled: ignite_items(mtmp->minvent) (M7)
+            let pack = self.arena.items_carried_by(mtmp);
+            self.ignite_items(&pack, events);
         }
         let mut mdam = 0;
         if mask & EXPL_MON != 0 {

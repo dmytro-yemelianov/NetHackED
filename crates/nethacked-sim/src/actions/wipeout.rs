@@ -10,45 +10,56 @@ impl SimulationWorld {
     /// with another the same arguments give the same text and nothing is drawn, until the
     /// seed itself becomes 0.
     // C: engrave.c wipeout_text
-    pub(crate) fn wipeout_text(&mut self, engr: &str, cnt: u32, mut seed: u32) -> String {
-        let mut text: Vec<char> = engr.chars().collect();
-        let lth = text.len() as u32;
-        let next = |seed: u32| seed.wrapping_mul(31) % (BUFSZ as u32 - 1);
-        for _ in 0..if lth == 0 { 0 } else { cnt } {
-            // pick next character
-            let (nxt, use_rubout) = if seed == 0 {
-                (self.rn2(lth), self.rn2(4) != 0)
-            } else {
-                let nxt = seed % lth;
-                seed = next(seed);
-                (nxt, seed & 3 != 0)
-            };
-            let s = text[nxt as usize];
-            if s == ' ' {
-                continue;
-            }
-            // rub out unreadable & small punctuation marks
-            if "?.,'`-|_".contains(s) {
-                text[nxt as usize] = ' ';
-                continue;
-            }
-            let rubout = RUBOUTS.iter().find(|(from, _)| use_rubout && *from == s);
-            // didn't pick rubout; use '?' for unreadable character
-            text[nxt as usize] = rubout.map_or('?', |(_, to)| {
-                let ln = to.len() as u32;
-                let j = if seed == 0 {
-                    self.rn2(ln)
-                } else {
-                    seed = next(seed);
-                    seed % ln
-                };
-                to.as_bytes()[j as usize].into()
-            });
-        }
-        // trim trailing spaces
-        let worn: String = text.into_iter().collect();
-        worn.trim_end_matches(' ').into()
+    pub(crate) fn wipeout_text(&mut self, engr: &str, cnt: u32, seed: u32) -> String {
+        wear_text(engr, cnt, seed, &mut |n| self.rn2(n))
     }
+}
+
+/// [`SimulationWorld::wipeout_text`] with C's `rn2` as `rn2`.
+// C: engrave.c wipeout_text
+pub(crate) fn wear_text(
+    engr: &str,
+    cnt: u32,
+    mut seed: u32,
+    rn2: &mut dyn FnMut(u32) -> u32,
+) -> String {
+    let mut text: Vec<char> = engr.chars().collect();
+    let lth = text.len() as u32;
+    let next = |seed: u32| seed.wrapping_mul(31) % (BUFSZ as u32 - 1);
+    for _ in 0..if lth == 0 { 0 } else { cnt } {
+        // pick next character
+        let (nxt, use_rubout) = if seed == 0 {
+            (rn2(lth), rn2(4) != 0)
+        } else {
+            let nxt = seed % lth;
+            seed = next(seed);
+            (nxt, seed & 3 != 0)
+        };
+        let s = text[nxt as usize];
+        if s == ' ' {
+            continue;
+        }
+        // rub out unreadable & small punctuation marks
+        if "?.,'`-|_".contains(s) {
+            text[nxt as usize] = ' ';
+            continue;
+        }
+        let rubout = RUBOUTS.iter().find(|(from, _)| use_rubout && *from == s);
+        // didn't pick rubout; use '?' for unreadable character
+        text[nxt as usize] = rubout.map_or('?', |(_, to)| {
+            let ln = to.len() as u32;
+            let j = if seed == 0 {
+                rn2(ln)
+            } else {
+                seed = next(seed);
+                seed % ln
+            };
+            to.as_bytes()[j as usize].into()
+        });
+    }
+    // trim trailing spaces
+    let worn: String = text.into_iter().collect();
+    worn.trim_end_matches(' ').into()
 }
 
 #[cfg(test)]

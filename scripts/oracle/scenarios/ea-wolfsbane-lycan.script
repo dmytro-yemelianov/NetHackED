@@ -1,0 +1,26 @@
+; ea-wolfsbane-lycan: she eats sprig of wolfsbane
+@turns
+@magic
+@want feel purified|sprig of wolfsbane is delicious
+yn-default n
+setup
+set lycn werewolf
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

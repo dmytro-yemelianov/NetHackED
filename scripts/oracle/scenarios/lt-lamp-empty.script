@@ -1,0 +1,14 @@
+; lt-lamp-empty: an oil lamp with no oil cannot be lit
+@turns
+@magic
+@want no oil
+yn-default n
+setup
+set fuel a 0
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

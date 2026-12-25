@@ -1,0 +1,18 @@
+; tn-kit-floor: she tins the corpse under her
+@turns
+@magic
+@want tin it
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn y
+key m
+key .
+key m
+key .
+log off
+probe

@@ -36,6 +36,7 @@ pub(super) fn hero() -> SimulationWorld {
     w.progress.attr_base[Attr::Wis.index()] = 10;
     w.progress.attr_exercise = [0; 6];
     turn::quiet(&mut w);
+    one_hero::dice(&mut w, 2);
     w
 }
 

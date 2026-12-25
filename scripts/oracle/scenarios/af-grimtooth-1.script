@@ -1,0 +1,29 @@
+; af-grimtooth-1: she hits a elf with Grimtooth
+@turns
+@magic
+@role Rogue
+@race orc
+@gender male
+@align chaotic
+@want Grimtooth flickers red
+@retry 10
+yn-default n
+setup
+set artifact a Grimtooth
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

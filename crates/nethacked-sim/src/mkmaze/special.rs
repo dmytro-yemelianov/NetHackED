@@ -83,7 +83,9 @@ impl SimulationWorld {
         let top = &self.dungeon.topology;
         if self.at_level(top.medusa_level) {
             self.medusa_statues();
-        } else if (self.role_named("Priest") && self.In_quest(uz)) || self.Is_stronghold() {
+        } else if (self.role_is(nethacked_data::RoleId::Priest) && self.In_quest(uz))
+            || self.Is_stronghold()
+        {
             // less chance for undead corpses (lured from lower morgues)
             self.level.flags.graveyard = true;
         } else if self.at_level(top.baalzebub_level) {

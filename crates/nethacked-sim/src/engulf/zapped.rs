@@ -13,10 +13,6 @@ impl SimulationWorld {
     /// The wand of digging of a swallowed hero: the engulfer's wall
     /// pierced, all but its last hit point (half of a unique one's)
     /// lost, and the hero out.
-    // not modelled: zap_dig outside an engulfer, with the shop's add_damage and
-    // pay_for_damage and the watch's watch_dig (M7)
-    // not modelled: conjoined_pits, dighole, adj_pit_checks, fillholetyp, pit_flow and
-    // rnd_treefruit_at of the zap that is not inside an engulfer (M7)
     // C: part of `zap_dig` (dig.c)
     pub(crate) fn zap_dig_engulfed(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let Some(ptr) = self.mdat(mtmp) else {

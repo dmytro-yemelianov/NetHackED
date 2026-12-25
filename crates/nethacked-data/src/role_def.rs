@@ -4,6 +4,7 @@ use nethacked_arena::ActorSpecies;
 use nethacked_types::Alignment;
 use serde::{Deserialize, Serialize};
 
+use crate::choice_ok::stats_of;
 use crate::pantheons::get_pantheon_for_role;
 use crate::role_tables::RoleSpells;
 use crate::roles::{RoleId, RoleSpec};
@@ -49,7 +50,7 @@ fn default_initial_alignment_record() -> i32 {
 pub(crate) fn vanilla_role(role: &RoleSpec) -> RoleDef {
     let starting_items = vanilla_starting_items(role.id);
     let pantheon = get_pantheon_for_role(role.id);
-    let quest = get_role_quest_config(role.name).map(|q| QuestDef {
+    let quest = get_role_quest_config(stats_of(role.id).name).map(|q| QuestDef {
         leader: q.leader_name.to_string(),
         nemesis: q.nemesis_name.to_string(),
         guardian: q.guardian_name.to_string(),

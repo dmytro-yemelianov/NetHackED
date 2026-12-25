@@ -3,7 +3,8 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
-use nethacked_types::Coord;
+use nethacked_i18n::Messages;
+use nethacked_types::{Coord, Locale};
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
@@ -37,6 +38,19 @@ pub enum LockStage {
 }
 
 impl LockQuestion {
+    /// The tool, where `doapply` asks and not autounlock, whose words over a
+    /// door are others.
+    fn applied(&self, locale: Locale) -> Option<ItemId> {
+        match self.stage {
+            LockStage::Box { pick, auto, .. } => (!auto).then_some(pick),
+            LockStage::Door { pick, .. } => [true, false]
+                .iter()
+                .any(|locked| self.prompt == Messages::lock_or_unlock_it(*locked, locale))
+                .then_some(pick),
+            LockStage::Disarm | LockStage::Force { .. } => None,
+        }
+    }
+
     /// Yes, no or quit; disarming is yes or no.
     pub(super) fn view(&self) -> QuestionView {
         QuestionView {
@@ -47,6 +61,7 @@ impl LockQuestion {
             },
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }
@@ -79,6 +94,7 @@ impl SimulationWorld {
                 return events;
             }
         };
+        let by_apply = q.applied(self.locale);
         let quit = reply == Reply::Quit;
         let took = match q.stage {
             LockStage::Disarm => {
@@ -86,11 +102,15 @@ impl SimulationWorld {
                 self.scheduler.hero_act(q.spent);
                 return events;
             }
-            LockStage::Box { pick, b, .. } if yes => self.pick_this_box(pick, b, &mut events) != 0,
+            LockStage::Box { pick, b, auto } if yes => {
+                self.pick_this_box(pick, b, auto, &mut events) != 0
+            }
             LockStage::Box { pick, b, auto } if !quit && !auto => {
                 self.pick_box_lock(pick, Some(b), None, &mut events) != 0
             }
-            LockStage::Door { pick, at } if yes => self.pick_this_door(pick, at) != 0,
+            LockStage::Door { pick, at } if yes => {
+                self.pick_this_door(pick, at, by_apply.is_none(), &mut events) != 0
+            }
             LockStage::Force { b } if yes => {
                 self.force_this_box(b, &mut events);
                 true
@@ -98,7 +118,11 @@ impl SimulationWorld {
             LockStage::Force { b } if !quit => self.force_next_box(Some(b), &mut events),
             _ => false,
         };
-        if took && !q.moving {
+        let spoke = match by_apply.filter(|_| self.pending.is_none()) {
+            Some(pick) => self.arti_speak(pick, &mut events),
+            None => false,
+        };
+        if (took || spoke) && !q.moving {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events

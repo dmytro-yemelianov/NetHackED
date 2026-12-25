@@ -1,0 +1,15 @@
+; af-wield-dragonbane: she wields Dragonbane and reads what it gives
+@turns
+@magic
+@want (?i)Dragonbane
+yn-default n
+setup
+set artifact a Dragonbane
+identify
+probe
+log on
+key w
+yn a
+key ^X
+log off
+probe

@@ -28,6 +28,7 @@ pub use religion::wrath::{EngulferStruck, WrathLine};
 pub mod objnam;
 mod pager;
 mod religion;
+pub mod role_choice;
 pub mod stairs;
 mod status;
 mod weapon_prompts;
@@ -36,13 +37,20 @@ mod wish;
 mod worn_menus;
 
 pub use counts::{currency, hallucinated_currency, CURRENCIES};
-pub use discoveries::{ArmorGlow, DiscoClass, GlowColor, RechargeGlow, Unreadable};
+pub use discoveries::{
+    Amnesia, ArmorGlow, BallOops, BallPlace, BallSight, BrowseGoal, Coating, CrystalBallLine,
+    DiscoClass, FoodSense, GlowColor, GoldLack, HandGlow, LevelDistance, QuaffLine, RechargeGlow,
+    Unreadable,
+};
 pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
 pub use hero::{
-    BallLine, ChangeLine, FormLine, GlobLine, HolyDrink, PulledOutOf, StairPassage, StickyEscape,
+    ArtiBlow, BallLine, Brand, Candles, ChangeLine, Conveyed, DeadInside, EggBlow, FormLine,
+    GlobLine, Glowing, HatchedFrom, HolyDrink, InvokeLine, LightAt, MbVerb, MealLine, MealRisk,
+    Nausea, NoSuchClass, PulledOutOf, Sailor, Seared, Splash, StairPassage, StickyEscape, Taste,
+    TinLine, TinMeat, VomitLine, WontBeHeld,
 };
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
@@ -96,7 +104,7 @@ use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{BlowVerb, BreakLine, GoldThanks, TossUpHead};
+pub use weapons::{BlowVerb, BreakLine, GoldThanks, Slipping, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
@@ -134,34 +142,18 @@ pub const ALL_KEYS: &[&str] = &[
     "starved",
     "fainted_death",
     "role.valkyrie",
-    "role.valkyrie.race",
-    "role.valkyrie.desc",
     "role.wizard",
-    "role.wizard.race",
-    "role.wizard.desc",
     "role.barbarian",
-    "role.barbarian.race",
-    "role.barbarian.desc",
     "role.rogue",
-    "role.rogue.race",
-    "role.rogue.desc",
     "role.knight",
-    "role.knight.race",
-    "role.knight.desc",
     "role.monk",
-    "role.monk.race",
-    "role.monk.desc",
     "role.healer",
-    "role.healer.race",
-    "role.healer.desc",
     "role.tourist",
-    "role.tourist.race",
-    "role.tourist.desc",
     "role.archaeologist",
-    "role.archaeologist.race",
-    "role.archaeologist.desc",
-    "tui.pick_role",
-    "tui.role_prompt",
+    "role.caveman",
+    "role.priest",
+    "role.ranger",
+    "role.samurai",
     "tui.inventory_title",
     "tui.pack_empty",
     "tui.in_hand",
@@ -269,36 +261,18 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "starved" => "You die from starvation.",
             "fainted_death" => "You faint from lack of food and die.",
             "role.valkyrie" => "Valkyrie",
-            "role.valkyrie.race" => "Neutral Human",
-            "role.valkyrie.desc" => "(High HP, Long Sword, Shield)",
             "role.wizard" => "Wizard",
-            "role.wizard.race" => "Neutral Human",
-            "role.wizard.desc" => "(Magic, Wand of Striking, Scrolls)",
             "role.barbarian" => "Barbarian",
-            "role.barbarian.race" => "Chaotic Orc",
-            "role.barbarian.desc" => "(High HP, Brutal Melee)",
             "role.rogue" => "Rogue",
-            "role.rogue.race" => "Chaotic Human",
-            "role.rogue.desc" => "(Dagger, Short Sword, Sack)",
             "role.knight" => "Knight",
-            "role.knight.race" => "Lawful Dwarf",
-            "role.knight.desc" => "(Heavy Armor, Long Sword)",
             "role.monk" => "Monk",
-            "role.monk.race" => "Neutral Human",
-            "role.monk.desc" => "(Martial Arts, Healing, Teleport)",
             "role.healer" => "Healer",
-            "role.healer.race" => "Neutral Gnome",
-            "role.healer.desc" => "(Healing Potions, High Vitality)",
             "role.tourist" => "Tourist",
-            "role.tourist.race" => "Neutral Human",
-            "role.tourist.desc" => "(Gold, Bag of Holding, Extra Potions)",
-            "role.archaeologist" => "Archaeologist",
-            "role.archaeologist.race" => "Lawful Human",
-            "role.archaeologist.desc" => "(Sack, Short Sword, Ancient Lore)",
-            "tui.pick_role" => "Who are you? Pick your starting character role:",
-            "tui.role_prompt" => {
-                "Press role key [v/w/b/r/k/m/h/t/a] or [Enter] for default Valkyrie: "
-            }
+            "role.archaeologist" => "Archeologist",
+            "role.caveman" => "Caveman",
+            "role.priest" => "Priest",
+            "role.ranger" => "Ranger",
+            "role.samurai" => "Samurai",
             "tui.inventory_title" => "=== CHARACTER INVENTORY (any key to close) ===",
             "tui.pack_empty" => "Your pack is empty.",
             "tui.in_hand" => " (weapon in hand)",
@@ -399,34 +373,18 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "starved" => "Ви помираєте від голоду.",
             "fainted_death" => "Ви непритомнієте від браку їжі й помираєте.",
             "role.valkyrie" => "Валькірія",
-            "role.valkyrie.race" => "Нейтральна Людина",
-            "role.valkyrie.desc" => "(Високе HP, Довгий Меч, Щит)",
             "role.wizard" => "Маг",
-            "role.wizard.race" => "Нейтральна Людина",
-            "role.wizard.desc" => "(Магія, Жезл Удару, Сувої)",
             "role.barbarian" => "Варвар",
-            "role.barbarian.race" => "Хаотичний Орк",
-            "role.barbarian.desc" => "(Високе HP, Нищівний Ближній Бій)",
             "role.rogue" => "Розбійник",
-            "role.rogue.race" => "Хаотична Людина",
-            "role.rogue.desc" => "(Кинджал, Короткий Меч, Мішок)",
             "role.knight" => "Лицар",
-            "role.knight.race" => "Праведний Дворф",
-            "role.knight.desc" => "(Важка Броня, Довгий Меч)",
             "role.monk" => "Монах",
-            "role.monk.race" => "Нейтральна Людина",
-            "role.monk.desc" => "(Бойові Мистецтва, Зцілення)",
             "role.healer" => "Цілитель",
-            "role.healer.race" => "Нейтральний Гном",
-            "role.healer.desc" => "(Зілля Зцілення, Живучість)",
             "role.tourist" => "Турист",
-            "role.tourist.race" => "Нейтральна Людина",
-            "role.tourist.desc" => "(Золото, Бездонна Торба)",
             "role.archaeologist" => "Археолог",
-            "role.archaeologist.race" => "Праведна Людина",
-            "role.archaeologist.desc" => "(Мішок, Меч, Стародавні Знання)",
-            "tui.pick_role" => "Хто ви? Оберіть початковий клас персонажа:",
-            "tui.role_prompt" => "Оберіть роль [v/w/b/r/k/m/h/t/a] або [Enter] для Валькірії: ",
+            "role.caveman" => "Печерна людина",
+            "role.priest" => "Жрець",
+            "role.ranger" => "Рейнджер",
+            "role.samurai" => "Самурай",
             "tui.inventory_title" => "=== ІНВЕНТАР ПЕРСОНАЖА (будь-яка клавіша закриває) ===",
             "tui.pack_empty" => "Ваш інвентар порожній.",
             "tui.in_hand" => " (в руці)",
@@ -590,32 +548,10 @@ impl Messages {
         }
     }
 
-    pub fn tui_hit(damage: u32, lethal: bool, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!(
-                "You hit the monster for {damage} damage!{}",
-                if lethal { " It dies!" } else { "" }
-            ),
-            Locale::Uk => format!(
-                "Ви влучаєте у чудовисько на {damage} шкоди!{}",
-                if lethal { " Воно гине!" } else { "" }
-            ),
-        }
-    }
-
     pub fn door_state(state: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("The door is now {state}."),
             Locale::Uk => format!("Стан дверей: {state}."),
-        }
-    }
-
-    pub fn attack_hit(attacker: &str, target: &str, damage: u32, locale: Locale) -> String {
-        let attacker = tn(attacker, locale);
-        let target = tn(target, locale);
-        match locale {
-            Locale::En => format!("{attacker} hits {target} for {damage} damage!"),
-            Locale::Uk => format!("{attacker} влучає у {target} на {damage} шкоди!"),
         }
     }
 
@@ -706,14 +642,6 @@ impl Messages {
         match locale {
             Locale::En => format!("You swap places with {who}."),
             Locale::Uk => format!("Ви міняєтеся місцями: {who}."),
-        }
-    }
-
-    pub fn vorpal_decapitate(target: &str, locale: Locale) -> String {
-        let target = tn(target, locale);
-        match locale {
-            Locale::En => format!("*SNICKER-SNACK!* Vorpal Blade decapitates {target}!"),
-            Locale::Uk => format!("*ХНИК-СНИК!* Гостросічний меч стинає голову {target}!"),
         }
     }
 
@@ -1453,9 +1381,7 @@ mod tests {
     #[test]
     fn test_i18n_messages() {
         assert!(Messages::welcome(Locale::Uk).contains("Lean 4"));
-        assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
         assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
-        assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
         assert_eq!(
             Messages::nothing_to_pickup(Locale::Uk),
             "Тут немає нічого, що можна підібрати."

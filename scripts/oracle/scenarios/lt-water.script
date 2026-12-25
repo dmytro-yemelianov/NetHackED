@@ -1,0 +1,19 @@
+; lt-water: she steps into water with a lit lamp
+@turns
+@magic
+@want (?i)fall into the water|drown|sink
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key a
+yn b
+key l
+key .
+key .
+key .
+log off
+probe

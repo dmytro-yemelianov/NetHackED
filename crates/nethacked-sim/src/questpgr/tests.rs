@@ -1,3 +1,6 @@
+use nethacked_data::{CharacterConfig, RoleId};
+use nethacked_types::Alignment;
+
 use super::*;
 
 /// `quest.lua` in small: its shape, not its words.
@@ -25,7 +28,7 @@ fn pages(w: &mut SimulationWorld, section: &str, msgid: &str) -> Option<Vec<Stri
 #[test]
 fn a_text_comes_from_the_table_of_the_file() {
     let mut w = SimulationWorld::new_with_seed(1);
-    assert_eq!(w.role_name, "Valkyrie");
+    assert_eq!(w.role_name(), "Valkyrie");
     let call = pages(&mut w, "common", "call").unwrap();
     assert_eq!(
         call,
@@ -84,7 +87,7 @@ fn the_games_file_has_every_text_that_quest_c_asks_for() {
         quest_complete_no_bell quest_portal quest_portal_again quest_portal_demand";
     let mut w = SimulationWorld::new_with_seed(1);
     for role in roles {
-        w.role_name = role.into();
+        w.role_id = nethacked_data::choice_ok::str2role(role).is();
         for msgid in texts.split_whitespace() {
             let mut events = Vec::new();
             w.qt_pager(msgid, &mut events);
@@ -96,4 +99,27 @@ fn the_games_file_has_every_text_that_quest_c_asks_for() {
             );
         }
     }
+}
+
+// C: questpgr.c qtext_pronoun; pray.c align_gtitle
+#[test]
+fn a_text_has_the_genders_of_the_god_the_leader_and_the_nemesis() {
+    let config = |role, alignment| CharacterConfig {
+        role,
+        alignment,
+        ..CharacterConfig::default()
+    };
+    let told = |role, alignment, nemgend, line: &str| {
+        let mut w = SimulationWorld::new_with_character(1, config(role, alignment));
+        w.quest_state.nemgend = nemgend;
+        w.convert_line(line)
+    };
+    let line = "Your %G %d, %dh; %lh, %lj; %nH, %ni, %nj";
+    let healer = told(RoleId::Healer, Alignment::Neutral, 0, line);
+    assert_eq!(healer, "Your god Hermes, he; he, his; He, him, his");
+    let tourist = told(RoleId::Tourist, Alignment::Neutral, 1, line);
+    assert_eq!(
+        tourist,
+        "Your goddess The Lady, she; he, his; She, her, her"
+    );
 }

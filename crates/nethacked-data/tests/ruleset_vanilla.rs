@@ -1,5 +1,6 @@
 use nethacked_arena::{EntityArena, ItemLocation};
 use nethacked_core::quest::get_role_quest_config;
+use nethacked_data::choice_ok::stats_of;
 use nethacked_data::roles::{role_stats, SpellStat};
 use nethacked_data::ruleset::Ruleset;
 use nethacked_data::{
@@ -107,7 +108,7 @@ fn test_ruleset_vanilla_roles_parity() {
         assert_eq!(def.spells.spelsbon, -4);
         let wise = matches!(
             role.id,
-            RoleId::Healer | RoleId::Knight | RoleId::Monk | RoleId::Valkyrie
+            RoleId::Healer | RoleId::Knight | RoleId::Monk | RoleId::Priest | RoleId::Valkyrie
         );
         assert_eq!(def.spells.spelstat == SpellStat::Wis, wise, "{}", role.name);
 
@@ -121,7 +122,7 @@ fn test_ruleset_vanilla_roles_parity() {
             ]
         );
 
-        let quest = get_role_quest_config(role.name);
+        let quest = get_role_quest_config(stats_of(role.id).name);
         match (quest, &def.quest) {
             (Some(q), Some(dq)) => {
                 assert_eq!(dq.leader, q.leader_name);

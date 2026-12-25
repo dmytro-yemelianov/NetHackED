@@ -140,6 +140,14 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
             def.msound = nethacked_data::MonsterSound::Other;
         }
     }
+    // M7b X1: C's other four roles are new
+    old.ruleset.roles.retain(|r| {
+        use nethacked_data::RoleId as R;
+        !matches!(r.id, R::Caveman | R::Priest | R::Ranger | R::Samurai)
+    });
+    for art in &mut old.ruleset.artifacts {
+        art.powers = Default::default(); // M7b X2: the rest of artilist[] is new
+    }
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
         role.spells = Default::default(); // M7a S1: new field

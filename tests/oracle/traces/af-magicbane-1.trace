@@ -1,0 +1,422 @@
+# scenario: af-magicbane-1
+# role: Wizard
+# race: human
+# gender: male
+# align: neutral
+# St: 11
+# Dx: 12
+# Co: 16
+# In: 17
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: af-magicbane-1.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2195207751
+# now: 1797163200
+# end-St: 11
+# end-Dx: 12
+# end-Co: 16
+# end-In: 17
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 807
+# end-hpmax: 909
+# end-pw: 504
+# end-pwmax: 504
+# end-xl: 2
+# end-exp: 39
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 22
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:97 100:98 147:149 148:147 149:148 159:161 161:159 166:172 167:170 168:166 169:168 170:169 172:167 173:177 174:175 175:174 177:189 178:186 179:199 180:198 181:196 182:181 183:173 184:182 185:195 186:185 187:190 188:187 189:178 190:180 191:188 192:197 193:194 194:184 195:191 196:200 197:179 198:192 199:183 200:193 201:205 202:209 205:206 206:201 207:202 208:210 209:211 210:207 211:208 297:304 298:318 299:297 300:309 301:315 302:307 304:305 305:312 306:321 307:320 308:306 309:301 310:298 311:316 312:302 313:308 314:300 315:299 316:314 317:310 318:313 319:311 320:317 321:319 323:334 324:362 325:341 326:355 327:346 328:363 329:347 330:349 331:338 332:340 333:335 334:345 335:358 337:353 338:330 339:332 340:354 341:331 342:357 343:327 344:348 345:333 346:324 347:342 348:343 349:325 350:344 351:350 352:359 353:326 354:351 355:323 356:352 357:356 358:339 359:361 360:328 361:329 362:337 363:360 366:391 367:375 368:370 369:395 370:368 371:384 372:398 373:381 374:396 375:373 376:387 377:379 378:385 379:400 380:392 381:367 382:383 383:388 384:372 385:394 386:378 387:382 388:369 389:377 390:371 391:402 392:389 393:403 394:401 395:405 396:376 397:386 398:374 399:393 400:380 401:397 402:399 403:404 404:406 405:366 406:390 410:424 411:428 412:410 414:434 415:411 416:436 417:435 418:427 419:414 420:417 421:432 422:415 423:437 424:422 425:431 426:412 427:430 428:418 429:421 430:419 431:416 432:425 433:426 434:429 435:420 436:433 437:423 446:443 448:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 62 mnum=171 species=171 cham=-1 x=11 y=5 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=2 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":64,"otyp":55,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"blessed":1,"age":1},{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=11 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=65 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=343 umonster=343 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=343 race=260 gold=0 ux0=8 uy0=9 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=12 ublessed=0 multi=0 mon_moving=0 int=17 wis=9 dex=12 con=16 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[[376,1,20000],[370,3,20000]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[11,17,9,12,16,10] uhpinc=[12] ueninc=[7] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":61,"otyp":38,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"oartifact":8,"known":1,"dknown":1,"bknown":1,"rknown":1,"invlet":97,"oname":"Magicbane"}]
+vitals 171 born=1 died=0 flags=0
+cmd key w
+ask What do you want to wield? [- a or ?*]
+cmd yn a
+msg a - the +0 Magicbane (weapon in right hand).
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=49 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=2 props=[[12,256,0,0]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[376,1,19999],[370,3,19999]] pack=[{"o_id":61,"otyp":38,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"oartifact":8,"known":1,"dknown":1,"bknown":1,"rknown":1,"owornmask":256,"invlet":97,"oname":"Magicbane"}]
+cmd key l
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(100)=12 @spec_applies artifact.c:1048
+rng rnd(3)=2 @spec_abon artifact.c:1085
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(3)=1 @dmgval weapon.c:227
+rng rn2(100)=17 @spec_applies artifact.c:1048
+rng rnd(4)=1 @spec_dbon artifact.c:1107
+rng rn2(11)=7 @Mb_hit artifact.c:1277
+rng rnd(4)=4 @Mb_hit artifact.c:1287
+rng rnd(4)=2 @Mb_hit artifact.c:1290
+msg The magic-absorbing blade stuns the hill giant!
+rng rn2(12)=10 @Mb_hit artifact.c:1400
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=3 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(10)=5 @dochug monmove.c:741
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The hill giant wields a two-handed sword!
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=29 @moveloop_core allmain.c:360
+mon 62 mux=10 muy=5 mhp=25 mstun=1 weapon_check=1 mw=64 minvent=[{"o_id":64,"otyp":55,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"blessed":1,"dknown":1,"age":1,"owornmask":256},{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero moves=3 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} spells=[[376,1,19998],[370,3,19998]]
+cmd key l
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(100)=77 @spec_applies artifact.c:1048
+rng rnd(3)=3 @spec_abon artifact.c:1085
+rng rnd(20)=9 @hitum uhitm.c:780
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(3)=3 @dmgval weapon.c:227
+rng rn2(100)=5 @spec_applies artifact.c:1048
+rng rnd(4)=4 @spec_dbon artifact.c:1107
+msg You hit the hill giant!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=8 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(10)=1 @dochug monmove.c:741
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The hill giant swings her two-handed sword.
+rng rnd(20)=19 @mattacku mhitu.c:916
+rng d(2,8)=3 @hitmu mhitu.c:1191
+rng rnd(12)=1 @dmgval weapon.c:265
+msg The hill giant hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(76)=26 @moveloop_core allmain.c:360
+mon 62 mhp=20 movement=0
+hero hp=896 moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} spells=[[376,1,19997],[370,3,19997]] skills=[[1,1,4,1],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]]
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(100)=92 @spec_applies artifact.c:1048
+rng rnd(3)=3 @spec_abon artifact.c:1085
+rng rnd(20)=12 @hitum uhitm.c:780
+msg You miss the hill giant.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(76)=47 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19996],[370,3,19996]]
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(100)=8 @spec_applies artifact.c:1048
+rng rnd(3)=1 @spec_abon artifact.c:1085
+rng rnd(20)=9 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(3)=1 @dmgval weapon.c:227
+rng rn2(100)=27 @spec_applies artifact.c:1048
+rng rnd(4)=1 @spec_dbon artifact.c:1107
+msg You hit the hill giant.
+rng rn2(25)=4 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(10)=0 @dochug monmove.c:741
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The hill giant swings her two-handed sword.
+rng rnd(20)=19 @mattacku mhitu.c:916
+rng d(2,8)=13 @hitmu mhitu.c:1191
+rng rnd(12)=2 @dmgval weapon.c:265
+msg The hill giant hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(76)=38 @moveloop_core allmain.c:360
+mon 62 mhp=19 movement=0 mstun=0
+hero hp=880 moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19995],[370,3,19995]]
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(100)=71 @spec_applies artifact.c:1048
+rng rnd(3)=1 @spec_abon artifact.c:1085
+rng rnd(20)=16 @hitum uhitm.c:780
+msg You miss the hill giant.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(76)=65 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19994],[370,3,19994]]
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rn2(100)=66 @spec_applies artifact.c:1048
+rng rnd(3)=1 @spec_abon artifact.c:1085
+rng rnd(20)=13 @hitum uhitm.c:780
+msg You miss the hill giant.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The hill giant swings her two-handed sword.
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(2,8)=10 @hitmu mhitu.c:1191
+rng rnd(12)=8 @dmgval weapon.c:265
+msg The hill giant hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(76)=75 @moveloop_core allmain.c:360
+mon 62 movement=0
+hero hp=861 moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19993],[370,3,19993]]
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(100)=37 @spec_applies artifact.c:1048
+rng rnd(3)=3 @spec_abon artifact.c:1085
+rng rnd(20)=19 @hitum uhitm.c:780
+msg You miss the hill giant.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(76)=11 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19992],[370,3,19992]]
+cmd key l
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(100)=49 @spec_applies artifact.c:1048
+rng rnd(3)=2 @spec_abon artifact.c:1085
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(3)=2 @dmgval weapon.c:227
+rng rn2(100)=19 @spec_applies artifact.c:1048
+rng rnd(4)=2 @spec_dbon artifact.c:1107
+rng rn2(11)=2 @Mb_hit artifact.c:1277
+rng rnd(4)=2 @Mb_hit artifact.c:1287
+rng rnd(4)=2 @Mb_hit artifact.c:1290
+rng rnd(4)=3 @Mb_hit artifact.c:1294
+rng rnd(4)=3 @Mb_hit artifact.c:1298
+msg The magic-absorbing blade cancels the hill giant!
+rng rn2(103)=8 @resist zap.c:6142
+rng rn2(12)=6 @Mb_hit artifact.c:1400
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=18 @known_hitum uhitm.c:625
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The hill giant swings her two-handed sword.
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(2,8)=10 @hitmu mhitu.c:1191
+rng rnd(12)=12 @dmgval weapon.c:265
+msg The hill giant hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=81 @regen_hp allmain.c:662
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(76)=11 @moveloop_core allmain.c:360
+mon 62 mhp=7 mcan=1
+hero hp=838 moves=10 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19991],[370,3,19991]] skills=[[1,1,4,2],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]]
+cmd key l
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(100)=54 @spec_applies artifact.c:1048
+rng rnd(3)=3 @spec_abon artifact.c:1085
+rng rnd(20)=16 @hitum uhitm.c:780
+msg You miss the hill giant.
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The hill giant swings her two-handed sword.
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(2,8)=10 @hitmu mhitu.c:1191
+rng rnd(12)=6 @dmgval weapon.c:265
+msg The hill giant hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(76)=59 @moveloop_core allmain.c:360
+hero hp=822 moves=11 track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19990],[370,3,19990]]
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(100)=15 @spec_applies artifact.c:1048
+rng rnd(3)=1 @spec_abon artifact.c:1085
+rng rnd(20)=11 @hitum uhitm.c:780
+msg You miss the hill giant.
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The hill giant swings her two-handed sword.
+rng rnd(20)=20 @mattacku mhitu.c:916
+rng d(2,8)=13 @hitmu mhitu.c:1191
+rng rnd(12)=11 @dmgval weapon.c:265
+msg The hill giant hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(76)=10 @moveloop_core allmain.c:360
+hero hp=797 moves=12 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19989],[370,3,19989]]
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(100)=56 @spec_applies artifact.c:1048
+rng rnd(3)=3 @spec_abon artifact.c:1085
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(3)=3 @dmgval weapon.c:227
+rng rn2(100)=42 @spec_applies artifact.c:1048
+rng rnd(4)=4 @spec_dbon artifact.c:1107
+rng rn2(11)=2 @Mb_hit artifact.c:1277
+rng rnd(4)=2 @Mb_hit artifact.c:1287
+rng rnd(4)=1 @Mb_hit artifact.c:1290
+rng rnd(4)=2 @Mb_hit artifact.c:1294
+rng rnd(4)=1 @Mb_hit artifact.c:1298
+msg The magic-absorbing blade cancels the hill giant!
+rng rn2(103)=35 @resist zap.c:6142
+rng rn2(12)=0 @Mb_hit artifact.c:1400
+msg The hill giant is confused.
+msg You kill the hill giant!
+rng rn2(6)=2 @xkilled mon.c:3600
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=11 @start_corpse_timeout mkobj.c:1413
+rng rnd(8)=7 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(6)=0 @newpw exper.c:64
+msg Welcome to experience level 2.
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(76)=12 @moveloop_core allmain.c:360
+sq 11 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1},{"o_id":65,"otyp":265,"quan":1,"spe":1,"corpsenm":171,"owt":2200,"known":1,"age":12,"timed":1,"timers":[[1,263]]},{"o_id":64,"otyp":55,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"blessed":1,"dknown":1,"age":1}]
+level timers n=1 list=[{"kind":3,"func":1,"when":263,"o_id":65}]
+mongone 62
+hero hp=806 hpmax=909 ulevel=2 alignrecord=2 moves=13 ident=66 uexp=39 uen=504 uenmax=504 uhppeak=909 track={"cnt":12,"pnt":12,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[376,1,19988],[370,3,19988]] skills=[[1,1,4,3],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] weaponslots=1 ulevelmax=2 uhpinc=[12,9] ueninc=[7,4]
+vitals 171 born=1 died=1 flags=0
+cmd key l
+msg With great effort you move the boulder.
+rng rn2(19)=0 @exercise attrib.c:509
+win Things that are here:
+win a hill giant corpse
+win a two-handed sword
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(76)=74 @moveloop_core allmain.c:360
+sq 11 5 pile=[{"o_id":65,"otyp":265,"quan":1,"spe":1,"corpsenm":171,"owt":2200,"known":1,"dknown":1,"age":12,"timed":1,"timers":[[1,263]]},{"o_id":64,"otyp":55,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"blessed":1,"dknown":1,"age":1}]
+sq 12 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=11 moves=14 track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5]]} spells=[[376,1,19987],[370,3,19987]]
+cmd key l
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=4 @moveloop_core allmain.c:360
+sq 12 5 pile=[]
+sq 13 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=12 moves=15 ux0=11 track={"cnt":14,"pnt":14,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5]]} spells=[[376,1,19986],[370,3,19986]]
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=57 @regen_hp allmain.c:662
+rng rn2(76)=23 @moveloop_core allmain.c:360
+sq 13 5 pile=[]
+sq 14 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=13 moves=16 ux0=12 track={"cnt":15,"pnt":15,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5]]} spells=[[376,1,19985],[370,3,19985]]
+cmd key l
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+sq 14 5 pile=[]
+sq 15 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=14 moves=17 ux0=13 track={"cnt":16,"pnt":16,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5]]} spells=[[376,1,19984],[370,3,19984]]
+cmd key l
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(76)=6 @moveloop_core allmain.c:360
+sq 15 5 pile=[]
+sq 16 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=15 moves=18 ux0=14 track={"cnt":17,"pnt":17,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5]]} spells=[[376,1,19983],[370,3,19983]]
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(76)=15 @moveloop_core allmain.c:360
+sq 16 5 pile=[]
+sq 17 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=16 hp=807 moves=19 ux0=15 track={"cnt":18,"pnt":18,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5]]} spells=[[376,1,19982],[370,3,19982]]
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(76)=4 @moveloop_core allmain.c:360
+sq 17 5 pile=[]
+sq 18 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=17 moves=20 ux0=16 track={"cnt":19,"pnt":19,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5]]} spells=[[376,1,19981],[370,3,19981]]
+cmd key l
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(76)=70 @moveloop_core allmain.c:360
+sq 18 5 pile=[]
+sq 19 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=18 moves=21 ux0=17 track={"cnt":20,"pnt":20,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5]]} spells=[[376,1,19980],[370,3,19980]]
+cmd key l
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(76)=18 @moveloop_core allmain.c:360
+sq 19 5 pile=[]
+sq 20 5 pile=[{"o_id":63,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=19 moves=22 ux0=18 track={"cnt":21,"pnt":21,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5]]} spells=[[376,1,19979],[370,3,19979]]

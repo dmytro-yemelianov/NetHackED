@@ -1,0 +1,26 @@
+; iv-heart-tired: The Heart of Ahriman is tired
+@turns
+@magic
+@role Barbarian
+@race human
+@gender male
+@align neutral
+@want @arti_invoke artifact\.c:2189\b
+@retry 5
+yn-default n
+setup
+set artifact a The_Heart_of_Ahriman
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+key #
+ext invoke
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

@@ -1,0 +1,17 @@
+; lt-light-7-tallow: she lights seven tallow candles
+@turns
+@magic
+@want flames
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key a
+yn a
+log off
+probe

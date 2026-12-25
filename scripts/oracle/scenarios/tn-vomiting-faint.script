@@ -1,0 +1,53 @@
+; tn-vomiting-faint: too hungry to vomit more than air
+@turns
+@magic
+@want heaves convulsively
+@retry 20
+yn-default n
+setup
+set hunger 1
+set vomiting 16
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

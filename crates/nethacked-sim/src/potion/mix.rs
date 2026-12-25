@@ -206,7 +206,7 @@ impl SimulationWorld {
         }
         // a part split off gets a slot of its own, or any of it a stack to
         // join; mixing while Fumbling drops the mixture
-        self.freeinv(obj);
+        self.freeinv(obj, events);
         self.hold_potion(obj, false, events);
     }
 

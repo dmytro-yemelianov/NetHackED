@@ -1,0 +1,13 @@
+; ea-disenchanter: she eats a disenchanter corpse
+@turns
+@magic
+@want @attrcurse|disenchanter corpse
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

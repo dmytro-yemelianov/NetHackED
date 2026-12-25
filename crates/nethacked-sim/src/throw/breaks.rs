@@ -112,8 +112,7 @@ impl SimulationWorld {
 
     /// Break `obj` at `at`: what breaking it does, the shop's charge for it,
     /// and the object is gone; a boulder or a statue its caller disposes of.
-    // not modelled: crackable glass armor (`erode_obj`) and the camera's
-    // demon (`release_camera_demon`) (M7b)
+    // not modelled: crackable glass armor (`erode_obj`) (M7c)
     // C: dothrow.c breakobj
     pub(crate) fn breakobj(
         &mut self,
@@ -129,6 +128,8 @@ impl SimulationWorld {
         let potion = o.class == ItemClass::Potion;
         if potion {
             self.potion_breaks(obj, at, events);
+        } else if o.otyp == Some(K::EXPENSIVE_CAMERA) {
+            self.release_camera_demon(obj, at, events);
         }
         if hero_caused {
             self.breaking_luck(obj, o.otyp);

@@ -195,6 +195,9 @@ pub fn objclass_of(kind: ItemKindId) -> &'static ObjClass {
 
 include!("generated/objclass.rs");
 
+/// C `NUM_OBJECTS`.
+pub const NUM_OBJECTS: u16 = OBJCLASSES.len() as u16;
+
 impl crate::ruleset::ItemDef {
     /// C `bimanual(otmp)` (obj.h): a weapon or tool whose `oc_bimanual` is
     /// set. A pack item without a C kind is one-handed.

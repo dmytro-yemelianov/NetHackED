@@ -1,0 +1,18 @@
+; dx-food-nothing-cursed: a cursed scroll of food detection on an empty level
+@turns
+@magic
+@want (?i)strange|hungry|nose|gold|feel|food|materially
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

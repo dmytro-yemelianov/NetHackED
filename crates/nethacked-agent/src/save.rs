@@ -7,7 +7,8 @@ use std::sync::Arc;
 
 use nethacked_data::roles::{race_stats, role_stats};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_i18n::{t, t_monster, Messages, ALL_KEYS};
+use nethacked_i18n::role_choice::role_title;
+use nethacked_i18n::{t_monster, Messages};
 use nethacked_sim::{GameEvent, LoadError, SimulationWorld};
 use nethacked_types::{Locale, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
@@ -187,14 +188,12 @@ impl<'a> Greeting<'a> {
         let player = w.arena.actors.get(w.player_id);
         let race = race_stats(w.hero_race);
         let female = w.hero_female();
-        let role = role_stats(&w.role_name);
+        let role = role_stats(w.role_name());
         let female_name = role.and_then(|r| r.name_female);
-        let role_name = female_name
-            .filter(|_| female)
-            .unwrap_or(w.role_name.as_str());
+        let role_name = female_name.filter(|_| female).unwrap_or(w.role_name());
         let named = role.is_some_and(|r| r.name_female.is_none() && r.both_genders);
         Self {
-            hello: Messages::hello(&w.role_name, loc),
+            hello: Messages::hello(w.role_name(), loc),
             name: player.map_or("", |p| p.name.as_str()),
             race: match loc {
                 Locale::En => race.adjective.into(),
@@ -204,13 +203,4 @@ impl<'a> Greeting<'a> {
             female: named.then_some(female),
         }
     }
-}
-
-/// The localized role name; a role with no `role.<name>` key keeps its name.
-fn role_title(role: &str, loc: Locale) -> String {
-    let key = format!("role.{}", role.to_lowercase());
-    ALL_KEYS
-        .iter()
-        .find(|k| **k == key)
-        .map_or_else(|| role.to_string(), |k| t(k, loc).to_string())
 }

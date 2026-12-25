@@ -8,7 +8,7 @@ use std::collections::{BTreeSet, HashMap};
 use nethacked_arena::ActorId;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_dungeon::region::NhRegion;
-use nethacked_types::{Alignment, Locale};
+use nethacked_types::{Alignment, Handedness, Locale};
 use serde_json::Value;
 
 use super::hero_state::{apply_steed, bind_ball};
@@ -58,10 +58,14 @@ pub struct Loader {
     pub(super) new_clouds: Vec<NhRegion>,
 }
 
-/// The role of the header's word, `None` for one the engine has no [`RoleId`] for.
+/// The role of the header's word, `None` if it is not one of C's.
 fn role(word: &str) -> Option<RoleId> {
     Some(match word {
         "Valkyrie" => RoleId::Valkyrie,
+        "Caveman" => RoleId::Caveman,
+        "Priest" => RoleId::Priest,
+        "Ranger" => RoleId::Ranger,
+        "Samurai" => RoleId::Samurai,
         "Wizard" => RoleId::Wizard,
         "Knight" => RoleId::Knight,
         "Rogue" => RoleId::Rogue,
@@ -74,6 +78,42 @@ fn role(word: &str) -> Option<RoleId> {
     })
 }
 
+fn race(word: &str) -> RaceId {
+    match word {
+        "elf" => RaceId::Elf,
+        "dwarf" => RaceId::Dwarf,
+        "gnome" => RaceId::Gnome,
+        "orc" => RaceId::Orc,
+        _ => RaceId::Human,
+    }
+}
+
+/// The hand that the hero of the trace uses: no line of state has `u.uhandedness`, so it is the
+/// one that C's own words about her name; right, as most heroes', if none does.
+// C: u_init.c u_init_misc
+fn hand_of(t: &Trace) -> Handedness {
+    let left = |text: &String| {
+        let words = [
+            "(weapon in left hand",
+            "dominant left hand",
+            "are left-handed",
+            "were left-handed",
+        ];
+        words.iter().any(|w| text.contains(w))
+    };
+    let lefty = t.events.iter().any(|e| match e {
+        TraceEvent::Msg(s) | TraceEvent::Ask(s) | TraceEvent::Menu(s) | TraceEvent::Win(s) => {
+            left(s)
+        }
+        _ => false,
+    });
+    if lefty {
+        Handedness::Left
+    } else {
+        Handedness::Right
+    }
+}
+
 fn alignment(word: &str) -> Alignment {
     match word {
         "lawful" => Alignment::Lawful,
@@ -83,7 +123,7 @@ fn alignment(word: &str) -> Alignment {
 }
 
 /// The dungeon of the game the kit starts with `seed`: `init_dungeons` after the draws of
-/// `init_objects`, in the debug mode, on the generator that C seeds first.
+/// `init_objects` and `role_init`, in the debug mode, on the generator that C seeds first.
 // C: allmain.c newgame
 fn dungeon_of(seed: u64, mut game: SimulationWorld) -> Dungeon {
     let core = splitmix(seed).next().unwrap_or(0);
@@ -91,6 +131,7 @@ fn dungeon_of(seed: u64, mut game: SimulationWorld) -> Dungeon {
     game.attach_raw((0..2_000).map(|_| g.next_u64()).collect());
     game.replay.wizard = true;
     game.init_objects();
+    game.role_init_draws();
     game.init_dungeons();
     let mut dungeon = game.dungeon;
     // the first level of these games is made: its themes' file is run, and not read again
@@ -106,7 +147,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     let config = CharacterConfig {
         name: "wizard".into(),
         role: role(h("role")).unwrap_or(RoleId::Valkyrie),
-        race: RaceId::Human,
+        race: race(h("race")),
         gender: if h("gender") == "male" {
             Gender::Male
         } else {
@@ -120,14 +161,15 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
         w.dungeon = dungeon_of(seed, w.clone());
     }
     w.set_locale(Locale::En);
+    w.hero.uhandedness = hand_of(t);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.arena.items.retain(|_, _| false);
     w.worn = Default::default();
     // what the new game's first level was made with
     (w.births, w.ending.died) = Default::default();
-    (w.extinct, w.known_eggs) = Default::default();
-    w.arena.artifact_history.clear();
+    (w.mvflags, w.pack_mvflags) = Default::default();
+    w.arena.artiexist.clear();
     w.level = nethacked_dungeon::level::DungeonLevel::new_solid(nethacked_types::Tile::Stone);
     w.lastinvnr = 51; // u_init.c:1375; the new game's pack took letters
     if let Some(now) = t.header.get("now").and_then(|n| n.parse().ok()) {

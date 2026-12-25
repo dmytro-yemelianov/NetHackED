@@ -216,11 +216,11 @@ fn ticked(props: &Value) -> Value {
 }
 
 /// C's `u.ublessed` after `events` (the oracle skips the field), or `before`.
-fn c_ublessed(events: &[TraceEvent], before: u32) -> u64 {
+fn c_ublessed(events: &[TraceEvent], before: i32) -> i64 {
     let c = line_of(events, "hero", None).fields;
     c.get("ublessed")
-        .and_then(Value::as_u64)
-        .unwrap_or(u64::from(before))
+        .and_then(Value::as_i64)
+        .unwrap_or(i64::from(before))
 }
 
 /// C priest.c:629-709 `priest_talk`: a hero with gold is asked for C's sum
@@ -270,7 +270,7 @@ fn a_priest_rewards_an_offer_as_c_does() {
             assert_eq!(rust, c, "{name} {base} {k}");
         }
         let ublessed = c_ublessed(&cmd, blessed);
-        assert_eq!(u64::from(w.divine_protection), ublessed, "{name} {base}");
+        assert_eq!(i64::from(w.divine_protection), ublessed, "{name} {base}");
     }
 }
 

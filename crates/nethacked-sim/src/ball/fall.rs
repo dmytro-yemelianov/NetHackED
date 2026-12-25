@@ -29,7 +29,7 @@ impl SimulationWorld {
         }
         self.leave_slots(ball, events);
         // freeinv will also run setnotworn
-        self.freeinv(ball);
+        self.freeinv(ball, events);
         self.encumber_msg(events);
     }
 
@@ -135,8 +135,8 @@ impl SimulationWorld {
             }
             if self.canletgo(otmp, "", events) {
                 self.say_littered(otmp, events);
-                self.setnotworn(otmp);
-                self.freeinv(otmp);
+                self.setnotworn_said(otmp, events);
+                self.freeinv(otmp, events);
                 self.hitfloor(otmp, false, events);
             }
         }

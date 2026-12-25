@@ -1,0 +1,21 @@
+; po-enchant-scales-blessed: blessed dragon scale mail
+@turns
+@magic
+@want (?i)merges|hardens
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key m
+key .
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

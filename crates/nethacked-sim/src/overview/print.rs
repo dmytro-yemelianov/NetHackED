@@ -214,7 +214,7 @@ impl SimulationWorld {
     /// their own.
     // C: questpgr.c ldrname
     fn ldrname(&self) -> String {
-        let name = get_role_quest_config_or_default(&self.role_name).leader_name;
+        let name = get_role_quest_config_or_default(self.role_name()).leader_name;
         if self.locale != Locale::En {
             return nethacked_i18n::t_monster(name, self.locale);
         }

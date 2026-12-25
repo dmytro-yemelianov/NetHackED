@@ -35,7 +35,7 @@ pub mod religion;
 pub mod tournament;
 
 pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
-pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
+pub use artifacts_wands::{recharge_wand, zap_wand};
 pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, RunMode, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
 pub use buc::{uncurse, Buc};
@@ -46,11 +46,7 @@ pub use combat::{
     to_hit_value, weapon_damage_die, zap_hit, AttackResult, Combatant,
 };
 pub use dungeon_stack::DungeonDepth;
-pub use enchantment::{
-    apply_erosion, armor_evaporates, armor_evaporation_draw, armor_gain_draw, enchant_armor,
-    enchant_weapon, weapon_evaporation_draw, weapon_gain_draw, EnchantDraw, EnchantOutcome,
-    ARMOR_SAFE_LIMIT, MAX_EROSION, SPECIAL_ARMOR_SAFE_LIMIT, WEAPON_SAFE_LIMIT,
-};
+pub use enchantment::{apply_erosion, MAX_EROSION};
 pub use endgame::{destroy_drawbridge, toggle_drawbridge};
 pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
 pub use engraving::{is_elbereth_ward_active, onscary_exempt, Engraving, EngravingMedium};
@@ -75,9 +71,9 @@ pub use mines::{
 };
 pub use monster_abilities::{calculate_summon_count, resolve_breath_damage, resolve_gaze};
 pub use nethacked_types::{
-    ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DrawbridgeState,
-    DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility,
-    MonsterSpell, Pantheon, RechargeResult, WandCharges,
+    BonesData, BonesItem, BranchId, BreathType, Deity, DrawbridgeState, DrawbridgeTransition,
+    EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility, MonsterSpell, Pantheon,
+    RechargeResult, WandCharges,
 };
 pub use nutrition::{hunger_of_nutrition, hunger_tier, metabolic_tick, HungerState};
 pub use pathfinding::MetricState;
@@ -103,8 +99,8 @@ pub use tournament::{
     TacticalContext,
 };
 
-pub mod genocide;
-pub mod polypile;
-pub use genocide::*;
 pub mod afflictions;
+pub mod marker;
+pub mod polypile;
 pub mod skills;
+pub use marker::*;

@@ -112,7 +112,7 @@ fn the_quest_files_of_every_role_are_in_the_pack() {
     let roles = ROLES; // static-ok: test
     for role in roles {
         let mut sim = SimulationWorld::new_with_seed(3);
-        sim.role_name = role.name.to_string();
+        sim.role_id = Some(role.id);
         sim.init_dungeons();
         let home = sim.Is_special(sim.dungeon.topology.qstart_level).unwrap();
         let file = format!("{}.lua", home.proto);

@@ -82,8 +82,10 @@ impl SimulationWorld {
         if !charged_kind || item.enchantment <= 0 {
             return false;
         }
-        // not modelled: defends(AD_DRLI) and defends_when_carried, an artifact's (M7)
-        if self.obj_resists(obj, 10, 90) {
+        if self.defends(DamageType::DrainLife, obj)
+            || self.defends_when_carried(DamageType::DrainLife, obj)
+            || self.obj_resists(obj, 10, 90)
+        {
             return false;
         }
         // Charge for the cost of the object

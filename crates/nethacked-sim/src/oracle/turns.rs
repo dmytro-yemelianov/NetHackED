@@ -13,7 +13,6 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::ActionAst;
-use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::{Locale, Messages};
 use nethacked_types::DoorState;
 
@@ -28,16 +27,19 @@ use crate::world::SimulationWorld;
 mod keys;
 mod magic_keys;
 mod replies;
+mod setup;
 use keys::{
     asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
     picked, travel_action, travel_picking, Command,
 };
+use setup::{looked, set_up};
 
 /// The lines after which C reads the cursor's keys.
-const ASKS_A_PLACE: [fn(Locale) -> &'static str; 3] = [
+const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
     Messages::where_teleported,
     Messages::cast_where,
     Messages::jump_where,
+    Messages::explosion_where,
 ];
 
 /// The first difference of a replay.
@@ -139,11 +141,16 @@ impl Turns {
     /// Notes a line of the trace, but for those of a cursor, which are the
     /// frontend's.
     fn note_line(&mut self, m: &str) {
+        // C: end.c done, whose "Die?" only debug mode asks
+        if self.touched.outlived || m == "OK, so you don't die." {
+            self.touched.outlived = true;
+            return;
+        }
         let travel = travel_picking(&self.group) && !self.msgs.is_empty();
         if travel || self.cursor_moves() || m.starts_with("(For instructions type a '") {
             return;
         }
-        let browses = m.starts_with("Move cursor to monster of"); // `browse_map`
+        let browses = magic_keys::browses(m);
         if self.group.is_empty() && !browses {
             return;
         }
@@ -174,7 +181,8 @@ impl Turns {
             std::mem::take(&mut self.msgs),
         );
         if group.iter().any(|g| is_setup(g)) {
-            // C's own lines make the world; its draws and messages are not a command's
+            self.exp.end_group(); // the lines that wait for the block's end
+                                  // C's own lines make the world; its draws and messages are not a command's
             (*actual, self.touched) = (set_up(&self.exp.world, &group, draws), Touched::default());
             return true;
         }
@@ -184,6 +192,7 @@ impl Turns {
         let Some((action, count)) = playable(&mut self.report, command, found) else {
             return false;
         };
+        drop_object_answer(&action, &mut replies);
         self.report.played += 1;
         self.exp.end_group(); // the monsters of a new level
 
@@ -198,10 +207,10 @@ impl Turns {
             &self.exp,
             &self.touched,
         );
-        self.touched = Touched::default();
+        let outlived = std::mem::take(&mut self.touched).outlived;
         let Some((monster, kind, text, stub)) = found else {
             self.report.agreed += 1;
-            return true;
+            return !outlived;
         };
         self.report.difference = Some(TurnDiff {
             command,
@@ -212,6 +221,13 @@ impl Turns {
             stub,
         });
         false
+    }
+}
+
+/// The first answer of `e` named the object, unless she was asked about the floor.
+fn drop_object_answer(action: &Command, replies: &mut Vec<String>) {
+    if matches!(action, Command::Act(ActionAst::Eat(_))) && !replies.is_empty() {
+        replies.remove(0);
     }
 }
 
@@ -232,31 +248,6 @@ fn playable(
     };
     report.stopped = Some(format!("command {command}: {why}"));
     None
-}
-
-/// The world where C's hero has looked round (its `vision_recalc` before the
-/// first command): what she sees then stays until the next one.
-fn looked(world: &SimulationWorld) -> SimulationWorld {
-    let mut w = world.clone();
-    w.vision = w.view_from_here();
-    w
-}
-
-/// The world after a command of the driver. After `alone` only the angels stay: C tells the
-/// monsters it took away only after the next command (scripts/oracle/oraclestate.h).
-fn set_up(exp: &SimulationWorld, group: &[String], draws: Vec<Draw>) -> SimulationWorld {
-    let mut w = looked(exp);
-    if group.iter().any(|g| g == "alone") {
-        w.attach_soft_tape(draws);
-        let angel = w.species_index(MonsterSpeciesId::ANGEL);
-        for mon in w.fmon() {
-            if w.monsndx(mon) != angel {
-                w.mongone(mon, &mut Vec::new());
-            }
-        }
-        w.dmonsfree();
-    }
-    w
 }
 
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
@@ -326,8 +317,13 @@ fn step(
 }
 
 /// C's line without what its debug mode adds to it (the kit runs in debug mode, the
-/// engine has none): priest.c:649's " (base %ld)" in the priest's request.
+/// engine has none): priest.c:649's " (base %ld)" in the priest's request. And the line of
+/// eat.c:2184, which the kit's C (a macOS build) says of an apple where the engine, as C's
+/// UNIX build, says "Core dumped.".
 fn without_debug(msg: &str) -> String {
+    if msg == "Delicious!  Must be a Macintosh!" {
+        return "Core dumped.".into();
+    }
     match msg.split_once(" (base ") {
         Some((line, _)) if msg.ends_with(").") => format!("{line}."),
         _ => msg.to_string(),
@@ -354,7 +350,9 @@ fn play(
         Ok(e) => e,
         Err(p) => {
             let d = super::compare::unwound(p);
-            return Some((None, d.kind, d.text, stub(actual)));
+            // C's draws after its `Die?` were dropped, the engine's stay
+            let over = d.text.ends_with("C: no draw left") && actual.game_end().is_some();
+            return (!over || !touched.outlived).then(|| (None, d.kind, d.text, stub(actual)));
         }
     };
     let stub = stub(actual);
@@ -369,7 +367,11 @@ fn play(
     let loc = actual.locale;
     // the trace's lines have no space at their end
     let lines = events.iter().filter_map(|e| line_of(e, loc));
-    let rust: Vec<&str> = lines.map(str::trim_end).collect();
+    let mut rust: Vec<&str> = lines.map(str::trim_end).collect();
+    let dead = actual.game_end().is_some();
+    if dead && touched.outlived {
+        rust.truncate(msgs.len()); // C's `really_done` did not run
+    }
     if rust != msgs.iter().map(|m| without_debug(m)).collect::<Vec<_>>() {
         return Some((
             None,
@@ -378,7 +380,7 @@ fn play(
             stub,
         ));
     }
-    if actual.game_end().is_some() && !touched.hero {
+    if dead && (touched.outlived || !touched.hero) {
         return None; // C's `done` writes no state of a game that is over
     }
     let diffs = compare_state(actual, exp, touched);
@@ -462,7 +464,13 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
         match s.exp.apply_event(e) {
             Some(line) => s.touched.note(&line),
             None => match e {
-                TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
+                TraceEvent::Rng(d) if !s.group.is_empty() && !s.touched.outlived => {
+                    s.draws.push(d.clone())
+                }
+                // the window of `#genocided`, which the engine says line by line
+                TraceEvent::Win(m) if s.group.iter().any(|g| g == "ext genocided") => {
+                    s.msgs.push(m.trim_end().to_string());
+                }
                 TraceEvent::Msg(m) => s.note_line(m),
                 _ => {}
             },

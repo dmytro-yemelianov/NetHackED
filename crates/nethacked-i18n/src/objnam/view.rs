@@ -205,18 +205,24 @@ pub struct ObjView {
     pub bound: Option<Bound>,
     /// C `obj == uarmg && Glib`: the gloves of slippery fingers.
     pub slippery: bool,
+    /// How a wielded or worn artifact shines, unless she is blind.
+    pub shine: Option<Shine>,
     /// How many stacks a container or statue holds (C `count_contents`).
     pub contents: u32,
     /// C `program_state.gameover`: the disclosure shows more.
     pub gameover: bool,
     /// C `o_id`, the object's number; 0 for one without it.
     pub o_id: u32,
+    /// C `tshirt_text` or `apron_text` of it with the letters its erosion
+    /// took (`erode_obj_text`); empty before the end of the game.
+    pub written: String,
+    /// C `ubirthday`, which a Hawaiian shirt's motif depends on.
+    pub ubirthday: u32,
     /// C `iflags.override_ID`: the `^I` menu and `stage` show everything.
     pub override_id: bool,
     /// C `Role_if(PM_CLERIC)`.
     pub cleric: bool,
-    /// C `Role_if(PM_SAMURAI)`; false for every role of the engine.
-    // not modelled: role not in the engine (M7)
+    /// C `Role_if(PM_SAMURAI)`.
     pub samurai: bool,
     /// C `shk_owns` or `mon_owns` for `shk_your`: "Izchak's" (or "the") for
     /// a shop's object, "the goblin's" for a monster's; `None` for neither.
@@ -226,6 +232,15 @@ pub struct ObjView {
     /// `unpaid_cost(obj, COST_CONTENTS)` with its `currency()` word (which
     /// the caller draws); `None` when nothing in it is.
     pub unpaid: Option<(bool, i64, String)>,
+}
+
+/// What `doname` adds to "(weapon in right hand)" of an artifact that shines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Shine {
+    /// It warns of monsters: C `glow_strength` and its colour's name.
+    Warns(usize, String),
+    /// C `artifact_light` that is lit.
+    Lit(crate::ArtiLight),
 }
 
 impl Default for TypeView {
@@ -290,9 +305,12 @@ impl Default for ObjView {
             worn: WornPhrase::None,
             bound: None,
             slippery: false,
+            shine: None,
             contents: 0,
             gameover: false,
             o_id: 0,
+            written: String::new(),
+            ubirthday: 0,
             override_id: false,
             cleric: false,
             samurai: false,

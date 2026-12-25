@@ -1,0 +1,14 @@
+; iv-nothing: an ordinary thing invoked
+@turns
+@magic
+@want silly thing
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+log off
+probe

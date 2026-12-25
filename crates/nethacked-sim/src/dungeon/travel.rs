@@ -14,7 +14,7 @@ use crate::RaceId;
 
 impl SimulationWorld {
     /// C `goto_level(&newlevel, at_stairs, falling, FALSE)`.
-    fn goto_newlevel(
+    pub(crate) fn goto_newlevel(
         &mut self,
         newlevel: DLevel,
         at_stairs: bool,

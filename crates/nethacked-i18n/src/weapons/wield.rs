@@ -39,8 +39,14 @@ impl Messages {
 
     /// C `ready_weapon` (wield.c:203): "The long sword welds itself to your
     /// dominant right hand!", "The 3 daggers weld themselves to your
-    /// dominant right hand!"; a two-hander welds to "your hands".
-    pub fn welds_itself(o: &ObjView, whose: Whose, bimanual: bool, locale: Locale) -> String {
+    /// dominant right hand!", the left one's for a `lefty`; a two-hander welds to "your hands".
+    pub fn welds_itself(
+        o: &ObjView,
+        whose: Whose,
+        bimanual: bool,
+        lefty: bool,
+        locale: Locale,
+    ) -> String {
         match locale {
             Locale::En => {
                 let tmp = xname(o, locale);
@@ -51,18 +57,18 @@ impl Messages {
                 };
                 let name = aobjnam(o, whose, Some("weld"), locale);
                 let selves = if o.quan == 1 { "itself" } else { "themselves" };
-                let (dominant, hand) = if bimanual {
-                    ("", "hands")
-                } else {
-                    ("dominant right ", "hand")
+                let (dominant, hand) = match (bimanual, lefty) {
+                    (true, _) => ("", "hands"),
+                    (false, true) => ("dominant left ", "hand"),
+                    (false, false) => ("dominant right ", "hand"),
                 };
                 format!("{the}{name} {selves} to your {dominant}{hand}!")
             }
             Locale::Uk => {
-                let hand = if bimanual {
-                    "ваших рук"
-                } else {
-                    "вашої провідної правої руки"
+                let hand = match (bimanual, lefty) {
+                    (true, _) => "ваших рук",
+                    (false, true) => "вашої провідної лівої руки",
+                    (false, false) => "вашої провідної правої руки",
                 };
                 format!("{} прикипає до {hand}!", capital(&xname(o, locale)))
             }
@@ -169,7 +175,7 @@ impl Messages {
     }
 
     /// C `can_twoweapon` (wield.c:778): "Your left hand is empty.", "Your
-    /// right hand is empty." or "Your hands are empty."
+    /// right hand is empty." or "Your hands are empty.", of a left-handed hero too.
     pub fn hand_empty(uwep: bool, uswapwep: bool, locale: Locale) -> &'static str {
         match (locale, uwep, uswapwep) {
             (Locale::En, true, _) => "Your left hand is empty.",

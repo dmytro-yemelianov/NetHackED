@@ -1,0 +1,17 @@
+; r-priest-curses: a Priest sees the curse on what she picks up
+@turns
+@magic
+@role Priest
+@race human
+@gender female
+@align neutral
+@want (msg|menu).* cursed 
+yn-default n
+setup
+probe
+log on
+key ,
+pick? ab
+key i
+log off
+probe

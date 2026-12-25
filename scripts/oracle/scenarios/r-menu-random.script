@@ -1,0 +1,18 @@
+; r-menu-random: she picks Random in each menu
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want @pick_role role\.c:1032\b
+@lua -
+@log start
+yn n
+pick? *
+pick? *
+pick? *
+pick? *
+pick? y
+probe

@@ -9,8 +9,6 @@ export const ROLE = { text: 0, hero: 1, monster: 2, gold: 3, item: 4, stairs: 5,
 export const STR = {
   en: {
     tagline: 'NetHackED — classic NetHack in Rust and WebAssembly',
-    pick: "Shall I pick a character's role for you?",
-    random: 'Random',
     pet: 'Pet',
     pets: { '': 'by the role', dog: 'little dog', cat: 'kitten', horse: 'pony', none: 'none' },
     pickHint: '(end with a letter; ? for help after the game starts)',
@@ -55,8 +53,6 @@ export const STR = {
   },
   uk: {
     tagline: 'NetHackED — класичний NetHack на Rust і WebAssembly',
-    pick: 'Обрати роль персонажа замість вас?',
-    random: 'Випадково',
     pet: 'Улюбленець',
     pets: { '': 'за роллю', dog: 'цуценя', cat: 'кошеня', horse: 'поні', none: 'жодного' },
     pickHint: '(натисніть літеру; ? — довідка після початку гри)',
@@ -104,14 +100,10 @@ export const STR = {
 // The starting pet the form offers (C `pettype`); '' is C's default.
 export const PETS = ['', 'dog', 'cat', 'horse', 'none'];
 
+// The hall's portraits: a role and what the page calls it. Race, gender and alignment are the
+// choice's to ask (choice.js).
 export const ROLES = [
-  ['valkyrie', 'human'],
-  ['wizard', 'human'],
-  ['barbarian', 'orc'],
-  ['rogue', 'human'],
-  ['knight', 'dwarf'],
-  ['monk', 'human'],
-  ['healer', 'gnome'],
-  ['tourist', 'human'],
-  ['archaeologist', 'human'],
-].map(([role, race]) => [role, race, UI.role[role] || role, UI.race[race] || race]);
+  'valkyrie', 'wizard', 'barbarian', 'rogue', 'knight', 'monk', 'healer', 'tourist',
+  'archaeologist', 'caveman', 'priest', 'ranger', 'samurai',
+].map((role) => [role, UI.role[role] || role]);
+

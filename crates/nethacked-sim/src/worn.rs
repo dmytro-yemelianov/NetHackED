@@ -16,7 +16,6 @@ use crate::world::SimulationWorld;
 
 mod ac;
 mod access;
-mod artifact;
 mod slot;
 mod takeoff;
 
@@ -271,9 +270,7 @@ impl WornParts<'_> {
             if let Some(p) = self.w_blocks(oobj, mask) {
                 clear(&mut self.props.get_mut(p).blocked, wp);
             }
-            self.set_artifact_intrinsic(oobj, false, mask);
         }
-        self.worn.cancel_doff(oobj, wp);
         lost
     }
 
@@ -295,36 +292,28 @@ impl WornParts<'_> {
                     self.props.get_mut(p).blocked |= wp.bits();
                 }
             }
-            self.set_artifact_intrinsic(obj, true, mask);
         }
     }
 
-    /// C `setnotworn(obj)`: `obj` leaves every slot it fills, e.g. when it
-    /// is destroyed.
-    // C: worn.c setnotworn
-    pub(crate) fn setnotworn(&mut self, obj: ItemId) -> Vec<Prop> {
-        let mut lost = Vec::new();
-        let both = [self.worn.uwep, self.worn.uswapwep];
-        if self.worn.twoweap && both.contains(&Some(obj)) {
-            self.worn.set_twoweap(false);
+    /// One slot of C `setnotworn`'s loop: `obj` leaves `wp`. Returns the
+    /// property it conferred. What it blocked is `unblock`.
+    // C: part of `setnotworn` (worn.c)
+    fn leave_slot(&mut self, obj: ItemId, wp: WornMask) -> Option<Prop> {
+        self.worn.cancel_doff(obj, wp);
+        *self.worn.slot_mut(wp) = None;
+        self.forget_vanished(obj, wp);
+        let lost = self.oprop(obj);
+        if let Some(p) = lost {
+            clear(&mut self.props.get_mut(p).extrinsic, wp);
         }
-        for wp in SLOTS {
-            if self.worn.slot(wp) != Some(obj) {
-                continue;
-            }
-            self.worn.cancel_doff(obj, wp);
-            *self.worn.slot_mut(wp) = None;
-            self.forget_vanished(obj, wp);
-            if let Some(p) = self.oprop(obj) {
-                clear(&mut self.props.get_mut(p).extrinsic, wp);
-                lost.push(p); // the caller's monstunseesu_prop(p)
-            }
-            self.set_artifact_intrinsic(obj, false, wp);
-            if let Some(p) = self.w_blocks(obj, wp) {
-                clear(&mut self.props.get_mut(p).blocked, wp);
-            }
-        }
-        // not modelled: iflags.tux_penalty (M7); disp.botl, update_inventory (M3); recalc_telepat_range (M7)
         lost
+    }
+
+    /// The property that `obj` blocked from slot `wp` is no longer blocked.
+    // C: part of `setnotworn` (worn.c)
+    fn unblock(&mut self, obj: ItemId, wp: WornMask) {
+        if let Some(p) = self.w_blocks(obj, wp) {
+            clear(&mut self.props.get_mut(p).blocked, wp);
+        }
     }
 }

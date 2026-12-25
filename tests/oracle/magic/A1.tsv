@@ -1,0 +1,94 @@
+af-boots-blessed	whole	32
+af-carry-eye-of-the-aethiopica	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-eyes-of-the-overworld	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-heart-of-ahriman	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-magic-mirror-of-merlin	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-mitre-of-holiness	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-orb-of-detection	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-orb-of-fate	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-sceptre-of-might	unplayed command 0: key "^X" has no action in replay_turns
+af-claw-silver	differs Draw	2
+af-cleaver-1	differs Draw	2
+af-cleaver-2	differs Draw	1
+af-demonbane-1	whole	11
+af-demonbane-2	whole	11
+af-dragonbane-1	whole	11
+af-dragonbane-2	whole	11
+af-elec	whole	11
+af-excalibur-1	whole	11
+af-excalibur-2	whole	11
+af-fire	whole	11
+af-fire-resisted	whole	26
+af-fire-water	whole	11
+af-frost	whole	11
+af-giantslayer-1	whole	11
+af-giantslayer-2	whole	11
+af-gloves-blessed	whole	27
+af-glow-grimtooth	whole	6
+af-glow-orcrist	whole	6
+af-glow-sting	whole	6
+af-grayswandir-1	whole	11
+af-grayswandir-2	differs Draw	10
+af-grimtooth-1	whole	11
+af-grimtooth-2	whole	11
+af-horn-silver	differs Draw	2
+af-magicbane-1	whole	21
+af-magicbane-2	whole	21
+af-magicbane-3	whole	21
+af-magicbane-4	whole	21
+af-magicbane-5	whole	21
+af-magicbane-6	whole	21
+af-magicbane-7	whole	21
+af-magicbane-8	whole	21
+af-magicbane-hero	whole	25
+af-magm	whole	11
+af-ogresmasher-1	whole	11
+af-ogresmasher-2	whole	11
+af-orcrist-1	whole	11
+af-orcrist-2	whole	11
+af-retouch-artifact	whole	4
+af-retouch-bane	whole	4
+af-retouch-helm	whole	8
+af-retouch-ring	whole	4
+af-retouch-silver	whole	4
+af-ring-left	whole	9
+af-ring-right	whole	9
+af-rings-both	whole	26
+af-snickersnee-1	whole	11
+af-snickersnee-2	whole	11
+af-sting-1	whole	11
+af-sting-2	whole	11
+af-stormbringer-1	whole	11
+af-stormbringer-2	whole	11
+af-stormbringer-hero	whole	2
+af-sunsword-1	whole	11
+af-sunsword-2	whole	11
+af-sunsword-dark	whole	5
+af-the-sceptre-of-might-1	whole	11
+af-the-sceptre-of-might-2	whole	11
+af-the-tsurugi-of-muramasa-1	whole	11
+af-the-tsurugi-of-muramasa-2	whole	11
+af-touch-align-1	whole	5
+af-touch-align-2	whole	5
+af-touch-align-3	whole	5
+af-touch-align-blast	whole	1
+af-touch-fine	whole	1
+af-touch-quest	whole	1
+af-touch-selfwilled	whole	1
+af-touch-silver	whole	1
+af-trollsbane-1	whole	11
+af-trollsbane-2	differs Object	6
+af-tsurugi-bisect	whole	31
+af-vorpal-amorphous	whole	26
+af-vorpal-headless	whole	26
+af-vorpal-hero	whole	20
+af-vorpal-hill	whole	26
+af-vorpal-jabberwock	whole	26
+af-vorpal-mind	whole	26
+af-vorpal-orc-captain	whole	26
+af-werebane-1	whole	11
+af-werebane-2	whole	11
+af-wield-dragonbane	unplayed command 1: key "^X" has no action in replay_turns
+af-wield-excalibur	unplayed command 1: key "^X" has no action in replay_turns
+af-wield-grayswandir	unplayed command 1: key "^X" has no action in replay_turns
+af-wield-magicbane	unplayed command 1: key "^X" has no action in replay_turns

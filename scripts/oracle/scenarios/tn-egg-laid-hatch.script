@@ -1,0 +1,42 @@
+; tn-egg-laid-hatch: her own egg hatches
+@turns
+@magic
+@want mommy
+@retry 5
+yn-default n
+setup
+key #
+ext polyself
+line red dragon
+probe
+log on
+key #
+ext sit
+key ,
+set hatch a 3
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,0 +1,797 @@
+# scenario: af-gloves-blessed
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 14
+# Dx: 16
+# Co: 18
+# In: 9
+# Wi: 10
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: af-gloves-blessed.lua
+# debug_flags: mongen=on hunger=off
+# seed: 329560254
+# now: 1797163200
+# end-St: 14
+# end-Dx: 16
+# end-Co: 18
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 750
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 28
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 100:98 146:147 147:148 148:146 159:160 160:161 161:159 166:167 167:168 168:170 169:166 170:169 173:199 174:192 175:177 176:200 177:197 178:198 179:174 180:185 181:190 182:193 183:191 184:173 185:189 186:180 187:188 188:181 189:178 190:186 191:184 192:195 193:187 195:183 197:176 198:182 199:179 200:175 201:210 202:203 203:206 204:202 205:207 206:204 207:208 208:201 210:205 297:309 299:311 300:306 302:316 303:313 304:315 305:300 306:321 307:299 308:319 309:297 310:320 311:307 312:318 313:314 314:303 315:302 316:304 317:305 318:308 319:317 320:310 321:312 323:342 324:340 325:360 326:336 327:361 328:323 329:335 330:359 331:344 332:326 333:363 334:355 335:352 336:362 337:357 338:353 339:348 340:356 341:345 342:339 343:331 344:341 345:334 346:350 347:329 348:351 349:330 350:347 351:349 352:325 353:328 354:327 355:358 356:343 357:324 358:346 359:332 360:338 361:337 362:333 363:354 366:393 367:398 368:375 369:370 370:396 371:399 372:382 373:368 374:394 375:401 376:392 377:378 378:384 379:388 380:372 381:386 382:385 383:367 384:379 385:391 386:406 387:389 388:383 389:397 390:376 391:377 392:373 393:404 394:381 395:371 396:390 397:374 398:380 399:402 400:395 401:403 402:387 403:405 404:369 405:366 406:400 410:431 411:427 412:433 413:411 414:416 415:428 416:419 417:415 418:421 419:426 420:423 421:417 422:437 423:425 424:410 425:434 426:436 427:414 428:418 430:432 431:413 432:420 433:424 434:412 435:430 436:435 437:422 446:443 457:440 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 54 mnum=289 species=289 cham=-1 x=11 y=5 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=14 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=68 uy0=7 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=10 dex=16 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[14,9,10,16,18,8] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":53,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+vitals 289 born=1 died=0 flags=16
+cmd key W
+ask What do you want to wear? [a or ?*]
+cmd yn a
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=74 @moveloop_core allmain.c:360
+msg You finish your dressing maneuver.
+rng rn2(31)=29 @moveloop_core allmain.c:415
+mon 54 movement=12
+hero moves=2 ac=9 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":53,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":16,"invlet":97}]
+cmd key m
+cmd key .
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=5 @summonmu mhitu.c:972
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=9 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=83 @regen_hp allmain.c:662
+rng rn2(88)=28 @moveloop_core allmain.c:360
+mon 54 mux=10 muy=5 weapon_check=1
+hero hp=894 moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=10 @summonmu mhitu.c:972
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=10 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(88)=18 @moveloop_core allmain.c:360
+hero hp=890 moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=11 @summonmu mhitu.c:972
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(88)=30 @moveloop_core allmain.c:360
+hero hp=882 moves=5 ux0=10 uy0=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=2 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(16)=12 @summonmu mhitu.c:972
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(88)=45 @moveloop_core allmain.c:360
+hero hp=877 moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=12 @summonmu mhitu.c:972
+rng rnd(20)=16 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=19 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(88)=18 @moveloop_core allmain.c:360
+hero hp=871 moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=8 @summonmu mhitu.c:972
+rng rnd(20)=14 @mattacku mhitu.c:916
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(88)=83 @moveloop_core allmain.c:360
+hero hp=864 moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(16)=12 @summonmu mhitu.c:972
+rng rnd(20)=13 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(88)=34 @moveloop_core allmain.c:360
+hero hp=858 moves=9 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(20)=9 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=6 @summonmu mhitu.c:972
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=15 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(88)=30 @moveloop_core allmain.c:360
+hero hp=853 moves=10 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(16)=9 @summonmu mhitu.c:972
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(88)=22 @moveloop_core allmain.c:360
+hero hp=849 moves=11 track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=13 @summonmu mhitu.c:972
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=4 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(88)=39 @moveloop_core allmain.c:360
+hero hp=842 moves=12 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(2)=1 @hmon_hitmon_barehands uhitm.c:847
+rng rnd(4)=3 @special_dmgval weapon.c:396
+rng rnd(100)=56 @hmon_hitmon_stagger uhitm.c:1576
+msg You hit the water demon.
+rng rn2(25)=13 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=15 @summonmu mhitu.c:972
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=6 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(88)=13 @moveloop_core allmain.c:360
+mon 54 mhp=27
+hero hp=836 moves=13 track={"cnt":12,"pnt":12,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(20)=19 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=12 @summonmu mhitu.c:972
+rng rnd(20)=7 @mattacku mhitu.c:916
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=16 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(88)=49 @moveloop_core allmain.c:360
+hero hp=831 moves=14 track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(16)=9 @summonmu mhitu.c:972
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(88)=69 @moveloop_core allmain.c:360
+hero hp=824 moves=15 track={"cnt":14,"pnt":14,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=19 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(16)=12 @summonmu mhitu.c:972
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=2 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(88)=1 @moveloop_core allmain.c:360
+hero hp=818 moves=16 track={"cnt":15,"pnt":15,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(2)=1 @hmon_hitmon_barehands uhitm.c:847
+rng rnd(4)=2 @special_dmgval weapon.c:396
+rng rnd(100)=29 @hmon_hitmon_stagger uhitm.c:1576
+msg You hit the water demon.
+rng rn2(25)=11 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(16)=13 @summonmu mhitu.c:972
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=7 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=81 @regen_hp allmain.c:662
+rng rn2(88)=16 @moveloop_core allmain.c:360
+mon 54 mhp=24
+hero hp=813 moves=17 track={"cnt":16,"pnt":16,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(16)=8 @summonmu mhitu.c:972
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(88)=76 @moveloop_core allmain.c:360
+hero hp=806 moves=18 track={"cnt":17,"pnt":17,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=5 @summonmu mhitu.c:972
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=13 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(88)=36 @moveloop_core allmain.c:360
+hero hp=801 moves=19 track={"cnt":18,"pnt":18,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(16)=14 @summonmu mhitu.c:972
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=2 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(88)=14 @moveloop_core allmain.c:360
+hero hp=794 moves=20 track={"cnt":19,"pnt":19,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(16)=13 @summonmu mhitu.c:972
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=3 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(88)=56 @moveloop_core allmain.c:360
+mon 54 mhp=25
+hero hp=789 moves=21 track={"cnt":20,"pnt":20,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=8 @summonmu mhitu.c:972
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=19 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=18 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=43 @regen_hp allmain.c:662
+rng rn2(88)=7 @moveloop_core allmain.c:360
+hero hp=785 moves=22 track={"cnt":21,"pnt":21,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=9 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(16)=5 @summonmu mhitu.c:972
+rng rnd(20)=12 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=16 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(88)=78 @moveloop_core allmain.c:360
+hero hp=780 moves=23 track={"cnt":22,"pnt":22,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(16)=7 @summonmu mhitu.c:972
+rng rnd(20)=18 @mattacku mhitu.c:916
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=21 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=91 @regen_hp allmain.c:662
+rng rn2(88)=80 @moveloop_core allmain.c:360
+hero hp=773 moves=24 track={"cnt":23,"pnt":23,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=19 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(16)=10 @summonmu mhitu.c:972
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=1 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(88)=13 @moveloop_core allmain.c:360
+hero hp=769 moves=25 track={"cnt":24,"pnt":24,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(16)=10 @summonmu mhitu.c:972
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=19 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(88)=25 @moveloop_core allmain.c:360
+hero hp=763 moves=26 track={"cnt":25,"pnt":25,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(16)=6 @summonmu mhitu.c:972
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(88)=31 @moveloop_core allmain.c:360
+hero hp=756 moves=27 track={"cnt":26,"pnt":26,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=16 @hitum uhitm.c:780
+msg You miss the water demon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(16)=14 @summonmu mhitu.c:972
+rng rnd(20)=13 @mattacku mhitu.c:916
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The water demon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=11 @mattacku mhitu.c:810
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The water demon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(88)=67 @moveloop_core allmain.c:360
+hero hp=750 moves=28 track={"cnt":27,"pnt":27,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}

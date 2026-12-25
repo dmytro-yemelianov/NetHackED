@@ -1,0 +1,4 @@
+-- the flash burns a gremlin
+--@include mgroom
+u.giveobj(obj.new("expensive camera"));
+des.monster({ id = "gremlin", coord = {12,5} });

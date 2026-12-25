@@ -3,8 +3,6 @@
 
 use super::*;
 use crate::oracle::Draw;
-use nethacked_core::genocide::apply_genocide;
-use nethacked_types::{GenocideRegistry, GenocideTarget};
 
 fn world() -> SimulationWorld {
     SimulationWorld::new_with_seed(1)
@@ -12,12 +10,6 @@ fn world() -> SimulationWorld {
 
 fn at(w: &SimulationWorld, pm: M) -> Mndx {
     w.species_index(pm).expect("a C species")
-}
-
-fn registry_without(species: &str) -> GenocideRegistry {
-    let mut registry = GenocideRegistry::default();
-    apply_genocide(&mut registry, GenocideTarget::Species(species.into()));
-    registry
 }
 
 /// `can_be_hatched(pm)` with `breeder` as the result of its `rn2(77)`, or
@@ -110,11 +102,12 @@ fn genocide_of_the_little_form_kills_the_egg() {
     let mut w = world();
     let (little, big) = (at(&w, M::CHICKATRICE), at(&w, M::COCKATRICE));
     assert!(!w.dead_species(big, true));
-    w.genocide_registry = registry_without("chickatrice");
+    w.genocide(M::CHICKATRICE);
     assert!(w.dead_species(big, true) && !w.dead_species(big, false));
     assert!(w.dead_species(little, true) && w.dead_species(little, false));
     // not the other way: big_to_little(little) is itself
-    w.genocide_registry = registry_without("cockatrice");
+    w.mvflags.clear();
+    w.genocide(M::COCKATRICE);
     assert!(w.dead_species(big, true) && !w.dead_species(little, true));
 }
 
@@ -139,14 +132,17 @@ fn an_egg_given_a_species_twice_draws_its_hatching_once() {
     let due = w.scheduler.turn + 152;
     w.attach_tape(vec![hatch(151, 7), hatch(152, 151)]);
     w.set_corpsenm(egg, Some(chick), place);
-    assert_eq!((w.tape_left(), w.arena.items[egg].obj.hatch_at), (0, due));
+    assert_eq!((w.tape_left(), hatch_at(&w, egg)), (0, due));
     // no draw is left on the tape: another would panic
     w.set_corpsenm(egg, Some(dragon), place);
-    assert_eq!(w.arena.items[egg].obj.hatch_at, due);
+    assert_eq!(hatch_at(&w, egg), due);
     assert_eq!(w.corpsenm(egg), Some(dragon));
     w.set_corpsenm(egg, None, place);
-    assert_eq!(
-        w.arena.items[egg].obj.hatch_at, 0,
-        "an egg of nothing never hatches"
-    );
+    assert_eq!(hatch_at(&w, egg), 0, "an egg of nothing never hatches");
+}
+
+/// The turn the egg's `HATCH_EGG` timer runs out, 0 without one.
+fn hatch_at(w: &SimulationWorld, egg: ItemId) -> u64 {
+    let egg = crate::object_timers::ObjectTimerTarget::Active(egg);
+    w.peek_timer(crate::object_timers::ObjectTimerKind::HatchEgg, egg)
 }

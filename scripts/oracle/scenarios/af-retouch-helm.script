@@ -1,0 +1,33 @@
+; af-retouch-helm: she turns against her artifact with a helm of opposite alignment
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want (?i)evade|blasted|mind
+@retry 10
+yn-default n
+setup
+set artifact a Excalibur
+identify
+probe
+log on
+key w
+yn a
+key W
+yn b
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

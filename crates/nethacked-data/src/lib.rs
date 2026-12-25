@@ -6,6 +6,8 @@
 mod c_id;
 pub mod artifacts;
 pub mod attack_tables;
+pub mod choice;
+pub mod choice_ok;
 pub mod commands;
 pub mod containers;
 pub mod corpses;
@@ -62,7 +64,7 @@ pub use engrave_tables::RUBOUTS;
 pub use items::{
     create_item_record, get_item_archetype, initial_wand_charges, item_archetype_by_name,
     item_descr, item_skill, item_skill_id, objclass, objclass_of, wand_explode_die_size,
-    ItemArchetype, ItemKindId, Material, ObjClass, ObjIdx, WandDir, ITEM_CATALOG,
+    ItemArchetype, ItemKindId, Material, ObjClass, ObjIdx, WandDir, ITEM_CATALOG, NUM_OBJECTS,
 };
 pub use monsters::{
     create_ghost_record, create_monster_record, get_monster_species, monster_archetype_by_name,
@@ -70,7 +72,7 @@ pub use monsters::{
     MonsterArchetype, MonsterSize, MonsterSound, MonsterSpeciesId, BESTIARY, PMNAMES,
 };
 pub use nethacked_types::{ItemClass, MResist, RingHand, Skill, SkillLevel};
-pub use pantheons::{get_pantheon_for_role, get_patron_deity};
+pub use pantheons::{align_gtitle, get_pantheon_for_role, get_patron_deity};
 pub use props::{Prop, WornMask};
 pub use roles::{
     get_race, get_role, race_hatemask, race_hostile, race_lovemask, race_peaceful,

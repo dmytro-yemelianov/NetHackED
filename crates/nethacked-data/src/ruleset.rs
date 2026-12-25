@@ -19,6 +19,7 @@ const MAX_RADIUS: u32 = 15;
 use crate::monsters::{MonsterSpeciesId, BESTIARY};
 use crate::role_def::vanilla_role;
 pub use crate::role_def::RoleDef;
+pub use crate::roles::role_monster;
 use crate::roles::{CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
 pub use crate::monster_def::MonsterDef;
@@ -179,9 +180,8 @@ impl ItemDef {
         self.material() == Material::Flesh && self.id != Some(ItemKindId::EGG)
     }
 
-    /// Whether `begin_burn` (timeout.c) can light this kind: the lamps, the candles, the candelabrum,
-    /// and a potion of oil.
-    // C: timeout.c begin_burn
+    /// Whether `begin_burn` (timeout.c) can light this kind: lamps, candles, the candelabrum, oil.
+    // C: part of `begin_burn` (timeout.c)
     pub fn is_light_source(&self) -> bool {
         use ItemKindId as K;
         matches!(
@@ -201,7 +201,8 @@ impl ItemDef {
     /// The radius `begin_burn` gives a lit object: 3, a potion of oil 1, candles and the candelabrum
     /// `candle_light_range`. `quan` is the stack, `spe` the candelabrum's candles. 0 for a kind that
     /// does not burn.
-    // C: timeout.c begin_burn, light.c candle_light_range
+    // C: part of `begin_burn` (timeout.c)
+    // C: light.c candle_light_range
     pub fn light_radius(&self, quan: u32, spe: i8) -> u32 {
         use ItemKindId as K;
         match self.id {
@@ -866,22 +867,6 @@ pub const ENGINE_REQUIRED_ITEMS: &[&str] = &[
     "The Orb of Detection",
 ];
 
-// C: role.c roles (urole.mnum: the monster that stands for a hero of the role)
-pub fn role_monster(role: RoleId) -> MonsterSpeciesId {
-    use MonsterSpeciesId as M;
-    match role {
-        RoleId::Archaeologist => M::ARCHEOLOGIST,
-        RoleId::Barbarian => M::BARBARIAN,
-        RoleId::Healer => M::HEALER,
-        RoleId::Knight => M::KNIGHT,
-        RoleId::Monk => M::MONK,
-        RoleId::Rogue => M::ROGUE,
-        RoleId::Tourist => M::TOURIST,
-        RoleId::Valkyrie => M::VALKYRIE,
-        RoleId::Wizard => M::WIZARD,
-    }
-}
-
 // ActorSpecies belongs to arena, which has no schema feature. Preserve its exact
 // externally tagged wire shape without changing that runtime owner.
 #[cfg(feature = "schema")]
@@ -923,8 +908,14 @@ mod tests {
         let ruleset = Ruleset::vanilla();
         for role in &ruleset.roles {
             let expected = match role.id {
-                RoleId::Valkyrie | RoleId::Wizard | RoleId::Tourist => 0,
-                RoleId::Barbarian
+                RoleId::Valkyrie
+                | RoleId::Wizard
+                | RoleId::Tourist
+                | RoleId::Caveman
+                | RoleId::Priest => 0,
+                RoleId::Ranger
+                | RoleId::Samurai
+                | RoleId::Barbarian
                 | RoleId::Rogue
                 | RoleId::Knight
                 | RoleId::Monk

@@ -136,7 +136,7 @@ impl SimulationWorld {
             self.init_dungeon(&mut lua, &table, &mut d, &mut pd)?;
         }
         self.init_castle_tune(&mut d);
-        let role = role_stats(&self.role_name);
+        let role = role_stats(self.role_name());
         // C roles[].filecode: the first three letters of the role's name
         d.fixup_level_locations(role.map_or("x", |role| &role.name[..3]));
         self.nhl_done(lua);

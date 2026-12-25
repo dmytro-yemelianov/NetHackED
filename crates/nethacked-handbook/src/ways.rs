@@ -107,7 +107,7 @@ fn load(
 ) -> [Count; 5] {
     let mut world = base.clone();
     if let Some(role) = role {
-        world.role_name = role.name.clone();
+        world.role_id = nethacked_data::choice_ok::str2role(&role.name).is();
         world.role_init(); // her nemesis, who brings the Bell
     }
     world.current_branch = BranchId::ALL[dnum as usize];

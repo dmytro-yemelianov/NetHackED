@@ -1,0 +1,23 @@
+; r-monk-martial: a Monk strikes bare handed
+@turns
+@magic
+@role Monk
+@race human
+@gender male
+@align neutral
+@want msg You (hit|kill|strike|kick)
+yn-default n
+setup
+identify
+probe
+log on
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

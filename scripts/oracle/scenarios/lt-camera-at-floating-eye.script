@@ -1,0 +1,14 @@
+; lt-camera-at-floating-eye: she takes a picture of a floating eye
+@turns
+@magic
+@want (?i)flash|picture|blind|cries
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

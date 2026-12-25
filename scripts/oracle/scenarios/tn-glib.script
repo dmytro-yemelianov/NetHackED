@@ -1,0 +1,20 @@
+; tn-glib: the tin slips from slippery fingers
+@turns
+@magic
+@want slips from your
+yn-default n
+setup
+set glib 40
+identify
+probe
+log on
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

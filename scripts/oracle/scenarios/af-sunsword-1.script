@@ -1,0 +1,29 @@
+; af-sunsword-1: she hits a human zombie with Sunsword
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want Sunsword begins to shine
+@retry 10
+yn-default n
+setup
+set artifact a Sunsword
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

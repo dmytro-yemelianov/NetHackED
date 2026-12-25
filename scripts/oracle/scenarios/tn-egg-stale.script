@@ -1,0 +1,30 @@
+; tn-egg-stale: she eats a cockatrice egg
+@turns
+@magic
+@want (?i)stone|slow
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

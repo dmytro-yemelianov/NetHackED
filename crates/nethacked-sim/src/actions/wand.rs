@@ -21,7 +21,7 @@ mod weffects;
 mod yourself;
 mod zap_map;
 
-pub(crate) use weffects::BridgeMagic;
+pub(crate) use weffects::{BridgeMagic, Way};
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;

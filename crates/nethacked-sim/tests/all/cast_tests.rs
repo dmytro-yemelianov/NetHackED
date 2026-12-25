@@ -58,6 +58,16 @@ fn every_castmu_of_the_cast_traces_agrees_with_c() {
     assert!(agreed >= 83, "{agreed}");
 }
 
+/// Every species of the class that can be genocided is.
+pub(crate) fn genocide_class(w: &mut SimulationWorld, class: char) {
+    let rules = w.ruleset.clone();
+    let geno = |f: &String| f == "geno";
+    let of = rules.monsters.iter().filter(|d| d.glyph == class);
+    for d in of.filter(|d| d.gen_flags.iter().any(geno)) {
+        w.genocide_by_name(&d.name);
+    }
+}
+
 /// A level-`level` caster of `species` east of the hero, awake and ready
 /// (`mspec_used` 0); the hero has 200 hit points.
 pub(crate) fn caster(species: MonsterSpeciesId, level: u32) -> (SimulationWorld, ActorId) {

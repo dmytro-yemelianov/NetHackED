@@ -1,0 +1,15 @@
+; r-pick-all-2: she lets the game pick for her
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want @pick_gend role\.c:1157\b
+@retry 30
+@lua -
+@log start
+yn y
+pick y
+probe
