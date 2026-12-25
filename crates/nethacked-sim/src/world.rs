@@ -25,7 +25,7 @@ mod role_init;
 mod save;
 mod starting;
 
-pub use hero_ctx::{HeroRooms, MklevGlobals, MoveContext, NhRect};
+pub use hero_ctx::{HeroRooms, MklevGlobals, MoveContext, NhRect, SpotGuard};
 pub use losehp::*;
 
 /// Stored state of a dungeon level when player travels to other floors.

@@ -25,6 +25,7 @@ pub(crate) use volley::multishot_class_bonus;
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::ActionAst;
+use nethacked_data::mondata::{nohands, notake};
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, Direction, SlotId};
@@ -346,14 +347,14 @@ impl SimulationWorld {
             && (!self.is_art(Some(id), "ART_MJOLLNIR") || self.acurr(Attr::Str) >= STR19_25)
     }
 
-    /// Not modelled: `notake` forms (M7) and the count prefix's `multi`.
+    /// Whether her form and her load let her throw or shoot at all; the
+    /// count prefix's `multi` is the agent's.
     // C: dothrow.c ok_to_throw
     fn ok_to_throw(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        if self
-            .youmonst_data()
-            .is_some_and(nethacked_data::mondata::nohands)
-        {
-            say(events, Messages::cannot_throw_form(true, self.locale));
+        let form = self.youmonst_data();
+        if let Some(form) = form.filter(|d| notake(d) || nohands(d)) {
+            let line = Messages::cannot_throw_form(!notake(form), self.locale);
+            say(events, line);
             return false;
         }
         !self.check_capacity(events)

@@ -25,9 +25,7 @@ impl SimulationWorld {
         let accessories = [w.uleft, w.uright, w.uamul, w.ublindf];
         let armor = [w.uarm, w.uarmu, w.uarmc, w.uarmh, w.uarms, w.uarmg, w.uarmf];
         if accessories.iter().chain(&armor).all(Option::is_some) {
-            // not modelled: humanoid(youmonst.data), a form without "ring-" (M7)
-            let lenses = self.otyp(w.ublindf.unwrap_or(obj)) == Some(K::LENSES);
-            say(events, Messages::puton_full(lenses, self.locale));
+            say(events, &self.puton_full_line());
             return Ecmd::Ok;
         }
         self.accessory_or_armor_on(obj, hand, events)

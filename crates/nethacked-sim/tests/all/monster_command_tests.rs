@@ -76,7 +76,7 @@ fn a_mimic_holds_the_monster_that_touches_it() {
 // C: pickup.c pickup, hideunder
 #[test]
 fn who_takes_what_she_hides_under_is_not_hidden() {
-    let mut w = in_form(M::SNAKE, (38, 40));
+    let mut w = in_form(M::CENTIPEDE, (38, 40));
     let here = w.hero_coord();
     drop_at(&mut w, here, K::FOOD_RATION);
     act(&mut w, ActionAst::Monster);

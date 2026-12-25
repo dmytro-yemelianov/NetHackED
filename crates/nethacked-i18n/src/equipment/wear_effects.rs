@@ -2,6 +2,8 @@
 //! C do_wear.c (the `_on`/`_off` callbacks' lines).
 
 use super::wear::wear_word_uk;
+use crate::commands::ring_prefix;
+use crate::monster_lines::parts_uk;
 use crate::{Locale, Messages};
 
 impl Messages {
@@ -147,20 +149,6 @@ impl Messages {
         }
     }
 
-    /// C `do_takeoff` (W_WEP): "You are no longer wielding either weapon."
-    /// (two-weapon) or "You are %s." (`empty_handed()`: "empty handed" with
-    /// gloves, else "bare handed").
-    pub fn unwielded(twoweap: bool, gloves: bool, locale: Locale) -> &'static str {
-        match (locale, twoweap, gloves) {
-            (Locale::En, true, _) => "You are no longer wielding either weapon.",
-            (Locale::En, false, true) => "You are empty handed.",
-            (Locale::En, false, false) => "You are bare handed.",
-            (Locale::Uk, true, _) => "Ви більше не тримаєте жодної зброї.",
-            (Locale::Uk, false, true) => "Ваші руки порожні.",
-            (Locale::Uk, false, false) => "Ви з голими руками.",
-        }
-    }
-
     /// C `do_takeoff` (W_SWAPWEP): "You %sno longer %s." ("are " and
     /// "wielding two weapons at once" two-weapon, else "have a second weapon
     /// readied").
@@ -199,10 +187,11 @@ impl Messages {
 
     /// C `accessory_or_armor_on`: "There are no more %s%s to fill."
     /// ("ring-" and "fingers" for a humanoid).
-    pub fn no_more_ring_fingers(locale: Locale) -> &'static str {
+    pub fn no_more_ring_fingers(ring: bool, fingers: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "There are no more ring-fingers to fill.",
-            Locale::Uk => "Вільних пальців для каблучки більше немає.",
+            Locale::En => format!("There are no more {}{fingers} to fill.", ring_prefix(ring)),
+            Locale::Uk if ring => "Вільних пальців для каблучки більше немає.".into(),
+            Locale::Uk => "Місця для ще однієї каблучки більше немає.".into(),
         }
     }
 
@@ -230,22 +219,27 @@ impl Messages {
     }
 
     /// C `accessory_or_armor_on`: "You cannot free your weapon %s to put on
-    /// the ring." ("hand", "hands" for a two-hander).
-    pub fn cannot_free_weapon_hand(hands: bool, locale: Locale) -> &'static str {
-        match (locale, hands) {
-            (Locale::En, false) => "You cannot free your weapon hand to put on the ring.",
-            (Locale::En, true) => "You cannot free your weapon hands to put on the ring.",
-            (Locale::Uk, false) => "Ви не можете звільнити руку зі зброєю, щоб вдягнути каблучку.",
-            (Locale::Uk, true) => "Ви не можете звільнити руки зі зброєю, щоб вдягнути каблучку.",
+    /// the ring." (`body_part(HAND)`, many for a two-hander).
+    pub fn cannot_free_weapon_hand(hand: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You cannot free your weapon {hand} to put on the ring."),
+            Locale::Uk => {
+                let hand = match hand {
+                    "hand" => "руку",
+                    many => parts_uk(many),
+                };
+                format!("Ви не можете звільнити {hand} зі зброєю, щоб вдягнути каблучку.")
+            }
         }
     }
 
     /// C `accessory_or_armor_on`: "Your %s is already covered by a towel."
     /// (`body_part(FACE)`).
-    pub fn face_covered_by_towel(locale: Locale) -> &'static str {
+    pub fn face_covered_by_towel(face: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "Your face is already covered by a towel.",
-            Locale::Uk => "Ваше обличчя вже вкрите рушником.",
+            Locale::En => format!("Your {face} is already covered by a towel."),
+            Locale::Uk if face == "face" => "Ваше обличчя вже вкрите рушником.".into(),
+            Locale::Uk => "Вас спереду вже вкрито рушником.".into(),
         }
     }
 

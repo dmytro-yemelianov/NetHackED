@@ -4,6 +4,7 @@
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::mondata::throws_rocks;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{grammar, objnam, LiftFrom, Messages};
@@ -12,6 +13,7 @@ use nethacked_types::{ItemClass, Locale};
 use crate::events::GameEvent;
 use crate::invent::hold::PICKUP_BURDEN;
 use crate::invent::letters::INVLET_BASIC;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 /// What C's `carry_count` gives: how many can be lifted, and C
@@ -288,16 +290,15 @@ impl SimulationWorld {
         let otyp = self.otyp(obj);
         if otyp == Some(K::BOULDER) && self.sokoban_rules() {
             let what = self.xname_observe(obj);
-            say(
-                events,
-                &Messages::cannot_get_hands_around(&what, self.locale),
-            );
+            let hand = self.body_part(self.player_id, Part::Hand);
+            let line = Messages::cannot_get_hands_around(hand, &what, self.locale);
+            say(events, &line);
             return Lift::Stop;
         }
-        // a loadstone is picked up by anybody, whatever it weighs, and needs a
-        // letter only beside another one
-        // not modelled: the boulder of a hero who is a giant (M7)
-        if otyp == Some(K::LOADSTONE) {
+        // a loadstone is picked up by anybody, and a boulder by a giant,
+        // whatever it weighs, and needs a letter only beside another one
+        let giant = self.youmonst_data().is_some_and(throws_rocks);
+        if otyp == Some(K::LOADSTONE) || (otyp == Some(K::BOULDER) && giant) {
             let has_one = self.invent().iter().any(|&o| self.otyp(o) == otyp);
             if self.inv_cnt(false) < INVLET_BASIC || !has_one || self.merge_choice(obj).is_some() {
                 return Lift::Take(count);

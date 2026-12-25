@@ -19,6 +19,7 @@ mod engrave; // engraving (M7a G1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
+mod forms; // the hero's form on her way (M7c Y2)
 mod fountain; // fountains (M6a F1)
 mod gas; // gas clouds (M6a R1)
 mod gear; // what monsters wear and wield

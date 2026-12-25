@@ -5,7 +5,6 @@
 //! weapon, a weld, worn armor, the split of a counted stack) the engine's
 //! step says.
 
-use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSize};
 use nethacked_i18n::{Messages, Stack};
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld, INVLET_BASIC};
@@ -47,8 +46,8 @@ impl AgentSession {
         let (index, count) = match ask_item(self, "wield", &filters::WIELD, answers)? {
             ItemPick::Hands if w.uwep().is_some() => return Ok(Plan::Act(ActionAst::WieldHands)),
             ItemPick::Hands => {
-                let gloves = w.worn_in(ArmorSlot::Gloves).is_some();
-                return Err(refuse(Messages::already_empty_handed(gloves, w.locale)));
+                let how = w.empty_handed();
+                return Err(refuse(Messages::already_empty_handed(how, w.locale)));
             }
             ItemPick::Index(i) => (i, 0),
             ItemPick::Count(i, count) => (i, count),
@@ -340,11 +339,11 @@ fn cantwield(w: &SimulationWorld) -> bool {
     form(w).is_some_and(|d| nethacked_data::mondata::nohands(d) || d.size < MonsterSize::Small)
 }
 
-/// C `ok_to_throw` before any prompt. Not modelled: `notake` forms (M7).
+/// C `ok_to_throw` before any prompt.
 // C: dothrow.c ok_to_throw
 fn ok_to_throw(w: &SimulationWorld) -> bool {
-    let nohands = form(w).is_some_and(nethacked_data::mondata::nohands);
-    !nohands && !w.loaded_too_much()
+    use nethacked_data::mondata::{nohands, notake};
+    !form(w).is_some_and(|d| notake(d) || nohands(d)) && !w.loaded_too_much()
 }
 
 /// The step whose `ok_to_throw` says C's refusal and takes no time.

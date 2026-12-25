@@ -15,6 +15,7 @@ pub(crate) use amulet::STRANGLE_TURNS;
 mod body;
 mod delay;
 mod dust;
+mod form;
 mod inaccessible;
 mod limbs;
 mod names;

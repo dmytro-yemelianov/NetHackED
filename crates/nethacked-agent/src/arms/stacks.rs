@@ -3,6 +3,7 @@
 //! `#adjust` (`invent.c doorganize`).
 
 use nethacked_arena::ItemId;
+use nethacked_data::mondata::notake;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, AdjustSlot, GoldUse, InvRow, SimulationWorld};
 
@@ -11,6 +12,7 @@ use crate::command::{refuse, Answer, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::filters;
 use crate::getobj::{ask_item, carried_ids, Answers, ItemPick};
 use crate::menus::{self, heading, line, MenuAsk, Obj, Objlist, ObjlistFlags};
+use crate::screen::hero_form;
 use crate::session::AgentSession;
 
 /// C `\033`, which closes a menu or a question.
@@ -23,15 +25,17 @@ impl AgentSession {
     /// `,`: one object is picked up at once, of a pile the hero picks. With a
     /// count before the command, `n_or_more`: the stacks that have so many,
     /// and that many of one; inside an engulfer, of its belongings. The engine
-    /// says what stops her. Not modelled: `all_but_uchain` (M7), the old
-    /// style interface (M8).
+    /// says what stops her. Not modelled: the old style interface
+    /// (M8).
     // C: hack.c dopickup; pickup.c pickup, n_or_more
     pub(crate) fn pick_up(&mut self, answers: &mut Answers) -> Arm {
         let count = self.prefix;
         let w = self.world_mut();
         let pile = w.pickup_pile();
         let inside = w.engulfer().is_some(); // C pickup_checks, loot_mon
-        if pile.is_empty() || (!inside && !w.can_reach_floor_here()) {
+                                             // a form that cannot pick up only looks at what lies here
+        let looks = hero_form(w).is_some_and(notake);
+        if pile.is_empty() || (!inside && (looks || !w.can_reach_floor_here())) {
             return Ok(Plan::Act(ActionAst::PickUp));
         }
         let (title, how) = match count {

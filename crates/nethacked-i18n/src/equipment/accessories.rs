@@ -4,23 +4,34 @@
 //! `float_up`, `float_down`; do.c `dodown`; fountain.c `floating_above`)
 //! and strangling (timeout.c `choke_dialogue`).
 
+use crate::commands::ring_prefix;
 use crate::{Locale, Messages};
 
 impl Messages {
     /// C `doputon`: "Your %s%s are full, and you're already wearing an
     /// amulet and %s." ("ring-", `fingers_or_gloves(FALSE)`, "some lenses"
     /// or "a blindfold").
-    pub fn puton_full(lenses: bool, locale: Locale) -> &'static str {
-        match (locale, lenses) {
-            (Locale::En, true) => {
-                "Your ring-fingers are full, and you're already wearing an amulet and some lenses."
+    pub fn puton_full(ring: bool, fingers: &str, lenses: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let eyes = if lenses { "some lenses" } else { "a blindfold" };
+                format!(
+                    "Your {}{fingers} are full, and you're already wearing an amulet and {eyes}.",
+                    ring_prefix(ring)
+                )
             }
-            (Locale::En, false) => {
-                "Your ring-fingers are full, and you're already wearing an amulet and a blindfold."
-            }
-            (Locale::Uk, true) => "Ваші пальці для каблучок зайняті, а ще на вас амулет і лінзи.",
-            (Locale::Uk, false) => {
-                "Ваші пальці для каблучок зайняті, а ще на вас амулет і пов'язка."
+            Locale::Uk => {
+                let eyes = if lenses {
+                    "лінзи"
+                } else {
+                    "пов'язка"
+                };
+                match ring {
+                    true => {
+                        format!("Ваші пальці для каблучок зайняті, а ще на вас амулет і {eyes}.")
+                    }
+                    false => format!("На вас уже дві каблучки, а ще амулет і {eyes}."),
+                }
             }
         }
     }

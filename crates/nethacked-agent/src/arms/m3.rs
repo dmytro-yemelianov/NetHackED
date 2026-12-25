@@ -2,14 +2,13 @@
 //! `P`. Until their slices land, the commands whose prompts and menus are
 //! not built yet answer the engine's "not yet" line and take no time.
 
-use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_data::WornMask;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Locale, RingHand};
+use nethacked_types::RingHand;
 
 use super::Arm;
 use crate::command::{refuse, Answer, Command, Plan, Prompt, PromptKind, Reply};
-use crate::filters::otyp;
 use crate::getobj::Answers;
 use crate::session::AgentSession;
 
@@ -35,20 +34,22 @@ impl AgentSession {
 }
 
 /// C `dowear`'s and `doputon`'s refusal before the prompt, when every slot
-/// of armor and accessory is full. Not modelled: `verysmall` and `nohands`
-/// forms, "Don't even bother." (M7).
+/// of armor and accessory is full.
+/// A form too small, or without hands, for armor is told so first.
 // C: do_wear.c dowear, doputon
 pub(super) fn all_slots_full(w: &SimulationWorld, cmd: &str) -> Option<String> {
+    if cmd == "wear" && w.form_wears_no_armor() {
+        return Some(Messages::form_refusal(
+            nethacked_i18n::FormRefusal::DontBother,
+            w.locale,
+        ));
+    }
     let worn = w.worn();
     let full = SLOTS.iter().all(|m| worn.slot(*m).is_some());
-    let blindf = worn.slot(WornMask::W_TOOL)?;
     match (full, cmd) {
         (false, _) => None,
         (true, "wear") => Some(Messages::full_complement(w.locale).into()),
-        (true, _) => {
-            let lenses = otyp(w, blindf) == Some(K::LENSES);
-            Some(Messages::puton_full(lenses, w.locale).into())
-        }
+        (true, _) => Some(w.puton_full_line()),
     }
 }
 
@@ -73,13 +74,18 @@ const SLOTS: [WornMask; 11] = [
 /// with nothing said and no time (C `ECMD_OK`).
 // C: do_wear.c accessory_or_armor_on
 #[allow(clippy::result_large_err)]
-pub(super) fn ring_hand(cmd: &str, loc: Locale, answers: &mut Answers) -> Result<RingHand, Reply> {
+pub(super) fn ring_hand(
+    cmd: &str,
+    w: &SimulationWorld,
+    answers: &mut Answers,
+) -> Result<RingHand, Reply> {
+    let (ring, finger) = w.ring_finger();
     loop {
         match answers.take() {
             None => {
                 return Err(Reply::Ask(Prompt {
                     id: format!("yn_function:{cmd}"),
-                    text: Messages::which_ring_finger(loc).into(),
+                    text: Messages::which_ring_finger(ring, finger, w.locale),
                     kind: PromptKind::YesNo {
                         choices: "rl".into(),
                     },

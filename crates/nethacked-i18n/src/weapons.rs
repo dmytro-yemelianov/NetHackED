@@ -19,6 +19,7 @@ mod throw;
 mod unseen;
 mod up;
 mod wield;
+pub use wield::EmptyHands;
 
 pub use blow::BlowVerb;
 pub use forms::{BodyBlow, Grip, SilverRings};

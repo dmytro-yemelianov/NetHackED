@@ -2,8 +2,7 @@
 //! `doprarm`, `doprring`, `dopramulet`, `doprtool`, `doprinuse`). One
 //! object is told as `prinv`'s line; several are `display_inventory`'s
 //! in-use menu, shown as a page. Not modelled: the `m` prefix and the item
-//! actions a pick in that menu offers (`itemactions`), `uskin` (M7) and lit
-//! lamps (M8).
+//! actions a pick in that menu offers (`itemactions`) and lit lamps (M8).
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
@@ -44,6 +43,7 @@ impl AgentSession {
         let w = self.world();
         let loc = w.locale;
         let slot = |m| w.worn().slot(m);
+        let no_armor = w.no_armor_line();
         let (ids, label, none): (Vec<ItemId>, _, &str) = match cmd {
             Command::SeeWeapon => return Ok(Plan::Tell(doprwep(w))),
             // C: invent.c doprarm (uarm, uarmc, uarms, uarmh, uarmg, uarmf, uarmu)
@@ -51,7 +51,7 @@ impl AgentSession {
                 use ArmorSlot::*;
                 let order = [Suit, Cloak, Shield, Helmet, Gloves, Boots, Shirt];
                 let ids = order.into_iter().filter_map(|s| w.worn_in(s)).collect();
-                (ids, None, Messages::not_wearing_any_armor(loc))
+                (ids, None, &no_armor)
             }
             // C: invent.c doprring (uright, then uleft)
             Command::SeeRings => {
@@ -91,14 +91,12 @@ impl AgentSession {
     }
 }
 
-/// C `doprwep`: "You are empty handed." with nothing wielded, else
+/// C `doprwep`: "You are %s." (`empty_handed`) with nothing wielded, else
 /// `prinv(uwep)` and, while two-weaponing, `prinv(uswapwep)`.
 // C: invent.c doprwep
 fn doprwep(w: &SimulationWorld) -> Vec<String> {
     let Some(uwep) = w.uwep() else {
-        let gloves = w.worn_in(ArmorSlot::Gloves).is_some();
-        // not modelled: nohands forms, "not wielding anything" (M7)
-        return vec![Messages::unwielded(false, gloves, w.locale).into()];
+        return vec![Messages::unwielded(false, w.empty_handed(), w.locale)];
     };
     let mut lines = vec![xprname(w, uwep, true)];
     if let Some(swap) = w.uswapwep().filter(|_| w.worn().twoweap()) {
@@ -164,7 +162,10 @@ fn in_use_page(
         })
         .collect();
     if hands {
-        let row = format!("- - {}", Messages::no_weapon_hands(gloves, loc));
+        let row = format!(
+            "- - {}",
+            Messages::no_weapon_hands(gloves, &w.hands_word(), loc)
+        );
         rows.push((10, 3, row));
     }
     rows.sort_by(|a, b| b.0.cmp(&a.0));

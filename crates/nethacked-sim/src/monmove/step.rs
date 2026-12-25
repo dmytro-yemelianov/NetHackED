@@ -272,8 +272,10 @@ impl SimulationWorld {
         if self.is_rogue_level() {
             return false;
         }
-        // not modelled: a hero who throws boulders, whose range is 20 (M7)
-        let range = self.acurrstr() / 2 + 1;
+        let range = match self.youmonst_data().is_some_and(throws_rocks) {
+            true => 20,
+            false => self.acurrstr() / 2 + 1,
+        };
         let m_at = self.arena.actors[mon].coord;
         let in_line = self.lined_up(mon) && m_at.chebyshev_distance(self.mux(mon)) as i32 <= range;
         aim.appr != 1 || !in_line

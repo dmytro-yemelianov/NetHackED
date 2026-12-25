@@ -42,6 +42,7 @@ pub use discoveries::{
     DiscoClass, FoodSense, GlowColor, GoldLack, HandGlow, LevelDistance, QuaffLine, RechargeGlow,
     Unreadable,
 };
+pub use equipment::FormRefusal; // what a form cannot wear (M7c Y2)
 pub(crate) use equipment::{surface_onto_uk, surface_uk};
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LiftFrom, LootRow, SpillEnd, Spillage};
@@ -118,7 +119,8 @@ pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
 pub use weapons::{
-    BlowVerb, BodyBlow, BreakLine, GoldThanks, Grip, GulpLine, SilverRings, Slipping, TossUpHead,
+    BlowVerb, BodyBlow, BreakLine, EmptyHands, GoldThanks, Grip, GulpLine, SilverRings, Slipping,
+    TossUpHead,
 };
 pub use worn_menus::{Category, InUse};
 

@@ -5,7 +5,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::grammar::makeplural;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{FormRefusal, Messages};
 
 use super::Ecmd;
 use crate::events::GameEvent;
@@ -24,11 +24,7 @@ impl SimulationWorld {
         let w = &self.worn;
         let accessories = [w.uleft, w.uright, w.uamul, w.ublindf];
         if w.armor().next().is_none() && accessories.iter().all(Option::is_none) {
-            let line = match w.uskin {
-                Some(_) => Messages::scales_merged(self.locale),
-                None => Messages::not_wearing_armor(self.locale),
-            };
-            say(events, line);
+            say(events, self.nothing_to_take_off());
             return Ecmd::Ok;
         }
         self.armor_or_accessory_off(obj, events)
@@ -156,11 +152,17 @@ impl SimulationWorld {
         if Some(otmp) != self.worn.uright && Some(otmp) != self.worn.uleft {
             return None;
         }
-        // not modelled: nolimbs forms, "The ring is stuck." (M7)
+        if !self.form_wears_rings() {
+            return Some(Messages::form_refusal(FormRefusal::RingStuck, self.locale));
+        }
         let glib = self.uprop(Prop::Glib).intrinsic != 0;
         let primary = Some(otmp) == self.ring_on_primary();
         let why = if self.welded_learn(uwep) && (primary || self.bimanual(uwep)) {
-            "free a weapon hand".to_string() // welded() set its bknown
+            // welded() set its bknown
+            format!(
+                "free a weapon {}",
+                self.body_part(self.player_id, Part::Hand)
+            )
         } else if let Some(g) = uarmg.filter(|g| self.is_cursed(*g) || glib) {
             if !glib {
                 self.set_bknown(g, true);

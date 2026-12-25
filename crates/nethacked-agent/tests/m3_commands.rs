@@ -13,7 +13,7 @@ use nethacked_agent::{
 };
 use nethacked_arena::ItemLocation;
 use nethacked_data::commands::EXT_COMMANDS;
-use nethacked_data::ItemKindId as I;
+use nethacked_data::{ItemKindId as I, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, Locale, RingHand};
@@ -169,7 +169,10 @@ fn ring_hand_prompt_round_trips_a_reply() {
     let mut uk = w;
     uk.set_locale(Locale::Uk);
     let p = ask(session(uk).command(Command::PutOn, &[Answer::Item('a')]));
-    assert_eq!(p.text, Messages::which_ring_finger(Locale::Uk));
+    assert_eq!(
+        p.text,
+        Messages::which_ring_finger(true, "finger", Locale::Uk)
+    );
 }
 
 #[test]
@@ -195,4 +198,52 @@ fn swap_and_twoweapon_reach_their_actions() {
     // A1 built `A` and the see-worn commands (tests/wear_commands.rs), A2
     // `t`, `f` and `#enhance` (tests/weapons_commands.rs): no M3 command
     // says "not yet" any more.
+}
+
+/// [`world_with`] in the form of `pm`.
+fn world_as(pm: M, kinds: &[I]) -> SimulationWorld {
+    let mut w = world_with(kinds);
+    let mndx = w.ruleset.monsters.iter().position(|d| d.id == Some(pm));
+    w.hero.set_form(mndx.unwrap(), 30, 500);
+    w
+}
+
+// C: do_wear.c dowear, accessory_or_armor_on, canwearobj; wield.c empty_handed
+#[test]
+fn a_form_is_not_asked_for_what_it_cannot_wear() {
+    let wear = |pm, kinds: &[I], cmd, answers: &[Answer]| {
+        session(world_as(pm, kinds)).command(cmd, answers)
+    };
+    let mail = [I::LEATHER_ARMOR];
+    let bother = wear(M::JACKAL, &mail, Command::Wear, &[]);
+    assert_eq!(refused(bother), "Don't even bother.");
+    // the mail does not fit a troll, so it is no letter of the question
+    let p = ask(wear(M::TROLL, &mail, Command::Wear, &[]));
+    assert!(!p.text.contains("[a"), "{}", p.text);
+    // the finger of a form that is no humanoid; none to ask about without limbs
+    let ring = [Answer::Item('a')];
+    let p = ask(wear(M::OWLBEAR, &[I::RIN_ADORNMENT], Command::PutOn, &ring));
+    assert_eq!(p.text, "Which ring-finger, Right or Left?");
+    let p = ask(wear(M::JACKAL, &[I::RIN_ADORNMENT], Command::PutOn, &ring));
+    assert_eq!(p.text, "Which foreclaw, Right or Left?");
+    match wear(M::ACID_BLOB, &[I::RIN_ADORNMENT], Command::PutOn, &ring) {
+        Reply::Done { events, .. } => assert!(events.contains(&GameEvent::LogMessage {
+            text: "You cannot make the ring stick to your body.".into()
+        })),
+        other => panic!("{other:?}"),
+    }
+}
+
+// C: dothrow.c ok_to_throw, throw_ok; do_wear.c do_takeoff
+#[test]
+fn a_form_is_asked_for_what_it_can_throw() {
+    let throw = |pm, kinds: &[I]| session(world_as(pm, kinds)).command(Command::Throw, &[]);
+    let line = "You are physically incapable of throwing or shooting anything.";
+    match throw(M::LICHEN, &[I::DAGGER]) {
+        Reply::Done { messages, .. } => assert_eq!(messages, [line]),
+        other => panic!("{other:?}"),
+    }
+    // a boulder, which a giant carries for nothing, is suggested to her
+    let asked = ask(throw(M::HILL_GIANT, &[I::BOULDER])).text;
+    assert!(asked.contains("[a"), "{asked}");
 }

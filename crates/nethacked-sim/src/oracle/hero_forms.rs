@@ -1,4 +1,4 @@
-//! The fields of the `hero` line of M7c's state: what forms, steeds, leashes
+//! The fields of the state's `hero` line that forms, steeds, leashes
 //! and tools read (scripts/oracle/orcforms.h `orc_hero_forms`, `@forms`). A
 //! trace without them is read as before.
 

@@ -50,7 +50,7 @@ impl SimulationWorld {
         counter_were(pm)
     }
 
-    /// C `were_beastie(pm)` for the tests and the hero's lane (M7).
+    /// C `were_beastie(pm)` for the tests and the other lanes.
     pub fn were_beastie(&self, pm: M) -> Option<M> {
         were_beastie(pm)
     }
