@@ -12,7 +12,7 @@ import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
 import { forgetSeed, startClock, packBytes } from './start.js';
 import { choiceBegun, choiceDrop, choiceKey, choicePet, choiceRole, choiceSession } from './choice.js';
-import { fpCommand, fpHallKey, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { fpCommand, fpHallKey, fpHallShown, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
 import { soundKey } from './sound.js';
 import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
@@ -121,7 +121,7 @@ function continueGame(name) {
 }
 
 // A key of the start screen: a saved game, the pet, else the choice of a character. `p` changes
-// the pet before the questions, as the hall's line says.
+// the pet before the questions, as the hall's line says. A question the hall hides takes no key.
 function pickKey(key) {
   if (starting) return;
   if (key === '=' || (key === 'p' && !choiceBegun())) {
@@ -131,6 +131,7 @@ function pickKey(key) {
   }
   const at = key.charCodeAt(0) - 49;
   if (key.length === 1 && at >= 0 && at < saves().length) return continueGame(saves()[at]);
+  if (fpHallShown()) return;
   if (choiceKey(key)) startGame();
 }
 
