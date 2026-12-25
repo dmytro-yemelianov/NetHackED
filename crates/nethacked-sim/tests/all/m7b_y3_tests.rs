@@ -184,3 +184,19 @@ fn a_fire_horn_that_burns_the_shop_door_takes_one_move() {
     let said = answer(&mut w, Reply::Yes);
     assert_eq!(clock(&w), (turn, 12), "{said:?}");
 }
+
+// C: eat.c doeat: ECMD_OK after a no to `edibility_prompts`, else the meal's move
+#[test]
+fn a_warned_meal_takes_one_move_and_a_refused_one_none() {
+    for (reply, left) in [(Reply::Yes, 12), (Reply::No, 24)] {
+        let (mut w, food, (turn, energy)) = with_two_moves(K::APPLE);
+        let id = w.invent()[food];
+        w.arena.items[id].erosion = 1; // C orotten
+        w.hero.uedibility = true;
+        act(&mut w, ActionAst::Eat(food));
+        assert!(w.pending.is_some());
+        assert_eq!(clock(&w), (turn, energy));
+        let said = answer(&mut w, reply);
+        assert_eq!(clock(&w), (turn, left), "{said:?}");
+    }
+}
