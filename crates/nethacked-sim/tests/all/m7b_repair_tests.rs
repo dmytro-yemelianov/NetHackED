@@ -4,7 +4,7 @@ use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
 use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Ruleset};
 use nethacked_sim::{ActionAst, Buc, GameEvent, HungerState, SimulationWorld};
-use nethacked_types::Locale;
+use nethacked_types::{Locale, SlimingState};
 
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -206,4 +206,23 @@ fn an_eaten_ring_may_take_protection_below_none() {
     w = loaded(&w);
     w.find_ac();
     assert_eq!(w.arena.actors[w.player_id].ac, ac + 3);
+}
+
+/// eat.c edibility_prompts: her nose warns of green slime though she turns
+/// into slime already; the warning is hers once.
+#[test]
+fn slime_is_warned_of_while_she_turns_into_slime() {
+    let mut w = alone();
+    w.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 9 });
+    assert!(w.slimed_left() > 0);
+    w.hero.uedibility = true;
+    let glob = w.mksobj(K::GLOB_OF_GREEN_SLIME, false, false);
+    let glob = w.addinv(glob, &mut Vec::new());
+    let idx = letter(&w, glob);
+    play(&mut w, ActionAst::Eat(idx));
+    let asked = w.pending_question().expect("a warning").text;
+    assert!(asked.contains("something very dangerous"), "{asked}");
+    play(&mut w, ActionAst::Answer(Reply::No));
+    assert!(!w.hero.uedibility);
+    assert!(w.arena.items.contains_key(glob));
 }
