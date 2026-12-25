@@ -1,0 +1,168 @@
+//! M7b Y1: the repairs of gate 1's findings on food (GR30-1 to GR30-6).
+
+use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
+use nethacked_core::Reply;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Ruleset};
+use nethacked_sim::{ActionAst, Buc, GameEvent, HungerState, SimulationWorld};
+use nethacked_types::Locale;
+
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
+
+fn said(events: &[GameEvent]) -> Vec<String> {
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    events.iter().filter_map(line).collect()
+}
+
+fn play(w: &mut SimulationWorld, act: ActionAst) -> Vec<String> {
+    said(&w.step_player_action(act))
+}
+
+fn leave_her_alone(w: &mut SimulationWorld) {
+    let pid = w.player_id;
+    let others: Vec<_> = w.arena.actors.iter().map(|(id, _)| id).collect();
+    for id in others.into_iter().filter(|id| *id != pid) {
+        w.arena.destroy_actor(id);
+    }
+    w.moveloop.debug_mongen = true;
+}
+
+fn alone() -> SimulationWorld {
+    let mut w = one_hero::new(5);
+    w.set_locale(Locale::En);
+    leave_her_alone(&mut w);
+    w
+}
+
+fn mndx(w: &SimulationWorld, pm: M) -> usize {
+    let is = |d: &nethacked_data::MonsterDef| d.id == Some(pm);
+    w.ruleset.monsters.iter().position(is).expect("species")
+}
+
+fn thing(w: &mut SimulationWorld, name: &str, at: ItemLocation) -> ItemId {
+    let item = w.ruleset.create_item_record(name, at, Buc::Uncursed);
+    w.arena.spawn_item(item.expect("a thing"))
+}
+
+fn letter(w: &SimulationWorld, id: ItemId) -> usize {
+    w.invent().iter().position(|&i| i == id).expect("carried")
+}
+
+fn loaded(w: &SimulationWorld) -> SimulationWorld {
+    let saved = w.to_save_json().expect("save");
+    SimulationWorld::from_save_json(&saved, Ruleset::vanilla(), &w.ruleset_ref).expect("load")
+}
+
+/// She goes down the stairs she stands on.
+fn down(w: &mut SimulationWorld) {
+    let depth = w.depth;
+    play(w, ActionAst::Descend);
+    assert_eq!(w.depth, depth + 1);
+    leave_her_alone(w);
+}
+
+fn up(w: &mut SimulationWorld) {
+    let depth = w.depth;
+    play(w, ActionAst::Ascend);
+    assert_eq!(w.depth, depth - 1);
+    leave_her_alone(w);
+}
+
+fn on_the_stairs() -> (SimulationWorld, ItemLocation) {
+    let mut w = alone();
+    let way = w.level.stairs_down;
+    w.arena.actors[w.player_id].coord = way;
+    let lying: Vec<_> = w.arena.items_at_floor(way);
+    for id in lying {
+        w.arena.destroy_item(id);
+    }
+    (w, ItemLocation::Floor(way))
+}
+
+/// save.c saveobjchn, restore.c restobjchn: the meal she left on a level goes
+/// on when she is back; it is no new one. Her tin and her book are found
+/// again too.
+#[test]
+fn a_meal_left_on_a_level_is_resumed() {
+    let (mut w, here) = on_the_stairs();
+    thing(&mut w, "food ration", here.clone());
+    let tin = thing(&mut w, "tin", here.clone());
+    let book = thing(&mut w, "spellbook of force bolt", here);
+    w.moveloop.tin.tin = Some(tin);
+    w.spells.spbook.book = Some(book);
+    (w.player_nutrition, w.uhs) = (1450, HungerState::Satiated);
+    play(&mut w, ActionAst::EatHere);
+    while w.pending_question().expect("a question").text != "Continue eating?" {
+        let text = w.pending_question().expect("a question").text;
+        let ration = text.contains("food ration");
+        play(
+            &mut w,
+            ActionAst::Answer(if ration { Reply::Yes } else { Reply::No }),
+        );
+    }
+    play(&mut w, ActionAst::Answer(Reply::No));
+    let (meal, eaten) = (w.moveloop.victual.clone(), w.conducts.food);
+    assert!(meal.usedtime > 0 && !meal.eating, "{meal:?}");
+
+    down(&mut w);
+    let kept = w.moveloop.victual.piece;
+    assert_eq!(kept, meal.piece, "it stands for C's o_id");
+    let mut w = loaded(&w);
+    up(&mut w);
+    let name = |id: Option<ItemId>| w.arena.items.get(id.expect("kept")).map(|i| i.name.clone());
+    assert_eq!(
+        name(w.moveloop.victual.piece).as_deref(),
+        Some("food ration")
+    );
+    assert_eq!(name(w.moveloop.tin.tin).as_deref(), Some("tin"));
+    assert!(name(w.spells.spbook.book).is_some());
+    assert_eq!(w.moveloop.victual.usedtime, meal.usedtime);
+
+    w.player_nutrition = 500;
+    play(&mut w, ActionAst::EatHere);
+    let mut lines = Vec::new();
+    while let Some(asked) = w.pending_question() {
+        let ration = asked.text.contains("food ration");
+        lines = play(
+            &mut w,
+            ActionAst::Answer(if ration { Reply::Yes } else { Reply::No }),
+        );
+    }
+    assert!(lines.contains(&"You resume your meal.".into()), "{lines:?}");
+    assert_eq!(w.conducts.food, eaten);
+}
+
+/// eat.c cpostfx: the tin left on another level is not the one she eats, and
+/// a shapeshifter's flesh feeds her no more for it.
+#[test]
+fn a_tin_on_another_level_is_not_eaten() {
+    let (mut w, here) = on_the_stairs();
+    w.moveloop.tin.tin = Some(thing(&mut w, "tin", here));
+    down(&mut w);
+    let corpse = corpse_of(&mut w, M::CHAMELEON);
+    w.player_nutrition = 500;
+    let gives = w.ruleset.monsters[mndx(&w, M::CHAMELEON)].corpse_nutrition as i32;
+    let idx = letter(&w, corpse);
+    let lines = play(&mut w, ActionAst::Eat(idx));
+    let gained = w.player_nutrition - 500;
+    assert!(w.moveloop.victual.piece.is_none(), "eaten up: {lines:?}");
+    assert!(
+        (1..=gives).contains(&gained),
+        "{gained} of {gives}: {lines:?}"
+    );
+}
+
+/// A fresh corpse of `pm` in her pack.
+fn corpse_of(w: &mut SimulationWorld, pm: M) -> ItemId {
+    let name = w.ruleset.monsters[mndx(w, pm)].name.to_uppercase();
+    let corpse = w.mksobj(K::CORPSE, false, false);
+    let age = w.scheduler.turn as i64;
+    let item = &mut w.arena.items[corpse];
+    item.corpse_species = Some(CorpseSpecies::Vanilla(name.replace(' ', "_")));
+    item.obj.age = age;
+    w.addinv(corpse, &mut Vec::new())
+}

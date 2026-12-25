@@ -40,6 +40,13 @@ impl SimulationWorld {
                 || (self.obj_here(tin, self.hero_coord()) && self.can_reach_floor(true)))
     }
 
+    /// C `svc.context.tin.tin`, null while the tin is on a level she has left.
+    // C: part of save.c saveobjchn
+    pub(super) fn opened_tin(&self) -> Option<ItemId> {
+        let tin = self.moveloop.tin.tin;
+        tin.filter(|t| self.arena.items.contains_key(*t))
+    }
+
     /// The tin she was opening is no longer hers, or no longer is.
     // C: part of invent.c freeinv_core and mkobj.c dealloc_obj
     pub(crate) fn tin_leaves(&mut self, obj: ItemId) {

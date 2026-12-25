@@ -81,7 +81,7 @@ impl SimulationWorld {
         if self.player_nutrition >= 2000 {
             if !iseating {
                 let opening = self.moveloop.occupation == Some(Occupation::OpeningTin);
-                let tin = self.moveloop.tin.tin.filter(|_| opening);
+                let tin = self.opened_tin().filter(|_| opening);
                 self.choke(tin, events); // no reset_eat()
             } else if self.moveloop.victual.canchoke {
                 self.choke(self.moveloop.victual.piece, events);

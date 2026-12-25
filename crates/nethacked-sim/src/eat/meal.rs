@@ -59,9 +59,7 @@ impl SimulationWorld {
     /// catalogue does not know keeps the weight it has.
     // C: eat.c recalc_wt
     fn recalc_wt(&mut self) {
-        let piece = self.moveloop.victual.piece;
-        let piece = piece.filter(|p| self.arena.items.contains_key(*p));
-        if let Some(piece) = piece.filter(|p| self.obj_nutrition(*p) > 0) {
+        if let Some(piece) = self.meal_piece().filter(|p| self.obj_nutrition(*p) > 0) {
             self.set_own_weight(piece);
         }
     }
@@ -141,11 +139,16 @@ impl SimulationWorld {
         self.moveloop.nomovemsg.is_some() || self.moveloop.can_move_again
     }
 
+    /// C `svc.context.victual.piece`, null while the food is on a level she has
+    /// left: its handle then stands for C's `victual.o_id`.
+    // C: part of save.c saveobjchn
+    pub(super) fn meal_piece(&self) -> Option<ItemId> {
+        let piece = self.moveloop.victual.piece;
+        piece.filter(|p| self.arena.items.contains_key(*p))
+    }
+
     fn victual_item(&self) -> Option<&ItemRecord> {
-        self.moveloop
-            .victual
-            .piece
-            .and_then(|p| self.arena.items.get(p))
+        self.meal_piece().map(|p| &self.arena.items[p])
     }
 
     /// C `eatfood`, the occupation: the next bite or the meal's end; false
@@ -258,11 +261,10 @@ impl SimulationWorld {
     /// `canchoke` stays: who continues must know whether she could choke.
     // C: eat.c do_reset_eat
     pub(super) fn do_reset_eat(&mut self, events: &mut Vec<GameEvent>) {
-        let piece = self.moveloop.victual.piece;
-        let piece = piece.filter(|p| self.arena.items.contains_key(*p));
-        let piece = piece.and_then(|p| self.touchfood(p, events));
-        self.moveloop.victual.piece = piece;
-        self.recalc_wt();
+        if let Some(piece) = self.meal_piece() {
+            self.moveloop.victual.piece = self.touchfood(piece, events);
+            self.recalc_wt();
+        }
         let v = &mut self.moveloop.victual;
         (v.doreset, v.eating, v.fullwarn) = (false, false, false);
         self.stop_occupation(events);
@@ -298,10 +300,9 @@ impl SimulationWorld {
     /// is used up.
     // C: eat.c done_eating
     fn done_eating(&mut self, message: bool, events: &mut Vec<GameEvent>) {
-        let piece = self.moveloop.victual.piece;
         self.moveloop.occupation = None;
         self.newuhs(false, events);
-        let Some(piece) = piece.filter(|p| self.arena.items.contains_key(*p)) else {
+        let Some(piece) = self.meal_piece() else {
             self.moveloop.victual = Victual::default();
             return;
         };
@@ -367,7 +368,7 @@ impl SimulationWorld {
     /// protects her from.
     // C: eat.c eating_dangerous_corpse
     pub(crate) fn eating_dangerous_corpse(&self, res: Prop) -> bool {
-        let Some(food) = self.moveloop.victual.piece.filter(|p| self.eating_glob(*p)) else {
+        let Some(food) = self.meal_piece().filter(|p| self.eating_glob(*p)) else {
             return false;
         };
         let here = ItemLocation::Floor(self.hero_coord());
