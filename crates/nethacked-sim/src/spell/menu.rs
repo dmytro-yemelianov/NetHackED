@@ -7,7 +7,7 @@ use nethacked_i18n::{CasterLine, Messages};
 use nethacked_types::SkillLevel;
 
 use super::study::spellet;
-use super::{spell_skilltype, KEEN};
+use super::KEEN;
 use crate::events::GameEvent;
 use crate::question::{MagicAsk, QuestionRow};
 use crate::world::{say, SimulationWorld};
@@ -126,7 +126,7 @@ impl SimulationWorld {
         let row = |i| {
             let splnum = self.spell_of_row(i);
             let spell = &self.spells.spl_book[splnum];
-            let skill = spell_skilltype(spell.sp_id);
+            let skill = self.spell_skilltype(spell.sp_id);
             QuestionRow {
                 item: ItemId::default(),
                 letter: spellet(splnum),
@@ -154,7 +154,9 @@ impl SimulationWorld {
         if spell.sp_know >= KEEN {
             return "100%".into();
         }
-        let skill = spell_skilltype(spell.sp_id).map(|s| self.hero.skills.level(s));
+        let skill = self
+            .spell_skilltype(spell.sp_id)
+            .map(|s| self.hero.skills.level(s));
         let accuracy = match skill {
             Some(SkillLevel::Expert) => 2,
             Some(SkillLevel::Skilled) => 5,
@@ -199,7 +201,9 @@ impl SimulationWorld {
     fn spell_cmp(&self, a: usize, b: usize) -> std::cmp::Ordering {
         let (one, two) = (&self.spells.spl_book[a], &self.spells.spl_book[b]);
         let level = one.sp_lev.cmp(&two.sp_lev);
-        let skill = spell_skilltype(one.sp_id).cmp(&spell_skilltype(two.sp_id));
+        let skill = self
+            .spell_skilltype(one.sp_id)
+            .cmp(&self.spell_skilltype(two.sp_id));
         let name = |otyp| self.spell_name(otyp).to_ascii_lowercase();
         let by = match self.spells.spl_sortmode {
             SORTBY_LETTER => return a.cmp(&b),

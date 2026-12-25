@@ -16,8 +16,6 @@ impl SimulationWorld {
     /// C `missum(mdef, mattk, wouldhavehit)`: the hero's line of a miss,
     /// then the target wakes unless it is helpless. `mattk` is `hitum`'s
     /// `uattk`, the first attack of her form.
-    // not modelled: "Your armor is rather cumbersome...", of the Monk's suit
-    // penalty that find_roll_to_hit does not take (roles, M7)
     // C: uhitm.c missum
     pub(crate) fn missum(&mut self, mdef: ActorId, events: &mut Vec<GameEvent>) {
         let uattk = self

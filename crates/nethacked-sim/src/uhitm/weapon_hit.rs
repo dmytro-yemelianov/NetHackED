@@ -92,7 +92,6 @@ impl SimulationWorld {
         self.useup(obj.id);
     }
 
-    /// The Samurai's ya from a yumi is not an engine role.
     // not modelled: a two-hander shattering the target's weapon on a
     // dieroll of 2, with `obj_resists`, `setmnotwielded`, `Yobjnam2`,
     // `Monnam`, `mon_nam`, `m_useupall` and `monflee` (M7b); poison,
@@ -123,13 +122,30 @@ impl SimulationWorld {
         let ammo = is_ammo(obj.class, obj.skill);
         if hmd.thrown == Hmon::Thrown && (ammo || is_missile(obj.class, obj.skill)) {
             if let Some(u) = uwep.filter(|u| ammo_and_launcher(obj, Some(u))) {
-                let elven = obj.otyp == Some(K::ELVEN_ARROW) && u.otyp == Some(K::ELVEN_BOW);
-                if self.hero_race == RaceId::Elf && elven {
-                    hmd.dmg += 1;
-                }
+                // elves and samurai do extra damage using their own bows with their own arrows
+                let own = |arrow, bow| obj.otyp == Some(arrow) && u.otyp == Some(bow);
+                let ya = self.role_is(RoleId::Samurai) && own(K::YA, K::YUMI);
+                let elven = self.hero_race == RaceId::Elf && own(K::ELVEN_ARROW, K::ELVEN_BOW);
+                hmd.dmg += i32::from(ya || elven);
                 hmd.train_weapon_skill = hmd.dmg > 0;
             }
         }
+    }
+
+    /// Elves and Samurai are highly trained with bows, more so with their own; polymorphing
+    /// won't make her a bow expert.
+    // C: part of dothrow.c thitmonst
+    pub(crate) fn trained_with_bow(&self, bow: &WeaponObj) -> i32 {
+        let elf = self.hero_race == RaceId::Elf;
+        let samurai = self.role_is(RoleId::Samurai);
+        let own_form =
+            !self.hero.upolyd() || self.youmonst_data().is_some_and(|d| self.your_race(d));
+        if !(elf || samurai) || !own_form || bow.skill != Some((Skill::Bow, false)) {
+            return 0;
+        }
+        let own_bow =
+            (elf && bow.otyp == Some(K::ELVEN_BOW)) || (samurai && bow.otyp == Some(K::YUMI));
+        1 + i32::from(own_bow)
     }
 
     /// The special attack of `hmon_hitmon_weapon_melee`: a Rogue strikes a

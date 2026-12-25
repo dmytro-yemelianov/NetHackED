@@ -392,3 +392,17 @@ fn a_blind_hero_keeps_the_pit_she_falls_into_and_the_one_she_digs() {
     assert_eq!((map(&w, east), w.level.traps[&east].tseen), (pit, true));
     assert_eq!(w.remembered_glyph(east), w.trap_glyph(east));
 }
+
+// C: trap.c trapeffect_pit, the wumpus reference
+#[test]
+fn the_first_pit_of_a_rangers_quest_has_a_bottom() {
+    let pit = SimulationWorld::trapeffect_pit;
+    let (mut w, here) = on_trap(TrapType::Pit);
+    w.role_id = Some(nethacked_data::RoleId::Ranger);
+    made::stand_at(&mut w, "x-loca");
+    let draws = [("rn2", 6, 1), ("rnd", 6, 1), EXERCISE, EXERCISE];
+    let (lines, _) = springs(&mut w, (pit, None, here, NO_TRAP_FLAGS), &draws);
+    assert_eq!(lines[1], "Fortunately it has a bottom after all...");
+    let (lines, _) = springs(&mut w, (pit, None, here, NO_TRAP_FLAGS), &draws);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+}

@@ -135,6 +135,7 @@ mod m7a_y3_tests;
 mod m7b_choice_tests;
 mod m7b_new_game_tests;
 mod m7b_questions_tests;
+mod m7b_role_tests;
 mod makemon_tests;
 mod map_object_tests;
 mod mattackm_tests;

@@ -1,7 +1,7 @@
 //! Calling the type of an object on the map (do_name.c `namefloorobj`).
 
 use nethacked_arena::ItemId;
-use nethacked_data::role_tables::{rank_of, role_stats};
+use nethacked_data::role_tables::{rank_of, role_stats, RoleStats};
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::Coord;
 use rand::Rng;
@@ -88,10 +88,9 @@ impl SimulationWorld {
         // the first gives the numbers and the game's draws stay C's
         let mut display = self.rng.clone();
         let role = role_stats(self.role_name());
-        // not modelled: a female role name ("Priestess"), roles not in the
-        // engine (M7)
-        let role_name = role.map_or("Player", |r| r.name);
         let female = self.hero_female();
+        let named = |r: &RoleStats| r.name_female.filter(|_| female).unwrap_or(r.name);
+        let role_name = role.map_or("Player", named);
         let level = display.random_range(0..30) + 1;
         let rank = role.map_or("Player", |r| rank_of(r, level, female));
         // not modelled: bogusmon, two of C's six names (M8)

@@ -265,7 +265,7 @@ impl SimulationWorld {
     /// C `check_caitiff(mon)`: a Knight does not strike the helpless or the
     /// fleeing, nor a Samurai the peaceful.
     // C: uhitm.c check_caitiff
-    fn check_caitiff(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn check_caitiff(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.alignment_record <= -10 {
             return;
         }

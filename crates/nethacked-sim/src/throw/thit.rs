@@ -246,7 +246,7 @@ impl SimulationWorld {
 
     /// The to-hit terms of a thrown weapon, ammunition or gem
     /// (dothrow.c:2156-2191). Not modelled: an artifact launcher's
-    /// `spec_abon` (M7); the Samurai's yumi (not an engine role).
+    /// `spec_abon` (M7).
     fn thrown_weapon_hit(&self, wobj: &WeaponObj, shot: &Shot, _mon: &Target) -> i32 {
         if shot.kicked {
             // throwing adjustments and weapon skill bonus don't apply
@@ -264,13 +264,7 @@ impl SimulationWorld {
                 Some(u) => {
                     tmp += u.spe - u.erosion;
                     tmp += self.weapon_hit_bonus(Some(u));
-                    let bow = u.skill == Some((Skill::Bow, false));
-                    if self.hero_race == RaceId::Elf && bow && !self.hero.upolyd() {
-                        tmp += 1;
-                        if u.otyp == Some(K::ELVEN_BOW) {
-                            tmp += 1;
-                        }
-                    }
+                    tmp += self.trained_with_bow(u);
                 }
             }
         } else {

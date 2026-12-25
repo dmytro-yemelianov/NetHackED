@@ -215,8 +215,7 @@ pub struct ObjView {
     pub override_id: bool,
     /// C `Role_if(PM_CLERIC)`.
     pub cleric: bool,
-    /// C `Role_if(PM_SAMURAI)`; false for every role of the engine.
-    // not modelled: role not in the engine (M7)
+    /// C `Role_if(PM_SAMURAI)`.
     pub samurai: bool,
     /// C `shk_owns` or `mon_owns` for `shk_your`: "Izchak's" (or "the") for
     /// a shop's object, "the goblin's" for a monster's; `None` for neither.

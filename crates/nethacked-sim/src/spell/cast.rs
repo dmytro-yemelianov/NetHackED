@@ -7,7 +7,6 @@ use nethacked_i18n::{CasterLine, Messages};
 use nethacked_types::{Buc, Coord, Direction, SkillLevel};
 use serde::{Deserialize, Serialize};
 
-use super::spell_skilltype;
 use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
@@ -121,7 +120,7 @@ impl SimulationWorld {
         let otyp = self.otyp(casting.book);
         if let Some(otyp) = otyp.filter(|_| self.ending.game.is_none() && !casting.force) {
             let lev = self.spell_idx(otyp).map(|i| self.spells.spl_book[i].sp_lev);
-            self.use_skill(spell_skilltype(otyp), lev.unwrap_or(0) as u16, events);
+            self.use_skill(self.spell_skilltype(otyp), lev.unwrap_or(0) as u16, events);
         }
         self.obfree(casting.book);
     }

@@ -53,8 +53,7 @@ impl SimulationWorld {
     /// Returns whether time passes (C `ECMD_TIME`). Gold is the purse's and
     /// never comes here ([`Self::dothrow_gold`]). Not modelled: Mjollnir
     /// (M7), a boulder (`throws_rocks` forms, M7), a wet towel (M7), the
-    /// quest artifact's bonus (M7), the Cave Dweller, Ranger, Ninja and
-    /// Samurai bonuses (not engine roles).
+    /// quest artifact's bonus (M7).
     // C: dothrow.c throw_obj
     pub(crate) fn throw_obj(
         &mut self,

@@ -5,14 +5,14 @@ use nethacked_core::combat::{
     attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
     to_hit_value,
 };
-use nethacked_i18n::BlowVerb;
+use nethacked_i18n::{BlowVerb, Messages};
 use nethacked_types::{ArtifactKind, AttackType as At, ItemClass};
 use rand::RngCore;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 use crate::worm::slice_or_chop;
 
 mod bare_hands;
@@ -156,11 +156,19 @@ impl SimulationWorld {
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
         let target_ac = self.find_mac(mon);
+        // knight's chivalry or samurai's giri: once during multiple attacks
+        if twohits < 2 {
+            self.check_caitiff(mon, events);
+        }
         let tmp = self.find_roll_to_hit((mon, attacker.level), target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
         let mut mhit = attack_hits(dieroll, tmp) || self.plight.uswallow;
         if attack_hits(dieroll, tmp) && twohits < 2 {
             self.exercise(Attr::Dex, true, events);
+        }
+        // C missum's `wouldhavehit`: a monk is missing due to the penalty for wearing a suit
+        if !mhit && attack_hits(dieroll, tmp + self.role_roll_penalty()) {
+            say(events, Messages::armor_is_cumbersome(self.locale));
         }
         let hit = (self.player_id, &attacker, mon, &defender);
         let malive = self.known_hitum(hit, weapon.as_ref(), &target, &mut mhit, twohits, events);

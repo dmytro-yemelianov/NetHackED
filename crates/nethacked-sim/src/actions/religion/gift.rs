@@ -9,7 +9,7 @@ use nethacked_types::{ONAME_GIFT, ONAME_KNOW_ARTI};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::spell::{spell_skilltype, SpellKnowledge};
+use crate::spell::SpellKnowledge;
 use crate::weapon::weapon_type;
 use crate::world::{say, SimulationWorld};
 
@@ -126,7 +126,7 @@ impl SimulationWorld {
             Some(otyp) => {
                 let known = self.known_spell(otyp);
                 let new = matches!(known, SpellKnowledge::Unknown | SpellKnowledge::Forgotten);
-                let skill = spell_skilltype(otyp);
+                let skill = self.spell_skilltype(otyp);
                 new && skill.is_some_and(|s| !self.hero.skills.restricted(s))
             }
         }

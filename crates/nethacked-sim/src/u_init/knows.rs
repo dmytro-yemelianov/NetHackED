@@ -11,7 +11,6 @@ use nethacked_data::{
 use nethacked_types::{ItemClass, Skill, SkillLevel};
 
 use crate::o_init::{class_range, japanese_item_name};
-use crate::spell::spell_skilltype;
 use crate::weapon::{is_ammo, is_launcher};
 use crate::world::SimulationWorld;
 
@@ -208,7 +207,7 @@ impl SimulationWorld {
             let Some(kind) = booktype.kind() else {
                 continue;
             };
-            let Some(skill) = spell_skilltype(kind) else {
+            let Some(skill) = self.spell_skilltype(kind) else {
                 continue;
             };
             let known_up_to_level = match self.hero.skills.level(skill) {

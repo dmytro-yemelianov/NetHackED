@@ -2,7 +2,7 @@
 //! of object types.
 
 use nethacked_arena::ItemId;
-use nethacked_data::ObjIdx;
+use nethacked_data::{ObjIdx, RoleId};
 use nethacked_i18n::objnam;
 
 use crate::world::SimulationWorld;
@@ -46,14 +46,21 @@ impl SimulationWorld {
     /// C `obj_typename(otyp)`: "ring of protection called prot (ruby)".
     // C: objnam.c obj_typename
     pub fn obj_typename(&self, idx: ObjIdx) -> String {
-        // not modelled: a Samurai's names, role not in the engine (M7)
-        objnam::obj_typename(&self.type_view(idx), false, self.locale)
+        objnam::obj_typename(
+            &self.type_view(idx),
+            self.role_is(RoleId::Samurai),
+            self.locale,
+        )
     }
 
     /// C `simple_typename(otyp)`: the name or the look, and no more.
     // C: objnam.c simple_typename
     pub fn simple_typename(&self, idx: ObjIdx) -> String {
-        objnam::simple_typename(&self.type_view(idx), false, self.locale)
+        objnam::simple_typename(
+            &self.type_view(idx),
+            self.role_is(RoleId::Samurai),
+            self.locale,
+        )
     }
 
     /// C `safe_typename(otyp)`: the type's true name, for a message about
@@ -68,7 +75,7 @@ impl SimulationWorld {
             return glorkum(idx);
         }
         typ.name_known = true;
-        objnam::simple_typename(&typ, false, self.locale)
+        objnam::simple_typename(&typ, self.role_is(RoleId::Samurai), self.locale)
     }
 }
 

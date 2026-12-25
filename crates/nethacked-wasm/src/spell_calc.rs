@@ -5,7 +5,7 @@
 //! she wears is as made, with enchantment +0.
 
 use nethacked_data::{ItemKindId as K, RoleId, WornMask};
-use nethacked_sim::spell::{book_level, spell_skilltype, Spell, KEEN};
+use nethacked_sim::spell::{book_level, Spell, KEEN};
 use nethacked_sim::{Attr, SimulationWorld, ALL_WORN};
 use nethacked_types::{SkillLevel, MAXULEV};
 use serde::{Deserialize, Serialize};
@@ -129,7 +129,7 @@ fn answer(query: &str) -> Result<String, String> {
     let mut spells = Vec::new();
     // only a book that teaches a spell has a school and a level
     for kind in K::all().filter(|k| k.obj_index().kind() == Some(*k)) {
-        let Some(school) = spell_skilltype(kind) else {
+        let Some(school) = world.spell_skilltype(kind) else {
             continue;
         };
         let level = book_level(kind);

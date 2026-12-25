@@ -10,10 +10,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1779 | 449 | 14,316 | 93 | 528 |
+| done | 2228 | 1779 | 449 | 14,316 | 93 | 529 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 651 | 339 | 13,616 | 174 | 199 |
+| M7 | 990 | 651 | 339 | 13,616 | 174 | 198 |
 | M8 | 262 | 51 | 211 | 9,330 | 20 | 42 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
 | **all** | 5075 | 3061 | 2014 | 66,797 | 304 | 940 |
@@ -921,7 +921,7 @@ Silent calls are in italics.
 | trap.c `rescued_from_terrain` | *`on_level`* |
 | trap.c `trapeffect_fire_trap` | *`t_at`* |
 | trap.c `trapeffect_landmine` | *`sobj_at`* |
-| trap.c `trapeffect_pit` | *`on_level`* |
+| trap.c `trapeffect_pit` | *`In_quest`*, *`on_level`* |
 | trap.c `untrap` | *`t_at`* |
 | u_init.c `ini_inv` | *`dealloc_obj`* |
 | u_init.c `knows_class` | *`is_art`*, `knows_object` |
@@ -962,7 +962,6 @@ Silent calls are in italics.
 | weapon.c `enhance_weapon_skill` | *`could_advance`*, *`peaked_skill`* |
 | weapon.c `possibly_unwield` | `obj_extract_self` |
 | weapon.c `select_rwep` | *`is_art`* |
-| weapon.c `skill_init` | *`spell_skilltype`* |
 | were.c `new_were` | *`Mgender`*, *`counter_were`* |
 | wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
 | wield.c `doquiver_core` | *`inv_cnt`*, *`reset_remarm`*, *`simpleonames`*, *`splittable`*, `Shk_Your` |

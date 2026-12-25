@@ -10,7 +10,6 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Skill, SkillLevel};
 
 use crate::events::GameEvent;
-use crate::spell::spell_skilltype;
 use crate::weapon::{is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
@@ -45,7 +44,10 @@ impl SimulationWorld {
         self.skill_init_role(role);
         self.skill_init_advance();
         // each role has a special spell; allow at least basic for its type
-        let special = self.role_spells().spelspec.and_then(spell_skilltype);
+        let special = self
+            .role_spells()
+            .spelspec
+            .and_then(|s| self.spell_skilltype(s));
         if let Some(school) = special {
             self.unrestrict_weapon_skill(school as i32, &mut Vec::new());
         }

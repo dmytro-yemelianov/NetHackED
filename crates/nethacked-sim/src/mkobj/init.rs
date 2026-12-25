@@ -5,7 +5,7 @@ use nethacked_types::ONAME_RANDOM;
 use std::sync::Arc;
 
 use nethacked_arena::ItemId;
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_types::generated::grammar::CANDY_WRAPPERS;
 use nethacked_types::{Buc, ItemClass};
 
@@ -328,7 +328,6 @@ impl SimulationWorld {
 
     // C: mkobj.c mksobj_init
     fn init_armor(&mut self, id: ItemId, otyp: Option<K>, artif: bool) {
-        // not modelled: a Samurai's lacquered splint mail, `In_quest` or the first turn (M7, with the role)
         let bad = matches!(
             otyp,
             Some(
@@ -350,6 +349,12 @@ impl SimulationWorld {
             self.blessorcurse(id, 10);
         }
         self.maybe_artifact(id, artif, 40);
+        // simulate lacquered armor for samurai
+        let early = self.scheduler.turn <= 1 || self.In_quest(self.u_uz());
+        if otyp == Some(K::SPLINT_MAIL) && self.role_is(RoleId::Samurai) && early {
+            let mail = &mut self.arena.items[id];
+            (mail.proofed, mail.obj.rknown) = (true, true);
+        }
     }
 
     // C: mkobj.c mksobj_init

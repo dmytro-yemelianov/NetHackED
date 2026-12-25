@@ -122,7 +122,7 @@ impl SimulationWorld {
             o_id: o.o_id,
             override_id: false,
             cleric: self.role_is(nethacked_data::RoleId::Priest),
-            samurai: false,
+            samurai: self.role_is(RoleId::Samurai),
             typ,
             ..ObjView::default()
         }
