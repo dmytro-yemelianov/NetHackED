@@ -192,6 +192,7 @@ impl SimulationWorld {
                 self.reset_occupations(); // also when she did not move after all
                 self.run_stops_on(to); // hack.c:2958
                 self.tread_disturbs_zombies();
+                self.moved_hero_hides(&mut events); // refused or not, hack.c:2950
                 self.check_leash(from, &mut events);
                 if swapped {
                     self.update_memory(); // hack.c:2972, vision_recalc(1)

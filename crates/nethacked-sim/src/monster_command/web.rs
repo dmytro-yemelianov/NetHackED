@@ -96,6 +96,8 @@ impl SimulationWorld {
             T::Hole => PowerLine::WebOverHole,
             T::TrapDoor => PowerLine::WebOverTrapDoor,
             T::RollingBoulder => PowerLine::TriggerJammed,
+            // C impossible("Webbing over trap type %d?"), ECMD_OK
+            T::Statue => return false,
             _ => {
                 self.power_line(PowerLine::TriggeredTrap, events);
                 self.dotrap(here, 0, events); // NO_TRAP_FLAGS

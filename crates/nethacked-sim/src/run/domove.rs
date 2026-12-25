@@ -101,6 +101,8 @@ impl SimulationWorld {
             // C: travel that found no way steps onto her own square, which takes the move
             return self.scheduler.hero_act(NORMAL_SPEED);
         }
+        // C has her way in `u.dx`, `u.dy` itself
+        self.plight.set_udir(u.dx, u.dy, self.plight.udz.into());
         events.extend(self.handle_move(u.dir()));
     }
 
