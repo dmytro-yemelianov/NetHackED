@@ -75,7 +75,7 @@ impl SimulationWorld {
     /// there out of its way.
     // C: part of revive_mon (do.c)
     fn bump_for_corpse(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        let stasis = self.level.flags.stasis_until >= self.scheduler.turn as i64;
+        let stasis = self.stasis_holds();
         let Some(mtmp) = self.m_at(at).filter(|_| !stasis) else {
             return;
         };

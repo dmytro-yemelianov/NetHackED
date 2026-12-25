@@ -412,7 +412,7 @@ impl SimulationWorld {
         let unseen = oldprop == 0 && !self.blind();
         match self.otyp(otmp) {
             Some(K::RIN_SEE_INVISIBLE) => {
-                // not modelled: set_mimic_blocking (M7)
+                // C's set_mimic_blocking: the view asks each time (`sight/block.rs`)
                 let perceives = self.youmonst_data().is_some_and(perceives);
                 let worn = self.uprop(Prop::SeeInvis).extrinsic != 0;
                 if unseen && self.invis() && !worn && !perceives {

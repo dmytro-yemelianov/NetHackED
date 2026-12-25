@@ -7,7 +7,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::attack_tables::DESTROY_STRINGS;
 use nethacked_data::{ItemKindId as K, Material, Prop, WornMask};
 use nethacked_i18n::{makeplural, Messages};
-use nethacked_types::{DamageType, ItemClass};
+use nethacked_types::{Buc, DamageType, ItemClass};
 
 use crate::attributes::Attr;
 use crate::end::Killer;
@@ -279,7 +279,9 @@ impl SimulationWorld {
             say(events, &Messages::glows_dark_red(&name, self.locale));
         }
         if r.chargeit {
-            // not modelled: recharge(obj, 0) of the hero's ring, read.c (M7)
+            if u_carry {
+                self.recharge(obj, Buc::Uncursed, events);
+            }
             return r.dmg;
         } else if r.skip {
             return r.dmg;

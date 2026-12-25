@@ -37,8 +37,8 @@ impl SimulationWorld {
                 return false;
             }
         } else {
-            // not modelled: u.uevent.uhand_of_elbereth, the crowned hero (M7)
-            let line = match self.youmonst_data().is_some_and(is_prince) {
+            let crowned = self.plight.uevent.uhand_of_elbereth != 0;
+            let line = match crowned || self.youmonst_data().is_some_and(is_prince) {
                 true => Line::Comfortable,
                 false => Line::OutOfPlace,
             };

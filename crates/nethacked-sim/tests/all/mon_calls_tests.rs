@@ -66,8 +66,8 @@ fn a_vault_guards_gold_vanishes_rather_than_drop() {
 
 /// C monmove.c:108-117: a deaf hero sees a limbless monster shake its head
 /// and one with arms wave them, with `mhis`. A snake's `mbodypart(HEAD)` is
-/// "head" (polyself.c:2126, snake_parts); the jelly_parts' "cerebral area"
-/// of a blob waits for `mbodypart` (M7).
+/// "head" (polyself.c:2126, snake_parts); a blob has a "cerebral area"
+/// (jelly_parts).
 // C: monmove.c mon_yells
 #[test]
 fn a_deaf_hero_sees_the_angry_gesture_of_its_body() {
@@ -76,6 +76,15 @@ fn a_deaf_hero_sees_the_angry_gesture_of_its_body() {
     let mut events = Vec::new();
     w.mon_yells(snake, "Halt, thief!", &mut events);
     assert_eq!(lines(&events), ["A snake angrily shakes its head!"]);
+    let (mut w, blob) = one_monster(M::ACID_BLOB, 22, 10);
+    walk::grant(&mut w, Prop::Deaf);
+    let mut events = Vec::new();
+    w.mon_yells(blob, "Halt, thief!", &mut events);
+    let said = lines(&events);
+    assert!(
+        said[0].ends_with("angrily shakes its cerebral area!"),
+        "{said:?}"
+    );
     let (mut w, watchman) = one_monster(M::WATCHMAN, 22, 10);
     w.arena.actors[watchman].sex = Some(ActorSex::Male);
     walk::grant(&mut w, Prop::Deaf);

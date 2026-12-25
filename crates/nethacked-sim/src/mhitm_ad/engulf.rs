@@ -13,6 +13,7 @@ use crate::mdeath::sticks;
 use crate::mhitm_ad::MhitmData;
 use crate::mon_types::MAttk;
 use crate::props::effects::dist2;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -194,7 +195,6 @@ impl SimulationWorld {
 
     /// C `mhitm_ad_wrap`'s hero in a wrapping form: she swings around her
     /// target, then drowns or crushes it.
-    // not modelled: mbodypart(mdef, LEG) of a body without legs (M7)
     // C: part of uhitm.c mhitm_ad_wrap
     fn wrap_uhitm(
         &mut self,
@@ -237,14 +237,19 @@ impl SimulationWorld {
             let part = (!coil || tailmiss).then_some(tailmiss);
             say(
                 events,
-                &Messages::you_brush_against(&view, part, self.locale),
+                &Messages::you_brush_against(
+                    &view,
+                    part,
+                    self.body_part(mdef, Part::Leg),
+                    self.locale,
+                ),
             );
         }
     }
 
     /// C `mhitm_ad_wrap`'s hero as the target: the attacker swings around
     /// her, then drowns her in its pool or crushes her.
-    // not modelled: Swimming (M7); body_part(LEG) of a polymorphed form (M7)
+    // not modelled: body_part(LEG) of a polymorphed form (M7)
     // C: part of uhitm.c mhitm_ad_wrap
     fn wrap_mhitu(
         &mut self,
@@ -277,7 +282,8 @@ impl SimulationWorld {
         let view = self.monster_view(magr);
         if held {
             let c = self.arena.actors[magr].coord;
-            if self.is_pool(c) && !self.hero_amphibious() && !self.breathless() {
+            if self.is_pool(c) && !self.swimming() && !self.hero_amphibious() && !self.breathless()
+            {
                 let tile = self.level.get_tile(c);
                 let moat = *tile != Tile::Pool
                     && !tile.is_waterwall()

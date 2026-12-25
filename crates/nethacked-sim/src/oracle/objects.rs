@@ -53,7 +53,7 @@ pub const SKIPPED_OBJ_FIELDS: [&str; 3] = [
     // C `usecount`: a spellbook's is loaded, not compared; no place for the rest, apply.c (M8)
     "usecount",
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
-    // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M7)
+    // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M8)
     "timed",
 ];
 

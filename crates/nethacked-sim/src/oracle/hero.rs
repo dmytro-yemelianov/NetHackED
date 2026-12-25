@@ -242,7 +242,7 @@ pub const SKIPPED_HERO_FIELDS: [&str; 5] = [
 /// More of them: C's flags that are not the hero's.
 const SKIPPED_HERO_FLAGS: [&str; 2] = [
     // u.uevent.qexpelled, udemigod: the engine's QuestState is another shape
-    // and udemigod is not loaded yet; mon_arrive dog.c:564 (P), M7 quest, M8
+    // and udemigod is not loaded yet; mon_arrive dog.c:564 (P), M8
     "qexpelled",
     "udemigod",
 ];

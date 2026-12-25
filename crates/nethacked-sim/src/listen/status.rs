@@ -263,11 +263,12 @@ impl SimulationWorld {
         } else {
             N::Fast
         };
-        // not modelled: a hero in disguise (U_AP_TYPE; M7c S3)
+        let posing = !self.plight.uundetected && self.u_ap_type() != MApType::Nothing;
         let all = [
             has(self.plight.utrap != 0, N::Trapped),
             has(self.h_or_e(Prop::Fast), fast),
             has(self.plight.uundetected, N::Concealed),
+            has(posing, N::Disguised),
             has(self.invis(), N::Invisible),
         ];
         notes.extend(all.into_iter().flatten());

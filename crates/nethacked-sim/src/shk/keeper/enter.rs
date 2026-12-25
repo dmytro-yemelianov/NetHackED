@@ -11,6 +11,7 @@ use nethacked_types::Coord;
 
 use super::{room_index, Pronoun};
 use crate::events::GameEvent;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -133,8 +134,7 @@ impl SimulationWorld {
             }
         } else if surcharge {
             if speaks {
-                // not modelled: mbodypart(shkp, EYE) of a keeper of another form (M7)
-                Messages::shk_back_again(&plname, "eye", loc)
+                Messages::shk_back_again(&plname, self.body_part(shkp, Part::Eye), loc)
             } else {
                 Messages::shk_atmosphere_unwelcoming(&shks, shtype, loc)
             }

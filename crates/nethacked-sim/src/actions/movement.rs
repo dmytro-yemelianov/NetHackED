@@ -17,7 +17,7 @@ impl SimulationWorld {
     /// and empty doorways passable diagonally. Monsters use the same rule
     /// (`mfndpos`, mon.c:2250-2257: a door with any `doormask` bit but
     /// `D_BROKEN` blocks; a `D_NODOOR` doorway has none and a closed one is
-    /// impassable anyway). Not modelled: `Passes_walls`, the Rogue level.
+    /// impassable anyway).
     pub(crate) fn diagonal_door_block_between(
         &self,
         from: Coord,
@@ -94,8 +94,6 @@ impl SimulationWorld {
     /// other is attacked ([`Self::do_attack`]) if she knows it is there or it
     /// hides under something or in water. Under a ceiling hider she does not
     /// know of she walks on ([`Self::walks_under`]).
-    // not modelled: a displacer beast that swaps places with the hero
-    // instead, `goodpos` (M7)
     // C: hack.c domove_attackmon_at, domove_swap_with_pet
     pub(crate) fn move_into_actor(
         &mut self,
@@ -116,6 +114,10 @@ impl SimulationWorld {
         if self.walks_under(target_id, safe) {
             self.unmap_invisible(to);
             return self.rooted_or_onto_tile(from, to, move_cost);
+        }
+        if self.displaces_hero(target_id, from, to) {
+            self.swapped_by_monster(target_id, (from, to), move_cost, &mut events);
+            return events;
         }
         if safe && !self.blade_wants(target_id) {
             if self.bump_safemon(target_id, to, &mut events) {
@@ -225,6 +227,17 @@ impl SimulationWorld {
             self.nomul();
             return None;
         }
+        self.drag_and_regions(to, move_cost, events)
+    }
+
+    /// `domove_core`: the ball she drags or a region may hold her.
+    // C: part of hack.c domove_core
+    pub(super) fn drag_and_regions(
+        &mut self,
+        to: Coord,
+        move_cost: u32,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<Dragged> {
         let Some(dragged) = self.drag_along(to, events) else {
             self.scheduler.hero_act(move_cost);
             return None;
@@ -242,7 +255,6 @@ impl SimulationWorld {
     /// when its door is intact, or when the shopkeeper blocks the doorless
     /// one (`block_door` into his shop, `block_entry` out of it). Between the
     /// two, the squeeze between rocks or a worm's segments ([`Self::squeeze_blocked`]).
-    // not modelled: Passes_walls, the Rogue level's doors (M7)
     // C: hack.c test_move
     pub(crate) fn hero_door_blocked(
         &mut self,
@@ -253,9 +265,13 @@ impl SimulationWorld {
         if from.x == to.x || from.y == to.y {
             return false;
         }
-        let door = |t: &Tile| matches!(t, Tile::Door { .. });
-        let into = self.level.get_tile(to).clone();
-        if door(&into) && (into.has_intact_door() || self.block_door(to, events)) {
+        let shut = |w: &Self, at| {
+            !w.passes_walls()
+                && matches!(w.level.get_tile(at), Tile::Door { .. })
+                && !w.doorless_door(at)
+        };
+        let door = matches!(self.level.get_tile(to), Tile::Door { .. });
+        if shut(self, to) || (door && !self.passes_walls() && self.block_door(to, events)) {
             if self.blind() {
                 self.feel_location(to, events);
             }
@@ -277,8 +293,8 @@ impl SimulationWorld {
         if self.squeeze_blocked(from, to, events) {
             return true;
         }
-        let out = self.level.get_tile(from).clone();
-        matches!(out, Tile::Door { .. }) && (out.has_intact_door() || self.block_entry(to, events))
+        let out = matches!(self.level.get_tile(from), Tile::Door { .. });
+        out && !self.passes_walls() && (!self.doorless_door(from) || self.block_entry(to, events))
     }
 
     /// C `test_move`'s diagonal step between two squares of rock, at `<ux, y>`

@@ -106,7 +106,7 @@ impl SimulationWorld {
                 // C nomul(-3), "getting stoned", You_can_move_again
                 self.nomul_wake(3, true);
                 self.moveloop.multi_reason = Some(MultiReason::GettingStoned);
-                // not modelled: heal_legs(2) of Wounded_legs (M7)
+                self.heal_legs(2, events); // "your limbs have turned to stone"
             }
             2 => {
                 self.hold_deafness();

@@ -216,18 +216,21 @@ impl Messages {
         }
     }
 
-    /// C `inherits` (shk.c:2603): a shopkeeper who came too late; `shakes` is his "his".
+    /// C `inherits` (shk.c:2603): a shopkeeper who came too late; `shakes` is his "his"
+    /// and "head".
     pub fn shk_looks_at_corpse(
         shk: &str,
         wakes: bool,
-        shakes: Option<&str>,
+        shakes: Option<(&str, &str)>,
         disappears: bool,
         locale: Locale,
     ) -> String {
         match locale {
             Locale::En => {
                 let wakes = if wakes { "wakes up, " } else { "" };
-                let takes = shakes.map_or(String::new(), |his| format!(", shakes {his} head,"));
+                let takes = shakes.map_or(String::new(), |(his, head)| {
+                    format!(", shakes {his} {head},")
+                });
                 let ends = if disappears { "disappears" } else { "sighs" };
                 format!("{shk} {wakes}looks at your corpse{takes} and {ends}.")
             }

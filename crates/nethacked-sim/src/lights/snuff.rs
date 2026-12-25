@@ -202,9 +202,9 @@ impl SimulationWorld {
     // C: trap.c ignite_items
     pub(crate) fn ignite_items(&mut self, chain: &[ItemId], events: &mut Vec<GameEvent>) {
         for &obj in chain {
-            // not modelled: in_use, an object that is being used up (M7c)
-            let lit = self.arena.items.get(obj).map(|item| item.obj.lamplit);
-            if lit == Some(false) {
+            let item = self.arena.items.get(obj);
+            // one that is being used up does not catch
+            if item.is_some_and(|i| !i.obj.lamplit && !i.obj.in_use) {
                 self.catch_lit(obj, events);
             }
         }

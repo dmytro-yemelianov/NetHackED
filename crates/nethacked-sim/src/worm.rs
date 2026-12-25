@@ -7,8 +7,7 @@
 //! `place_worm_seg` and the `remove_monster` of a segment are the table.
 //!
 //! Not modelled: `worm_move` in `muse.c:1059, 1155, 2540, 3132` is the
-//! U lanes'; `mount_steed`'s long-worm tail (steed.c:260-268,
-//! riding, M7); `mstatusline`'s `wseg_at` (insight.c:3294-3303, M8);
+//! U lanes'; `mstatusline`'s `wseg_at` (insight.c:3294-3303, M8);
 //! `detect_wsegs` (worm.c:503-519, the glyphs of monster detection, M8);
 //! `size_wseg` (worm.c:827-830, wizard-mode statistics, M8);
 //! `sanity_check_worm` and `wormno_sanity_check` (worm.c:639-703, M8, sanity

@@ -49,14 +49,19 @@ impl Messages {
 
     /// C `mhitm_ad_wrap` (uhitm.c:3367-3371): "You brush against the newt."
     /// (`part` `None`: a coiling hero who did not miss), else "You brush
-    /// against the newt's leg." or "tail" (`Some(true)`).
-    // not modelled: mbodypart(mdef, LEG) of other bodies (M7)
-    pub fn you_brush_against(mon: &MonsterView, part: Option<bool>, locale: Locale) -> String {
+    /// against the newt's leg." or "tail" (`Some(true)`). `leg` is its
+    /// `mbodypart`.
+    pub fn you_brush_against(
+        mon: &MonsterView,
+        part: Option<bool>,
+        leg: &str,
+        locale: Locale,
+    ) -> String {
         let whom = mon_nam(mon, locale);
         match (locale, part) {
             (Locale::En, None) => format!("You brush against {whom}."),
             (Locale::En, Some(tail)) => {
-                let part = if tail { "tail" } else { "leg" };
+                let part = if tail { "tail" } else { leg };
                 format!("You brush against {} {part}.", s_suffix(&whom))
             }
             (Locale::Uk, None) => format!("Ви зачіпаєте {whom}."),

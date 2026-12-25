@@ -117,7 +117,8 @@ impl SimulationWorld {
 
     /// C `shop_keeper(rmno)` behind `&self`: the room's resident shopkeeper.
     // not modelled: shop_keeper's rile_shk of an angry keeper without his
-    // surcharge, which a price asked behind `&self` cannot do (M7)
+    // surcharge, which a price asked behind `&self` cannot do; `shop_keeper`
+    // of the next step does it (M8)
     // C: shk.c shop_keeper
     pub(crate) fn resident_shk(&self, rmno: u8) -> Option<ActorId> {
         let room = self.svr_room(usize::from(rmno.checked_sub(ROOMOFFSET)?))?;

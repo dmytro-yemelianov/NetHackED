@@ -457,21 +457,11 @@ fn gold_has_the_amount_and_the_place_of_each_form() {
 }
 
 /// What differs in a file whose draws agree: the file and the difference.
-const LEFT: [(&str, &str, &str); 4] = [
+const LEFT: [(&str, &str, &str); 2] = [
     (
         "",
         "nondiggable: Rust typ=25 flags=0, C typ=25 flags=8",
         "both have the mark of a map's `B` that became floor; the comparison reads a wall's only",
-    ),
-    (
-        "minend-1",
-        "mon 151 minvent",
-        "the candle of a gnome burns down by begin_burn (M7)",
-    ),
-    (
-        "Ran-strt",
-        "malign: Rust Some(Number(-21))",
-        "role_init gives the quest's guardians their alignment (M7)",
     ),
     (
         "Sam-strt",

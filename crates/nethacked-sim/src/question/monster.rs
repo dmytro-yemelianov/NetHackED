@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use super::{PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
 use crate::vault::GuardAsk;
-use crate::world::{say, SimulationWorld};
+use crate::world::{is_zero_u32, say, SimulationWorld};
 
 /// The question a monster asks, and where its turn stopped.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -104,6 +104,9 @@ pub struct Resume {
     pub somebody_can_move: bool,
     /// `u.umoved` of the hero's move.
     pub umoved: bool,
+    /// What `u.umovement` is below zero.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub owed: u32,
 }
 
 impl MonsterQuestion {
@@ -224,6 +227,7 @@ impl SimulationWorld {
             // not modelled: a question in the rest of its turn, whose dochugw
             // test is lost; no monster that asks does so twice in a turn
             (r.somebody_can_move, r.umoved) = (q.resume.somebody_can_move, q.resume.umoved);
+            r.owed = q.resume.owed;
             self.attack.mon_moving = false;
             return events;
         }
@@ -232,7 +236,7 @@ impl SimulationWorld {
         }
         let can_move = self.movemon_pass(rest, q.resume.somebody_can_move, &mut events);
         self.attack.mon_moving = false;
-        self.turn_loop(Some(can_move), q.resume.umoved, 0, &mut events);
+        self.turn_loop(Some(can_move), q.resume.umoved, q.resume.owed, &mut events);
         self.update_memory(); // the map as she sees it after the monsters move
         events
     }

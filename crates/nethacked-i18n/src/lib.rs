@@ -59,6 +59,7 @@ pub use hero::{CantHide, GazeLine, HeroFound, Hiding, PowerLine}; // #monster
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::MirrorSelf; // the mirror (M7a W1)
+pub use monster_lines::Wail; // what a hero near her death is told (M7c Y3)
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{
     AdjPit, ChewDone, ChewTarget, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing,

@@ -320,7 +320,7 @@ fn the_rules_of_sokoban_end_with_its_last_pit() {
         let before = w.player_luck;
         w.attack.mon_moving = monsters;
         let boulder = lay(w, K::BOULDER, c(10, 10));
-        w.fracture_rock(boulder);
+        w.fracture_rock(boulder, &mut Vec::new());
         w.player_luck - before
     };
     assert_eq!((luck(&mut w, true), luck(&mut w, false)), (0, -1));

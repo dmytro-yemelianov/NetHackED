@@ -16,8 +16,6 @@ impl SimulationWorld {
     /// What a dragon (its scales, one time in 3, in 20 if it was revived), a
     /// unicorn (its horn, which crumbles to dust half the times a revived
     /// one dies) or a long worm (its tooth) leaves beside its corpse.
-    // not modelled: degraded_horn of a revived unicorn's horn, a bit the
-    // object does not keep (M7)
     // C: mon.c make_corpse
     pub(super) fn corpse_extras(
         &mut self,
@@ -59,7 +57,8 @@ impl SimulationWorld {
                         say(events, &Messages::regrown_horn_crumbles(&view, self.locale));
                     }
                 } else {
-                    self.mksobj_at(K::UNICORN_HORN, at, true, false);
+                    let horn = self.mksobj_at(K::UNICORN_HORN, at, true, false);
+                    self.arena.items[horn].obj.obroken = revived; // C degraded_horn
                 }
             }
             Some(M::LONG_WORM) => _ = self.mksobj_at(K::WORM_TOOTH, at, true, false),

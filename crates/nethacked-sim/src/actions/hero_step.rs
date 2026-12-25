@@ -49,8 +49,6 @@ impl SimulationWorld {
     /// The hero steps from `from` onto the free square `to` (C `domove`
     /// after `test_move`): engravings, traps and the shop door; it takes a
     /// move.
-    // not modelled: a displacer beast that swaps places with the hero, with
-    // `minliquid` and `mintrap` (M7)
     // C: hack.c domove_core
     pub(crate) fn step_hero_onto(
         &mut self,
@@ -107,8 +105,8 @@ impl SimulationWorld {
         self.spoteffects_from(self.plight.u0(), pick, events);
     }
 
-    // not modelled: `inspoteffects`, which a hero who
-    // turns human again on the way needs (M7);
+    // not modelled: `inspoteffects`, C's guard against its own recursion,
+    // which `spottrap` and `spotterrain` serve (M8);
     // `iflags.terrain_typ`, which classify_terrain of the option
     // `terrainstatus`, off by default, keeps (M8)
     // C: hack.c spoteffects

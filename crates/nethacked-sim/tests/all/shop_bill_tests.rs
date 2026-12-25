@@ -456,3 +456,21 @@ fn excalibur_costs_more_than_the_sword_it_was() {
     assert!(price > before);
     assert_eq!(price, cost);
 }
+
+// C: zap.c fracture_rock: she breaks a boulder that is the shop's
+#[test]
+fn a_shops_boulder_that_she_breaks_is_a_debt() {
+    let (mut w, shk) = shop();
+    let boulder = create_item_record(K::BOULDER, ItemLocation::Floor(at(13, 5)), Buc::Uncursed);
+    let boulder = w.arena.spawn_item(boulder);
+    let mine = crate::by_zap_tests::wand(&mut w, K::WAN_STRIKING, true);
+    let events = crate::by_zap_tests::zap(&mut w, mine, Direction::South);
+    let said = crate::y1_form_tests::pack_hero::lines(&events);
+    let broke = said
+        .iter()
+        .position(|l| l == "You fracture Izchak's boulder.");
+    let owes = said.iter().position(|l| l.contains("for it!"));
+    assert!(broke.is_some() && broke < owes, "{said:?}");
+    assert!(eshk(&w, shk).debit > 0);
+    assert!(w.arena.items[boulder].quantity > 1, "it is rocks now");
+}

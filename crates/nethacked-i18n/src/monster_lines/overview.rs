@@ -56,7 +56,9 @@ pub enum OverviewNote<'a> {
     QuestCompleted(&'a str),
     QuestGiven(&'a str),
     Ludios,
-    Castle,
+    /// With the tune of its drawbridge, if she has heard it: its notes when
+    /// she knows them.
+    Castle(Option<Option<&'a str>>),
     Valley,
     Gateway,
     Sanctum,
@@ -205,7 +207,17 @@ impl Messages {
             N::QuestGiven(who) if en => format!("Given quest by {who}"),
             N::QuestGiven(who) => format!("Завдання отримано (провідник: {who})"),
             N::Ludios => pick("Fort Ludios", "Форт Лудіос"),
-            N::Castle => pick("The castle", "Замок"),
+            N::Castle(None) => pick("The castle", "Замок"),
+            N::Castle(Some(None)) => pick(
+                "The castle (play 5-note tune to open or close drawbridge)",
+                "Замок (мелодія з 5 нот відчиняє й зачиняє звідний міст)",
+            ),
+            N::Castle(Some(Some(tune))) if en => {
+                format!("The castle (play notes \"{tune}\" to open or close drawbridge)")
+            }
+            N::Castle(Some(Some(tune))) => {
+                format!("Замок (ноти \"{tune}\" відчиняють і зачиняють звідний міст)")
+            }
             N::Valley => pick("Valley of the Dead", "Долина Мертвих"),
             N::Gateway => pick("Gateway to Moloch's Sanctum", "Брама до Святилища Молоха"),
             N::Sanctum => pick("Moloch's Sanctum", "Святилище Молоха"),

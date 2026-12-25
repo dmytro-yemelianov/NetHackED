@@ -7,6 +7,7 @@ use nethacked_types::{Buc, ItemClass};
 
 use super::select::class_of;
 use super::Birthplace;
+use crate::events::GameEvent;
 use crate::object_timers::ObjectTimerTarget;
 use crate::world::SimulationWorld;
 
@@ -100,9 +101,27 @@ impl SimulationWorld {
         item.is_ice_box = new.is_ice_box;
     }
 
+    /// C `add_to_container(container, obj)` of an object that someone held: a
+    /// crysknife that goes into a container nobody carries reverts.
+    // C: mkobj.c add_to_container
+    pub(crate) fn put_in_container(
+        &mut self,
+        container: ItemId,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> ItemId {
+        if !matches!(
+            self.arena.items[container].location,
+            ItemLocation::CarriedBy(_)
+        ) {
+            self.obj_no_longer_held(obj, events);
+        }
+        self.add_to_container(container, obj)
+    }
+
     /// C `add_to_container(container, obj)`: into the container, or into a
-    /// stack there; returns the object that holds it. Not modelled:
-    /// `obj_no_longer_held` of what leaves a hand (M7).
+    /// stack there; returns the object that holds it. What leaves a hand goes
+    /// by [`Self::put_in_container`].
     // C: mkobj.c add_to_container
     pub fn add_to_container(&mut self, container: ItemId, obj: ItemId) -> ItemId {
         for otmp in self.arena.items_in_container(container) {

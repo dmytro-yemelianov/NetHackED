@@ -122,7 +122,7 @@ impl SimulationWorld {
             ItemLocation::Floor(at) if gold => self.sellobj(obj, at, events),
             _ => {}
         }
-        self.add_to_container(container, obj);
+        self.put_in_container(container, obj, events);
         // C's `owt = weight(container)`: the engine's `weight` adds the
         // contents each time it is asked
         Stashed::In

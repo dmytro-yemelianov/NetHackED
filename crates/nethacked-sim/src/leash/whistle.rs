@@ -84,7 +84,7 @@ impl SimulationWorld {
         };
         let already_discovered = self.oc_name_known(otyp);
         // stasis prevents magic-whistling
-        if self.level.flags.stasis_until >= self.scheduler.turn as i64 {
+        if self.stasis_holds() {
             return;
         }
         let mut whistled = Whistled::default();

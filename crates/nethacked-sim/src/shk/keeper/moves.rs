@@ -65,7 +65,7 @@ impl SimulationWorld {
 
     /// C `shk_move` with the hero next to the keeper: an angry one attacks; one who
     /// follows her asks to be paid. `Some` ends the move.
-    // not modelled: SetVoice (M8); mbodypart(shkp, HAND) is `mon_hand` (M7)
+    // not modelled: SetVoice (M8)
     // C: shk.c shk_move
     fn shk_next_to_hero(
         &mut self,

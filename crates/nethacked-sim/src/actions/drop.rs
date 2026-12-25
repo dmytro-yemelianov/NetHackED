@@ -70,7 +70,7 @@ impl SimulationWorld {
             return false;
         }
         // not modelled: better_not_try_to_drop_that's question about a
-        // cockatrice corpse (M7)
+        // cockatrice corpse (M8: a question of its own)
         if Some(obj) == self.uwep() && self.welded_learn(Some(obj)) {
             self.weldmsg(Some(obj), events);
             return false;
@@ -80,7 +80,7 @@ impl SimulationWorld {
             // barrier between you and the floor; flags.verbose is on
             self.say_drop_into(mon, obj, events);
         } else {
-            // not modelled: dosinkring (M7)
+            // not modelled: dosinkring, a ring down a sink (M8: 160 lines of C)
             if !self.can_reach_floor(true) {
                 self.drop_from_above(obj, events);
                 return true;

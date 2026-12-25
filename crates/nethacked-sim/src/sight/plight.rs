@@ -166,6 +166,12 @@ impl HeroPlight {
         (self.udx.into(), self.udy.into(), self.udz.into())
     }
 
+    /// The square `<u.ux + u.dx, u.uy + u.dy>`, `here` being hers.
+    pub(crate) fn ahead_of(&self, here: nethacked_types::Coord) -> Option<nethacked_types::Coord> {
+        let (dx, dy, _) = self.way();
+        crate::monmove::isok(here.x as i32 + dx, here.y as i32 + dy)
+    }
+
     /// C `u.utrap && u.utraptype == TT_PIT`.
     pub(crate) fn in_pit(&self) -> bool {
         self.utrap > 0 && self.utraptype == UTrapType::Pit

@@ -161,7 +161,7 @@ impl SimulationWorld {
     // C: pickup.c tipcontainer
     fn tip_into(&mut self, otmp: ItemId, target: ItemId, events: &mut Vec<GameEvent>) -> bool {
         if !self.arena.items[target].is_bag_of_holding || !self.bag_explodes(otmp) {
-            self.add_to_container(target, otmp);
+            self.put_in_container(target, otmp, events);
             return false;
         }
         // explicitly mention what item is triggering the explosion
@@ -363,7 +363,7 @@ impl SimulationWorld {
         if !tipping {
             self.hold_horn_gift(obj, events);
         } else if let Some(target) = target {
-            self.add_to_container(target, obj);
+            self.put_in_container(target, obj, events);
             self.encumber_msg(events);
         } else if !self.can_reach_floor(true) {
             self.hitfloor(obj, true, events); // altar check, message, drop

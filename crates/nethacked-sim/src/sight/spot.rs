@@ -24,6 +24,11 @@ pub const MONSEEN_DETECT: u32 = 0x0020;
 pub const MONSEEN_WARNMON: u32 = 0x0040;
 
 impl SimulationWorld {
+    /// C `sticks(youmonst.data)`: the hero in her form holds what is stuck to her.
+    pub fn hero_sticks(&self) -> bool {
+        self.youmonst_data().is_some_and(crate::mdeath::sticks)
+    }
+
     /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
     /// senses does not count. As in C it does not look at a disguise: it is
     /// true for a mimic in sight, and a caller tests `m_ap_type` itself.

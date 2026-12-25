@@ -171,7 +171,11 @@ impl SimulationWorld {
     // C: display.c map_object
     pub(super) fn map_found(&mut self, at: Coord, obj: ItemId, map: &mut Mapping) {
         let (here, generic) = (self.hero_coord(), self.map_glyph_of(obj).1);
-        if generic && self.cansee(at) && !self.hallucination() && is_near(here, at) {
+        if generic
+            && self.cansee(at)
+            && !self.hallucination()
+            && is_near(here, at, self.plight.xray_range)
+        {
             self.observe_object(obj);
         }
         if self.level.flags.hero_memory {

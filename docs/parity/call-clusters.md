@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1465 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 189 unported functions remain, with 98 calls among them.
+- **Graph.** 1664 mechanics functions. 1466 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 188 unported functions remain, with 98 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A, M7B and M7C plans (below): at most 15 functions and 868.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -189,11 +189,11 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 1 | 1 | 76 | 0 | 2 | 0 | 0 | 1 |
-| M7 Content breadth | 3 | 4 | 56 | 2 | 4 | 0 | 2 | 1 |
+| M7 Content breadth | 3 | 3 | 24 | 2 | 1 | 0 | 2 | 1 |
 | M8 Text, flavor and meta | 9 | 50 | 3235 | 6 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M8 | 2 | 4 | 214 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 33 | 130 | 7608 | 38 | 219 | 0 | 0 | 0 |
-| all | 48 | 189 | 11189 | 46 | 272 | | | |
+| all | 48 | 188 | 11157 | 46 | 269 | | | |
 
 ## Calls against the milestone order
 
@@ -213,13 +213,13 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-3 clusters, 4 functions, 56 C lines, 2 draws, 4 messages.
+3 clusters, 3 functions, 24 C lines, 2 draws, 1 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M7-01 | eat.c: Hear_again | 8 | 1 | 0 | file | - | - |
-| M7-02 | hack.c: maybe_wail, showdamage | 38 | 0 | 4 | file | - | - |
-| M7-03 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
+| M7-02 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
+| M7-03 | hack.c: showdamage | 6 | 0 | 1 | file | - | - |
 
 ## M8 — Text, flavor and meta
 

@@ -5,7 +5,7 @@ use nethacked_core::ac::ArmorSlot;
 use nethacked_data::mondata::{is_dwarf, is_elf, is_gnome, is_mplayer, is_silent, likes_magic};
 use nethacked_data::monsters::pmname;
 use nethacked_data::role_tables::race_stats;
-use nethacked_data::{MonGender, MonsterSpeciesId as M, RoleId};
+use nethacked_data::{MonGender, MonsterSpeciesId as M, RaceId, RoleId};
 use nethacked_i18n::{an, Messages, MonDoes as D, MonSays as S};
 use nethacked_types::ItemClass;
 
@@ -37,8 +37,7 @@ impl SimulationWorld {
     }
 
     /// `MS_VAMPIRE`: by tameness, peacefulness, the night, and what the hero is.
-    // not modelled: `urace.individual`, the word for one of her race, which
-    // the race noun stands for (M7); body_part(BLOOD) of a polymorphed hero (M7)
+    // not modelled: body_part(BLOOD) of a polymorphed hero (M7)
     // C: sounds.c domonnoise
     pub(super) fn vampire_speech(&mut self, mon: ActorId) -> Reply {
         let isnight = self.night();
@@ -78,7 +77,13 @@ impl SimulationWorld {
             } else {
                 MonGender::Male
             };
-            let who = form.map_or(race_stats(self.hero_race).noun, |pm| pmname(pm, gender));
+            // C urace.individual (role.c): only a human has a word of its own
+            let noun = match self.hero_race {
+                RaceId::Human if female => "woman",
+                RaceId::Human => "man",
+                race => race_stats(race).noun,
+            };
+            let who = form.map_or(noun, |pm| pmname(pm, gender));
             S::ComeAfter(an(who))
         })
     }

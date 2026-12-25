@@ -140,7 +140,7 @@ impl SimulationWorld {
             self.attack.bhitpos = Some(self.arena.actors[mon].coord);
             self.attack.notonhead = false;
             let photo = self.carrying(nethacked_data::ItemKindId::EXPENSIVE_CAMERA);
-            self.see_monster_closeup(mon, photo.is_some());
+            self.see_monster_closeup(mon, photo.is_some(), events);
         }
         if !petname.is_empty() {
             self.christen_monst(mon, petname);

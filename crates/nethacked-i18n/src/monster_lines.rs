@@ -52,6 +52,7 @@ mod shk; // the shopkeeper (S1)
 mod sink; // sinks, and what she may drink from or dip into (M6a F1)
 mod sit; // sitting, thrones and eggs (M6a F2)
 mod speech; // a gremlin in the light, a freed prisoner (M7c Y3)
+pub use speech::Wail;
 mod status; // the one line about a monster or the hero
 mod steed; // riding
 mod tele; // teleports and changes of level (M6a E1)

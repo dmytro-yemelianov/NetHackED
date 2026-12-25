@@ -32,7 +32,7 @@ fn every_set_apparxy_of_the_traces() {
 /// not have yet.
 fn unlike(t: &Trace, d: &CallDiff) -> Option<&'static str> {
     if hero_field(t, d.event, "umonnum") != hero_field(t, d.event, "umonster") {
-        return Some("a polymorphed hero (M7)");
+        return Some("a polymorphed hero, whose form the trace's start does not give (M8)");
     }
     None
 }

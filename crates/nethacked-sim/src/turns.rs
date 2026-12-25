@@ -27,7 +27,6 @@ impl SimulationWorld {
     /// the pass that a monster's question cut short, which its answer has
     /// finished ([`Self::answer_monster`]). A monster's question stops the
     /// loop where C waits in it.
-    // not modelled: what is owed when a monster's question stops the loop (M7c)
     // C: allmain.c moveloop_core
     pub(crate) fn turn_loop(
         &mut self,

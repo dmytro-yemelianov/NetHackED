@@ -3,6 +3,7 @@
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::strongmonst;
+use nethacked_data::props::intrinsic::I_SPECIAL;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 
 use super::equipment::resolve_item_def;
@@ -13,15 +14,25 @@ use crate::monmove::carry::form_load;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
+    /// `weight_cap`'s levitation: not yet that of boots she is still putting
+    /// on, and also that of a hero trapped in the floor.
+    // C: part of hack.c weight_cap
+    fn weight_levitates(&self) -> bool {
+        let w = self.uprop(Prop::Levitation);
+        let donned = self.worn.dressing.as_ref();
+        let boots = donned.is_some_and(|d| d.putting_on && Some(d.item) == self.worn.uarmf);
+        let not_yet = if boots { WornMask::W_ARMF.bits() } else { 0 };
+        (w.intrinsic != 0 || w.extrinsic & !not_yet != 0) && w.blocked & !I_SPECIAL == 0
+    }
+
     /// C `weight_cap` of her form from `ACURRSTR`, `ACURR(A_CON)`,
     /// levitation, a strong steed and, unless flying, wounded legs (C `EWounded_legs`'
     /// LEFT_SIDE and RIGHT_SIDE).
     // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
-        // not modelled: `Boots_on`'s levitation boots while donning (M7)
         let strong = |s| self.mdat(s).is_some_and(strongmonst);
         let carried = self.usteed().is_some_and(strong);
-        let levitating = self.levitation() || self.is_airlevel() || carried;
+        let levitating = self.weight_levitates() || self.is_airlevel() || carried;
         let legs = self.uprop(Prop::WoundedLegs).extrinsic;
         let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
         let wounded = sides.iter().filter(|s| legs & s.0 != 0).count() as u8;

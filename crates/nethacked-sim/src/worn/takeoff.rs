@@ -26,6 +26,10 @@ pub struct Takeoff {
     /// world applies (`SimulationWorld::apply_cancel_don`).
     #[serde(skip)]
     pub(crate) unmul: bool,
+    /// C `gw.wasinwater`: she was in the water when she began to put on her
+    /// boots.
+    #[serde(default)]
+    pub(crate) wasinwater: bool,
     /// C `gi.initial_don`: `set_wear` runs the starting gear's `_on`.
     #[serde(skip)]
     pub(crate) initial_don: bool,

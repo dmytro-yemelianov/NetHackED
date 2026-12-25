@@ -54,7 +54,8 @@ impl SimulationWorld {
         let mhit = if mhitb { MAttk::HIT } else { MAttk::MISS };
         let answer = (if malive { MAttk::HIT } else { MAttk::MISS } | mhit).0 as i32;
         let rules = Arc::clone(&self.ruleset);
-        // not modelled: the answer of one the blow knocked off the level (M7)
+        // not modelled: the answer of one the blow knocked off the level: its
+        // record is with the travellers by now (M8)
         let rec = self.arena.actors.get(mon);
         let Some(ptr) = rec.and_then(|m| rules.monster_for_actor(m)) else {
             return answer;

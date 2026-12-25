@@ -42,7 +42,6 @@ impl SimulationWorld {
     /// C `drown()`: the hero is in the water of her square. True when she is
     /// elsewhere after it, and when she died; also when it waits for the
     /// answer where to teleport, as nothing after that question returns false.
-    // not modelled: feel_newsym, the water a blind hero feels (M7)
     // C: trap.c drown
     pub(crate) fn drown(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.drown_waits() {
@@ -50,6 +49,7 @@ impl SimulationWorld {
         }
         let here = self.hero_coord();
         let is_solid = self.level.get_tile(here).is_waterwall();
+        self.feel_newsym(here, events); // in case Blind, map the water here
         let mut inpool_ok = false;
         // happily wading in the same contiguous pool
         if self.plight.uinwater && self.is_pool(self.plight.u0()) && self.safe_in_water() {

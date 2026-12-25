@@ -131,7 +131,6 @@ impl SimulationWorld {
     /// monster is, the hero attacks the square: thin air, a boulder or a
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
-    // not modelled: the `m` prefix (M7c)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(
         &mut self,
@@ -140,8 +139,9 @@ impl SimulationWorld {
         ev: &mut Vec<GameEvent>,
     ) -> bool {
         let glyph = self.glyph_at(at);
-        // `F`, or an 'I' remembered where no monster is
-        let empty_mark = glyph == Shown::Invisible && self.m_at(at).is_none();
+        // `F`, or an 'I' remembered where no monster is, without `m`
+        let empty_mark =
+            glyph == Shown::Invisible && self.m_at(at).is_none() && !self.move_ctx.nopick;
         if !(forcefight || empty_mark) {
             return false;
         }

@@ -37,7 +37,7 @@ impl SimulationWorld {
             } else {
                 0
             };
-            // not modelled: the flight of one that has left the level (M7)
+            // not modelled: the flight of one that has left the level (M8)
             self.monflee(mon, fleetime, false, true, events);
             let sticky = self.youmonst_data().is_some_and(sticks);
             if self.plight.ustuck == Some(mon) && !self.plight.uswallow && !sticky {

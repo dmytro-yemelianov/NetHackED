@@ -151,7 +151,7 @@ impl SimulationWorld {
         if self.worn.owornmask(obj).intersects(WornMask::W_WEAPONS) {
             self.remove_worn_item(obj, false, events);
         }
-        // not modelled: gw.wasinwater, water walking boots put on in water (M7)
+        self.worn.takeoff.wasinwater = self.plight.uinwater;
         self.setworn_said(Some(obj), mask, events);
         events.push(GameEvent::DressingStarted {
             item: obj,

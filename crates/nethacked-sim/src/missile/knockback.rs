@@ -42,7 +42,7 @@ impl SimulationWorld {
                 .mdat(mtmp)
                 .is_some_and(|d| is_flyer(d) || is_floater(d)),
         };
-        // not modelled: the Planes of Air and Water (M7)
+        // not modelled: the Planes of Air and Water (M8)
         if airborne {
             return false;
         }
@@ -204,17 +204,19 @@ impl SimulationWorld {
         !(door && def.x != m_at.x && def.y != m_at.y && !doorless)
     }
 
-    /// C `doorless_door(x, y)`: a broken door or an empty doorway.
+    /// C `doorless_door(x, y)`: a broken door or an empty doorway; none on
+    /// the Rogue level, whose doorways take no diagonal step either.
     // C: hack.c doorless_door
     pub(crate) fn doorless_door(&self, at: Coord) -> bool {
         use nethacked_types::DoorState;
-        matches!(
-            self.level.get_tile(at),
-            Tile::Door {
-                state: DoorState::Broken | DoorState::NoDoor,
-                ..
-            }
-        )
+        !self.is_rogue_level()
+            && matches!(
+                self.level.get_tile(at),
+                Tile::Door {
+                    state: DoorState::Broken | DoorState::NoDoor,
+                    ..
+                }
+            )
     }
 
     /// C `cant_squeeze_thru(&youmonst)`, nonzero.

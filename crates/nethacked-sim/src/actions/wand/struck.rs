@@ -259,7 +259,7 @@ impl SimulationWorld {
             }
         }
         if boulder {
-            self.fracture_rock(obj);
+            self.fracture_rock(obj, events);
         }
         (1, learn_it)
     }
@@ -290,7 +290,7 @@ impl SimulationWorld {
             self.adjalign_now(-1);
         }
         self.arena.items[obj].enchantment = 0;
-        self.fracture_rock(obj);
+        self.fracture_rock(obj, events);
         true
     }
 

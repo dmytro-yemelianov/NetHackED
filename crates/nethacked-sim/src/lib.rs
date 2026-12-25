@@ -137,6 +137,7 @@ mod uhitm;
 mod untrap;
 mod vault;
 mod vomit;
+mod wail;
 pub mod walls;
 mod weapon;
 pub mod zap_state;

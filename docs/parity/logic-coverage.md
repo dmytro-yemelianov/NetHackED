@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 169 | 106 |
 | hero | 229 | 90 | 89 | 35 |
 | interface | 1616 | 233 | 87 | 44 |
-| items | 1303 | 541 | 517 | 255 |
+| items | 1303 | 541 | 517 | 256 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 183 | 141 |
-| world | 648 | 322 | 311 | 204 |
+| world | 648 | 322 | 311 | 203 |
 
 ## By file
 
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 16 | 10 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 44 | 30 |
+| hack.c | world | 95 | 45 | 44 | 29 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 6 | 0 |
@@ -106,7 +106,7 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 27 | 19 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 20 | 1 |
-| potion.c | items | 66 | 50 | 50 | 18 |
+| potion.c | items | 66 | 50 | 50 | 19 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 4 | 4 |

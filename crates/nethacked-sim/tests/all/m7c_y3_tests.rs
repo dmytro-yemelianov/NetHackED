@@ -323,3 +323,29 @@ fn a_gremlin_flees_the_light_of_sunsword_and_of_gold_scales() {
     let gremlin = spawn(&mut w, M::GREMLIN, at(11, 5));
     assert!((0..20).all(|_| !w.distfleeck(gremlin, &mut Vec::new()).scared));
 }
+
+// C: allmain.c moveloop_core: `u.umovement` stays below zero while a monster asks
+#[test]
+fn a_monsters_question_does_not_forgive_what_the_hero_owes() {
+    let after = |energy: u32| {
+        let mut w = hero();
+        w.player_gold = 1000;
+        let demon = spawn(&mut w, M::ASMODEUS, at(11, 5));
+        w.arena.actors[demon].is_peaceful = true;
+        // who greets her is no more the covetous one that comes and goes
+        for _ in 0..20 {
+            w.arena.actors[demon].mon.mstrategy = 0;
+            w.arena.actors[demon].movement = 12;
+            w.scheduler.hero_energy = energy;
+            act(&mut w, ActionAst::Wait);
+            if w.monster_asks() {
+                break;
+            }
+        }
+        assert!(w.monster_asks());
+        answer(&mut w, Reply::Text("1000".into()));
+        w.scheduler.hero_energy
+    };
+    // the 7 she owed are paid by the energy of one more turn
+    assert_eq!((after(12), after(5)), (12, 5 + 12));
+}

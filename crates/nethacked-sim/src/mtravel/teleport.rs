@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::passes_walls;
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{Messages, Reappears};
 use nethacked_types::{Coord, BOLT_LIM, COLNO, ROWNO};
 
@@ -218,8 +219,10 @@ impl SimulationWorld {
             self.arena.actors[mon].mon.mstrategy &= !STRAT_APPEARMSG;
             let together = stuck && self.hero_coord() != self.plight.u0();
             self.rloc_line(mon, (from, c), (telemsg, appearmsg, together), events);
-            // not modelled: gc.current_wand, a wand of teleportation that is
-            // then known: no zap of the engine teleports a monster (M7)
+            let wand = self.attack.current_wand.and_then(|w| self.otyp(w));
+            if wand == Some(K::WAN_TELEPORTATION) {
+                self.makeknown(K::WAN_TELEPORTATION);
+            }
         }
         self.rloc_shop_goods(mon, resident_shk, (from, c), events);
         self.rloc_ends(mon, events);

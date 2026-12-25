@@ -3,6 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{Draft, Messages, Sense};
 use nethacked_types::{Coord, DoorState, Tile};
 
@@ -197,14 +198,17 @@ impl SimulationWorld {
             // remove original from bill + add cloned copy to used-up bill
             self.bill_dummy_object(otmp, events);
         }
-        self.fracture_rock(otmp);
+        self.fracture_rock(otmp, events);
     }
 
     /// C `fracture_rock(obj)` (zap.c): the boulder becomes `rn1(60, 7)` rocks
     /// on top of its pile.
-    // not modelled: the shop's charge for what the hero breaks (`breakobj`, M7)
+    /// The hero pays for a shop's.
     // C: zap.c fracture_rock
-    pub(crate) fn fracture_rock(&mut self, obj: ItemId) {
+    pub(crate) fn fracture_rock(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if !self.attack.mon_moving {
+            self.fractures_goods(obj, events);
+        }
         if !self.attack.mon_moving && self.otyp(obj) == Some(K::BOULDER) {
             self.sokoban_guilt(&mut Vec::new()); // it says nothing
         }
@@ -224,5 +228,27 @@ impl SimulationWorld {
                 self.vision_recalc();
             }
         }
+    }
+
+    /// `fracture_rock`: the boulder or statue is a shopkeeper's; she is told
+    /// what "it" is before she is told that she owes for it.
+    // C: part of zap.c fracture_rock
+    fn fractures_goods(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let at = self.get_obj_location(obj);
+        let Some(at) = at.filter(|at| self.costly_spot(*at)) else {
+            return;
+        };
+        let objroom = self.in_rooms(at, SHOPBASE).first().copied().unwrap_or(0);
+        let mut shkp = None;
+        if !self.billable(&mut shkp, obj, objroom, false) {
+            return;
+        }
+        if let Some(shkp) = shkp {
+            let name = self.xname_observe(obj);
+            let line = Messages::you_fracture(&self.shkname(shkp), &name, self.locale);
+            say(events, &line);
+        }
+        // it leaves a boulder and a statue where they are
+        self.breakobj(obj, at, true, false, events);
     }
 }
