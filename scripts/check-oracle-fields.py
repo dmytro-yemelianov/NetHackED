@@ -50,6 +50,11 @@ def kit_keys(root):
     # M7a: the `@magic` fields of the hero's line, written by a function of their own
     if "orc_hero_magic(OSB" in text:
         out["hero"] |= set(re.findall(r"(?<![\w%\\])([a-z_0-9]+)=", literals(c_function(text, '" spells=['))))
+    # M7c: the `@forms` fields, in a header of their own
+    forms = root / "scripts/oracle/orcforms.h"
+    if forms.exists():
+        body = c_function(forms.read_text(), '" unweapon=')
+        out["hero"] |= set(re.findall(r"(?<![\w%\\])([a-z_0-9]+)=", literals(body)))
     return out
 
 

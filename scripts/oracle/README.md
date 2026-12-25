@@ -387,3 +387,22 @@ More `set` items: `set hunger N`, `set fuel LETTER N` (a lamp's or candle's
 light left), `set rot LETTER N` (a corpse N turns old), `set artifact LETTER
 NAME_WITH_UNDERSCORES`, `set genocided KIND_WITH_UNDERSCORES`,
 `set hallu|blind|sick|vomiting N`, `set glib N`, `set confused N`, `set hatch L N` (the egg in slot L hatches in N turns).
+
+## Forms, steeds and tools (M7c)
+
+`orcforms.h` adds these `set` items (values with `_` for spaces):
+
+- `set form NAME`: `polymon` into that kind (before `log on`); fails if she does not become it.
+- `set saddle NAME`, `set ride NAME`: the nearest monster of the kind is tamed and saddled; `ride` also mounts it (`mount_steed` with force).
+  Mounting by hand is `ext ride`; a scene that mounts is `@nowizard`.
+- `set leash L NAME`: the leash in slot L is on the nearest monster of the kind.
+- `set punished 1` (C's `punish`), `set wounded N` (legs), `set stunned N`, `set stoned N`, `set fumbling N`,
+  `set ucreamed N`, `set trapped TYPE N` (`TT_*`), `set ugallop N`.
+- `set skill riding N`, `set skill whip N`, `set skill polearms N` work as any skill (M7a).
+
+`monset` also takes `frozen`, `stun`, `conf`, `blind`, `can` and `trapped`.
+
+`@forms` sets `NH_ORACLE_FORMS`: the hero's line also tells `unweapon`, `ucreamed`, `ugallop`, `hitmon` (`polearm.hitmon`),
+`snickersnee_turn`, `trapinfo`, `hero_seq`, `stethoscope_seq`, `bcrestriction`, `leader_m_id`, `leader_is_dead`, `got_thanks`,
+`qcompleted`, and a leash or a saddle tells `leashmon`. `bcrestriction` is a static of ball.c: the patch adds
+`oracle_bcrestriction` at its end.
