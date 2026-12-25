@@ -1,0 +1,19 @@
+; s1-mount-mtrapped: a mount in a trap
+@turns
+@magic
+@forms
+@nowizard
+@want can't mount
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+monset pony trapped 1
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

@@ -1,0 +1,20 @@
+; s1-mount-wizard-legs: the wizard heals her legs
+@turns
+@magic
+@forms
+@want Heal your leg
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set wounded 30
+probe
+log on
+key #
+ext ride
+yn l
+yn y
+yn y
+log off
+probe

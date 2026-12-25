@@ -1,0 +1,17 @@
+; s1-poly: the steed changes form
+@turns
+@magic
+@forms
+@nowizard
+@want (transform|turns into|no longer|change)
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+log off
+probe

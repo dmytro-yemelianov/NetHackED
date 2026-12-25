@@ -1,0 +1,19 @@
+; s1-water: riding into a moat
+@turns
+@magic
+@forms
+@nowizard
+@want (moat|water|drown|crawl)
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key m
+key l
+key m
+key l
+log off
+probe

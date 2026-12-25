@@ -1,0 +1,20 @@
+; s1-loot-take: the saddle off her pony
+@turns
+@magic
+@forms
+@nowizard
+@want You take
+@retry 20
+yn-default n
+setup
+identify
+set saddle pony
+set level 10
+probe
+log on
+key #
+ext loot
+yn l
+yn y
+log off
+probe

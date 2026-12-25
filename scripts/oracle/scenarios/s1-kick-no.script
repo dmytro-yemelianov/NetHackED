@@ -1,0 +1,17 @@
+; s1-kick-no: she thinks better of kicking
+@turns
+@magic
+@forms
+@nowizard
+@want Kick your steed
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key ^D
+yn n
+log off
+probe

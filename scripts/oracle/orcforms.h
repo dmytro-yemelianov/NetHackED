@@ -26,7 +26,7 @@ orc_near_mon(const char *name)
 /* `set saddle NAME`: the nearest one, tamed, wears a saddle; `set ride NAME`:
    and she mounts it (mount_steed with force) */
 static int
-orc_set_steed(const char *name, boolean ride)
+orc_set_steed(const char *name, boolean ride, boolean curse_it)
 {
     struct monst *m = orc_near_mon(name);
 
@@ -38,6 +38,8 @@ orc_set_steed(const char *name, boolean ride)
         put_saddle_on_mon((struct obj *) 0, m);
     if (!which_armor(m, W_SADDLE))
         return 0;
+    if (curse_it)
+        curse(which_armor(m, W_SADDLE));
     return !ride || (mount_steed(m, TRUE) && u.usteed == m);
 }
 
@@ -73,7 +75,8 @@ orc_set_forms(const char *key, const char *val, const char *val2)
         return polymon(mndx) && u.umonnum == mndx;
     }
     if (!strcmp(key, "saddle") || !strcmp(key, "ride"))
-        return orc_set_steed(val, key[0] == 'r');
+        /* `set saddle NAME 1`: the saddle is cursed */
+        return orc_set_steed(val, key[0] == 'r', val2 != 0);
     if (!strcmp(key, "leash"))
         return val2 && orc_set_leash(val[0], val2);
     if (!strcmp(key, "punished")) {

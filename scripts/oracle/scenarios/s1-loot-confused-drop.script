@@ -1,0 +1,27 @@
+; s1-loot-confused-drop: a confused hand drops something
+@turns
+@magic
+@forms
+@nowizard
+@want @reverse_loot pickup\.c:2361
+@retry 30
+yn-default n
+setup
+identify
+set confused 100
+probe
+log on
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+log off
+probe

@@ -1,0 +1,19 @@
+; s1-mount-punished: chained, she cannot swing over
+@turns
+@magic
+@forms
+@nowizard
+@want unable to swing
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set punished 1
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

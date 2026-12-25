@@ -1,0 +1,24 @@
+; s1-stealth: stealth lost in the saddle
+@turns
+@magic
+@forms
+@nowizard
+@want aren't stealthy
+@retry 40
+yn-default n
+setup
+identify
+set saddle pony
+set level 14
+probe
+log on
+key P
+yn a
+yn r
+key #
+ext ride
+yn l
+key #
+ext ride
+log off
+probe

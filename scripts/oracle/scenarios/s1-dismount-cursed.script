@@ -1,0 +1,18 @@
+; s1-dismount-cursed: a cursed saddle holds her
+@turns
+@magic
+@forms
+@nowizard
+@want can't\.\s+The saddle
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+set saddle pony 1
+probe
+log on
+key #
+ext ride
+log off
+probe

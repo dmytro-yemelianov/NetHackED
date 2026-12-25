@@ -1,0 +1,19 @@
+; s1-mount-trapped: stuck in a trap
+@turns
+@magic
+@forms
+@nowizard
+@want stuck here
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set trapped 1 20
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

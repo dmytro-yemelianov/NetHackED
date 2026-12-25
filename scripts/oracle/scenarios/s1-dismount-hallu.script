@@ -1,0 +1,18 @@
+; s1-dismount-hallu: it felt good to get out of the rain
+@turns
+@magic
+@forms
+@nowizard
+@want out of the rain
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+set hallu 100
+probe
+log on
+key #
+ext ride
+log off
+probe

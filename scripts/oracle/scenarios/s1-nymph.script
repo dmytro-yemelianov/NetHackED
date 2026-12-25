@@ -1,0 +1,31 @@
+; s1-nymph: a nymph at a rider
+@turns
+@magic
+@forms
+@nowizard
+@want @mattacku|steals|charm
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

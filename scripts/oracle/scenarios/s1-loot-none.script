@@ -1,0 +1,17 @@
+; s1-loot-none: nothing to loot there
+@turns
+@magic
+@forms
+@nowizard
+@want don't find anything
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext loot
+yn l
+log off
+probe

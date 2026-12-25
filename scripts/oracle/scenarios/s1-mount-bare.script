@@ -1,0 +1,18 @@
+; s1-mount-bare: not saddled
+@turns
+@magic
+@forms
+@nowizard
+@want is not saddled
+@retry 10
+yn-default n
+setup
+identify
+monset pony tame 1
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

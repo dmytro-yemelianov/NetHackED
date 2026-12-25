@@ -1,0 +1,17 @@
+; s1-lava: riding into lava
+@turns
+@magic
+@forms
+@nowizard
+@want (lava|burn)
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key m
+key l
+key m
+key l

@@ -1,0 +1,19 @@
+; s1-saddle-knight: a knight saddles
+@turns
+@magic
+@forms
+@role Knight
+@nowizard
+@want You put the saddle on
+@retry 10
+yn-default n
+setup
+identify
+monset pony tame 1
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

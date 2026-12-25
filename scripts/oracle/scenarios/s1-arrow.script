@@ -1,0 +1,17 @@
+; s1-arrow: arrows strike steed or rider
+@turns
+@magic
+@forms
+@nowizard
+@want arrow
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+log off
+probe

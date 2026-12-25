@@ -1,0 +1,17 @@
+; s1-teleport: a teleport trap carries both
+@turns
+@magic
+@forms
+@nowizard
+@want (vertigo|wrenching|position|Disorient|@)
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+log off
+probe

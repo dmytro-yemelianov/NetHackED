@@ -1,0 +1,18 @@
+; s1-mount-slip: she slips while mounting
+@turns
+@magic
+@forms
+@nowizard
+@want You slip while
+@retry 30
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

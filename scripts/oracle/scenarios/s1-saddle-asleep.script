@@ -1,0 +1,19 @@
+; s1-saddle-asleep: saddling wakes a frozen mount
+@turns
+@magic
+@forms
+@nowizard
+@want @maybewakesteed
+@retry 30
+yn-default n
+setup
+identify
+monset pony tame 1
+monset pony frozen 30
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe
