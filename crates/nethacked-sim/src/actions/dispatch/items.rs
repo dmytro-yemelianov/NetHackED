@@ -6,7 +6,6 @@ use nethacked_i18n::Messages;
 
 use crate::eat::FloorFor;
 use crate::events::GameEvent;
-use crate::question::ItemsAsk;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -31,21 +30,15 @@ impl SimulationWorld {
             ActionAst::TinHere => {
                 let is_kit = |&o: &_| self.otyp(o) == Some(K::TINNING_KIT);
                 match self.invent().iter().position(is_kit) {
-                    Some(kit) => events.extend(self.handle_apply(kit)),
+                    Some(kit) => self.handle_apply(kit, events),
                     None => {
                         say(events, &Messages::nothing_to("use or apply", self.locale));
                     }
                 }
             }
-            // not modelled: the maps of explore and debug modes (M8)
-            ActionAst::Terrain => {
-                let rows =
-                    Self::text_rows(Messages::terrain_choices(self.locale).map(str::to_string));
-                let prompt = Messages::view_which(self.locale).into();
-                self.ask_items(ItemsAsk::Terrain, prompt, rows);
-            }
+            ActionAst::Terrain => self.doterrain(),
             ActionAst::ListGenocided => {
-                self.list_genocided(if menu { 'a' } else { 'y' }, false, events);
+                self.list_genocided(if menu { 'a' } else { 'y' }, events);
             }
             other => debug_assert!(false, "{other:?} is not a command of items"),
         }

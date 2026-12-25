@@ -17,7 +17,7 @@ use nethacked_types::{Alignment, Coord, DoorState, Tile};
 
 use crate::command::Plan;
 use crate::ending::game_over;
-use crate::look::{floor_names, self_lookat, trap_lookat};
+use crate::look::{floor_names, self_lookat};
 use crate::messages::step_messages;
 use crate::session::AgentSession;
 
@@ -108,7 +108,7 @@ fn look_here(
     let loc = w.locale;
     let blind = hero_blind(w);
     let skip_objects = obj_cnt >= PILE_LIMIT;
-    let trap = trap_lookat(w, here);
+    let trap = w.trap_lookat(here);
     let mut lines = Vec::new();
     if !skip_objects && !trap.is_empty() {
         lines.push(Messages::there_is_here(&trap, loc));

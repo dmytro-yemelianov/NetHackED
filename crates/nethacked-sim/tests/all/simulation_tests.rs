@@ -792,7 +792,7 @@ fn test_quaff_healing() {
     let events = sim.step_player_action(ActionAst::Quaff(Some(idx)));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("much better"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You feel better.")));
     assert!(sim.arena.actors.get(sim.player_id).unwrap().hp > 5);
     assert!(sim.arena.items.get(potion).is_none());
 }
@@ -1519,7 +1519,12 @@ fn test_scroll_of_enchant_weapon() {
     let mut sim = SimulationWorld::new_with_seed(3);
     sim.rng = (0..32)
         .map(rand_chacha::ChaCha8Rng::seed_from_u64)
-        .find(|rng| rng.clone().random_range(1..=3u32) == 2)
+        .find(|rng| {
+            // `exercise` (attrib.c) draws first
+            let mut rng = rng.clone();
+            rng.random_range(0..19u32);
+            rng.random_range(1..=3u32) == 2
+        })
         .expect("a seeded fixture for rnd(3) = 2");
 
     let sword = sim.arena.spawn_item(create_item_record(
@@ -1563,11 +1568,12 @@ fn test_scroll_of_enchant_armor() {
     // Uncursed +0 leather armor gains rnd(3) (read.c:1115).
     let mut sim = SimulationWorld::new_with_seed(5);
     strip_kit_armor(&mut sim);
-    sim.arena.spawn_item(create_item_record(
+    let armor = sim.arena.spawn_item(create_item_record(
         ItemKindId::LEATHER_ARMOR,
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
+    sim.setworn(Some(armor), nethacked_sim::WornMask::W_ARM);
 
     let scroll = sim.arena.spawn_item(create_item_record(
         ItemKindId::SCR_ENCHANT_ARMOR,
@@ -1629,6 +1635,7 @@ fn enchant_at_safe_limit_never_evaporates() {
         );
         armor_rec.enchantment = 3;
         let armor_id = sim.arena.spawn_item(armor_rec);
+        sim.setworn(Some(armor_id), nethacked_sim::WornMask::W_ARM);
         let scroll = sim.arena.spawn_item(create_item_record(
             ItemKindId::SCR_ENCHANT_ARMOR,
             ItemLocation::CarriedBy(sim.player_id),
@@ -2758,6 +2765,7 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
     ));
     // C mksobj: a new lamp has spe 1 and lamplit 0 (mkobj.c:989-1009)
     sim.arena.items.get_mut(lamp).unwrap().enchantment = 1;
+    sim.arena.items[lamp].obj.age = 400;
     let carried = sim.arena.items_carried_by(sim.player_id);
     let lamp_idx = carried.iter().position(|&id| id == lamp).unwrap();
     assert_eq!(sim.compute_perception().0.len(), vis_before.len());
@@ -2917,6 +2925,7 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
         sim.step_player_action(ActionAst::Answer(nethacked_core::Reply::Yes));
     }
     assert_eq!(sim.arena.items[cand].enchantment, 7);
+    sim.arena.items[cand].obj.age = 400; // the fuel of its candles
 
     // Off the vibrating square the bell opens and finds, and no more (C
     // apply.c:1270-1274: only where it shrills does it ring for the ritual)
@@ -3516,7 +3525,9 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == scroll_id).unwrap();
 
-    let _events = sim.step_player_action(ActionAst::Read(idx));
+    sim.step_player_action(ActionAst::Read(idx));
+    let goblin = nethacked_core::Reply::Text("goblin".into());
+    sim.step_player_action(ActionAst::Answer(goblin));
 
     assert!(!sim.genocideless());
     assert!(!sim.arena.actors.contains_key(goblin_id));
@@ -3578,6 +3589,8 @@ fn test_cursed_scroll_of_genocide_summons() {
     let idx = carried.iter().position(|&id| id == scroll_id).unwrap();
 
     sim.step_player_action(ActionAst::Read(idx));
+    let newt = nethacked_core::Reply::Text("newt".into());
+    sim.step_player_action(ActionAst::Answer(newt));
 
     // C read.c do_genocide: rn1(3, 4) of them
     let came = sim.arena.actors.len() - before_count;
@@ -4966,6 +4979,7 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
         Buc::Uncursed,
     ));
     sim.arena.items.get_mut(it).unwrap().enchantment = 1;
+    sim.arena.items[it].obj.age = 400;
     assert!(!sim.arena.items[it].obj.lamplit);
     assert_eq!(
         sim.compute_perception().0.len(),
@@ -5017,6 +5031,7 @@ fn t22_apply_asks_the_kind_not_the_name() {
         id
     };
     let candle = mk(&mut sim, ItemKindId::WAX_CANDLE, "ye olde light");
+    sim.arena.items[candle].obj.age = 400;
     let apply = |sim: &mut SimulationWorld, id| {
         let i = sim
             .arena

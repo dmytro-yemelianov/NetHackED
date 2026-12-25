@@ -172,24 +172,6 @@ pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
     w.owornmask(id).intersects(mask)
 }
 
-/// C `do_wear.c count_worn_stuff`: the worn armor pieces (cloak, suit and
-/// shirt count as the outermost one) and the worn accessories.
-pub(crate) fn worn_stuff(w: &SimulationWorld) -> (Vec<ItemId>, Vec<ItemId>) {
-    use ArmorSlot::*;
-    let outer = [Cloak, Suit, Shirt].into_iter().find_map(|s| w.worn_in(s));
-    let armor = [Helmet, Shield, Gloves, Boots]
-        .into_iter()
-        .filter_map(|s| w.worn_in(s));
-    let accessories = [
-        WornMask::W_RINGL,
-        WornMask::W_RINGR,
-        WornMask::W_AMUL,
-        WornMask::W_TOOL,
-    ];
-    let accessories = accessories.into_iter().filter_map(|m| w.worn().slot(m));
-    (armor.chain(outer).collect(), accessories.collect())
-}
-
 // C: invent.c any_obj_ok, adjust_ok, adjust_gold_ok
 fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
     Fit::Suggest
@@ -367,7 +349,8 @@ fn drink_ok(w: &SimulationWorld, index: usize) -> Fit {
 
 // C: read.c read_ok
 fn read_ok(w: &SimulationWorld, index: usize) -> Fit {
-    by_class(w, index, &[C::Scroll, C::Spellbook], Fit::Downplay)
+    let id = crate::getobj::carried_ids(w).get(index).copied();
+    crate::question::fit_of(Some(w.read_ok(id)))
 }
 
 // C: artifact.c invoke_ok

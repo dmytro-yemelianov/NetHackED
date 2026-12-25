@@ -24,7 +24,7 @@ pub const MON_EXPLODE: i32 = MAXOCLASSES + 2;
 /// C `TRAP_EXPLODE` (objclass.h:155): a trap explodes.
 pub const TRAP_EXPLODE: i32 = MAXOCLASSES + 3;
 /// C `ZT_SPELL(ZT_FIRE)`: the zap type of burning oil.
-const ZT_SPELL_O_FIRE: i32 = 11;
+pub(crate) const ZT_SPELL_O_FIRE: i32 = 11;
 
 impl SimulationWorld {
     /// C `explode(x, y, type, dam, olet, expltype)` (explode.c:199): a blast

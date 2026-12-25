@@ -147,7 +147,7 @@ impl SimulationWorld {
         }
         if class == ItemClass::Potion {
             let potion = self.arena.items[otmp].clone();
-            self.dopotion(&potion, events);
+            self.dopotion(&potion, false, events);
         } else if matches!(class, ItemClass::Ring | ItemClass::Amulet) {
             self.eataccessory(otmp, events);
         }

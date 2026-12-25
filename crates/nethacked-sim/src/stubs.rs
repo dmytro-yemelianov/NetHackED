@@ -9,14 +9,6 @@ mod a1;
 #[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
 mod a2;
 #[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
-mod d1;
-#[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
-mod d2;
-#[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
-mod k1;
-#[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
-mod l1;
-#[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
 mod r1;
 
 /// The names of the stubs entered, in order, each with the draws the tape had

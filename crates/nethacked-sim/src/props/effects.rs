@@ -55,10 +55,13 @@ impl SimulationWorld {
         if self.hero.afflictions.transient.helpless == 0 {
             return false;
         }
-        // C "You awake" is no line of the engine's.
         let coming_to = matches!(
             self.moveloop.nomovemsg,
-            Some(NoMoveMsg::RegainConsciousness | NoMoveMsg::ConsciousAgain)
+            Some(
+                NoMoveMsg::RegainConsciousness
+                    | NoMoveMsg::AwakeWithHeadache
+                    | NoMoveMsg::ConsciousAgain
+            )
         );
         self.moveloop.usleep != 0 || coming_to
     }

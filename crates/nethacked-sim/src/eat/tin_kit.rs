@@ -44,7 +44,7 @@ impl SimulationWorld {
     }
 
     /// `use_tinning_kit` with the corpse chosen.
-    // C: part of apply.c use_tinning_kit
+    // C: apply.c use_tinning_kit
     pub(crate) fn tin_chosen(&mut self, kit: ItemId, corpse: ItemId, events: &mut Vec<GameEvent>) {
         if self.arena.items[corpse].obj.oeaten != 0 {
             return say(events, TinLine::PartlyEaten.text(self.locale));

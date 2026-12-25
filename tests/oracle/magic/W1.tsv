@@ -52,9 +52,9 @@ mirror-self-02	whole	3
 mirror-self-03	whole	3
 mirror-self-blind	whole	3
 mirror-self-down	whole	3
-mirror-self-hallu-01	differs Message	0
-mirror-self-hallu-02	differs Message	0
-mirror-self-hallu-03	differs Message	0
+mirror-self-hallu-01	stub retouch_object	0
+mirror-self-hallu-02	stub retouch_object	0
+mirror-self-hallu-03	stub retouch_object	0
 mirror-self-hulk-01	whole	3
 mirror-self-hulk-02	whole	3
 mirror-self-nymph-01	whole	3
@@ -164,8 +164,8 @@ wand-break-fire-02	whole	3
 wand-break-fire-pool	whole	3
 wand-break-last-01	whole	3
 wand-break-last-02	whole	3
-wand-break-light-01	differs Draw	0
-wand-break-light-02	differs Draw	0
+wand-break-light-01	whole	3
+wand-break-light-02	whole	3
 wand-break-lightning-01	whole	3
 wand-break-lightning-02	whole	3
 wand-break-locking-01	whole	3
@@ -187,7 +187,7 @@ wand-break-polymorph-02	whole	3
 wand-break-probing-01	whole	3
 wand-break-probing-02	whole	3
 wand-break-refuse-no	whole	2
-wand-break-refuse-nohands	stub doapply	0
+wand-break-refuse-nohands	whole	2
 wand-break-refuse-weak	whole	2
 wand-break-refuse-welded	whole	2
 wand-break-secret-door-detection-01	whole	3
@@ -208,14 +208,14 @@ wand-self-cancellation-01	whole	3
 wand-self-cancellation-02	whole	3
 wand-self-cold-01	whole	3
 wand-self-cold-02	whole	3
-wand-self-death-01	differs Draw	0
-wand-self-death-02	differs Draw	0
+wand-self-death-01	whole	1
+wand-self-death-02	whole	1
 wand-self-death-undead	whole	2
 wand-self-digging-01	whole	3
 wand-self-digging-02	whole	3
 wand-self-fire-01	whole	3
 wand-self-fire-02	whole	3
-wand-self-fire-resist	differs Draw	0
+wand-self-fire-resist	whole	2
 wand-self-lightning-01	whole	3
 wand-self-lightning-02	whole	3
 wand-self-locking-01	whole	3

@@ -50,7 +50,7 @@ pub enum ItemsAsk {
     /// read.c `seffect_destroy_armor`, blessed -> `getobj("destroy")`.
     DestroyArmor { scroll: ItemId },
     /// read.c `seffect_fire`, blessed -> `getpos`; `dam` is already drawn.
-    ExplodeWhere { scroll: ItemId, dam: i32 },
+    ExplodeWhere { dam: i32 },
     /// detect.c `use_crystal_ball`: the symbol to look for.
     CrystalBall { obj: ItemId },
     /// cmd.c `doterrain`: "View which?".
@@ -63,7 +63,9 @@ pub struct ItemsQuestion {
     pub ask: ItemsAsk,
     /// C's `qbuf`, or the menu's title.
     pub prompt: String,
-    /// A menu's rows; empty for the other kinds.
+    /// A menu's rows. Of the other kinds only the answer sees them: one row,
+    /// the object it comes back to (the scroll of a genocide, the armor that
+    /// is destroyed if none is named).
     pub rows: Vec<QuestionRow>,
     /// Energy the command spent before it asked.
     #[serde(default)]
@@ -118,7 +120,10 @@ impl ItemsQuestion {
         QuestionView {
             text: self.prompt.clone(),
             kind: self.ask.kind(),
-            rows: self.rows.clone(),
+            rows: match self.ask.kind() {
+                QuestionKind::Menu => self.rows.clone(),
+                _ => Vec::new(), // the object the answer needs
+            },
             heads: Vec::new(),
             browse: None,
         }
@@ -143,7 +148,7 @@ impl SimulationWorld {
         let Some(PendingQuestion::Items(q)) = self.pending.take() else {
             return events;
         };
-        if !q.ask.takes(&reply) || !self.give_answer(&q.ask, &reply, &mut events) {
+        if !q.ask.takes(&reply) || !self.give_answer(&q, &reply, &mut events) {
             say(&mut events, &q.prompt);
             self.pending = Some(PendingQuestion::Items(q));
             return events;

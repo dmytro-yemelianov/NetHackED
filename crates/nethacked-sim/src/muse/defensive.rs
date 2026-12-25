@@ -83,7 +83,7 @@ impl SimulationWorld {
         };
         let how = self.attack.muse.has_defense;
         match (how, otmp) {
-            (MUSE_UNICORN_HORN, _) => self.use_unicorn_horn(u, otmp, events),
+            (MUSE_UNICORN_HORN, _) => self.mon_uses_horn(u, otmp, events),
             (
                 MUSE_UPSTAIRS | MUSE_DOWNSTAIRS | MUSE_UP_LADDER | MUSE_DN_LADDER | MUSE_SSTAIRS,
                 _,
@@ -147,10 +147,8 @@ impl SimulationWorld {
     }
 
     /// `use_defensive`'s unicorn horn (muse.c:817-835), carried or its own.
-    // not modelled: a horn the hero applies, `use_unicorn_horn` with its
-    // make_deaf and make_vomiting (apply.c, M7b)
-    // C: muse.c use_defensive
-    fn use_unicorn_horn(
+    // C: part of muse.c use_defensive
+    fn mon_uses_horn(
         &mut self,
         u: DefUse,
         otmp: Option<ItemId>,

@@ -5,6 +5,7 @@
 use nethacked_types::{Buc, ItemClass};
 
 use super::worn::{Bound, WornPhrase};
+use crate::monster_lines::ArtiLight;
 
 /// The objects C's naming code tests by number or by group (`otyp`,
 /// `oc_armcat`, obj.h's `Is_*`). No object is in two of them.
@@ -211,6 +212,11 @@ pub struct ObjView {
     pub gameover: bool,
     /// C `o_id`, the object's number; 0 for one without it.
     pub o_id: u32,
+    /// C `tshirt_text` or `apron_text` of it with the letters its erosion
+    /// took (`erode_obj_text`); empty before the end of the game.
+    pub written: String,
+    /// C `ubirthday`, which a Hawaiian shirt's motif depends on.
+    pub ubirthday: u32,
     /// C `iflags.override_ID`: the `^I` menu and `stage` show everything.
     pub override_id: bool,
     /// C `Role_if(PM_CLERIC)`.
@@ -226,6 +232,9 @@ pub struct ObjView {
     /// `unpaid_cost(obj, COST_CONTENTS)` with its `currency()` word (which
     /// the caller draws); `None` when nothing in it is.
     pub unpaid: Option<(bool, i64, String)>,
+    /// How an artifact light in its slot shines (C's ", brightly lit"),
+    /// for a hero who sees it.
+    pub arti_light: Option<ArtiLight>,
 }
 
 impl Default for TypeView {
@@ -293,11 +302,14 @@ impl Default for ObjView {
             contents: 0,
             gameover: false,
             o_id: 0,
+            written: String::new(),
+            ubirthday: 0,
             override_id: false,
             cleric: false,
             samurai: false,
             owner: None,
             unpaid: None,
+            arti_light: None,
         }
     }
 }

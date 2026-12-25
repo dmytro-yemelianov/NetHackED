@@ -23,7 +23,7 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 type Opened = (Option<String>, Option<&'static str>);
 
 /// `lev->doormask = D_NODOOR` of a new doorway.
-const DOORWAY: Tile = Tile::Door {
+pub(super) const DOORWAY: Tile = Tile::Door {
     state: DoorState::NoDoor,
     trapped: false,
 };

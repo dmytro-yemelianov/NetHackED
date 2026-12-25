@@ -103,7 +103,8 @@ impl SimulationWorld {
             }
             if self.burnarmor(mon, events) && self.rn2(3) == 0 {
                 tmp += self.destroy_items(mon, DamageType::Fire, orig_dmg, events);
-                // not modelled: ignite_items of its pack (M7)
+                let pack = self.arena.items_carried_by(mon);
+                self.ignite_items(&pack, events);
             }
         } else if damgtype == ZT_COLD {
             if self.resists_elem(mon, Prop::FireRes) {

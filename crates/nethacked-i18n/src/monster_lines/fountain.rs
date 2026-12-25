@@ -43,6 +43,7 @@ pub enum FountainLine {
     ThenPasses,
     ButDisappears,
     BadBreath,
+    LikeNothing,
     Tepid,
 }
 
@@ -121,6 +122,7 @@ impl FountainLine {
             ),
             Self::ThenPasses => ("Then it passes.", "Потім це минає."),
             Self::ButDisappears => ("But it disappears.", "Але він зникає."),
+            Self::LikeNothing => ("The water tastes like nothing.", "Вода зовсім без смаку."),
             Self::BadBreath => (
                 "This water gives you bad breath!",
                 "Від цієї води у вас тхне з рота!",

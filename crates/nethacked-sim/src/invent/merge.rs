@@ -249,8 +249,10 @@ impl SimulationWorld {
         stack.obj.pickup_prev |= part.obj.pickup_prev && carried;
         // the zap under way did its work on a part of the stack
         stack.obj.bypass |= part.obj.bypass;
-        // not modelled: obj_merge_light_sources (M7)
         // really should merge the timeouts
+        if part.obj.lamplit {
+            self.obj_merge_light_sources(obj, otmp);
+        }
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         let discovered = self.learn_by_comparing(otmp, &part);
         if carried {

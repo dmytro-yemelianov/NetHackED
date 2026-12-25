@@ -83,7 +83,7 @@ impl SimulationWorld {
 
     /// The rest of `doeat` once `floorfood` gave `otmp`: what detected food
     /// warns of is asked first ([`Self::eat_warned`]).
-    // C: part of eat.c doeat
+    // C: eat.c doeat
     pub(crate) fn eat_this(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         if self.check_capacity(events) {
             return;
@@ -95,7 +95,7 @@ impl SimulationWorld {
     }
 
     /// `doeat` past its warning.
-    // C: part of eat.c doeat
+    // C: eat.c doeat
     pub(crate) fn eat_unwarned(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         if self.cannot_be_eaten(otmp, events) {
             return;

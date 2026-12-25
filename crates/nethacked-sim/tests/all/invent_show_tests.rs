@@ -40,6 +40,7 @@ fn give(w: &mut SimulationWorld, (kind, quan, look): (K, u32, &str)) -> ItemId {
     match kind {
         K::DWARVISH_IRON_HELM => item.erosion = 1,
         K::OIL_LAMP => item.obj.lamplit = true,
+        K::WAX_CANDLE => item.obj.age = 400, // not used yet
         // "dagger" and "2 uncursed daggers" of the wishes do not merge
         K::DAGGER if quan == 1 => item.enchantment = 1,
         K::CORPSE => item.corpse_species = species("KOBOLD"),

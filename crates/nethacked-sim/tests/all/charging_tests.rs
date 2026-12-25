@@ -203,12 +203,17 @@ fn a_tool_gains_by_the_blessing_of_the_scroll() {
     assert_eq!(said, "Your marker seems permanently dried out.");
     let lamp = carry(&mut w, K::BRASS_LANTERN, Uncursed, 1);
     let item = &mut w.arena.items[lamp];
-    (item.obj.age, item.obj.lamplit) = (1000, true);
+    item.obj.age = 1000;
     charge(&mut w, lamp, Uncursed);
     assert!((1490..=1500).contains(&w.arena.items[lamp].obj.age));
+    let slot = w.arena.items_carried_by(w.player_id);
+    let slot = slot.iter().position(|&i| i == lamp).unwrap();
+    act(&mut w, ActionAst::Apply(slot));
+    assert!(w.arena.items[lamp].obj.lamplit);
     charge(&mut w, lamp, Cursed);
     let item = &w.arena.items[lamp];
-    assert_eq!((item.obj.age, item.obj.lamplit), (0, false));
+    // stripspe takes the age, then end_burn gives back what the timer held
+    assert!(!item.obj.lamplit && (1340..=1350).contains(&item.obj.age));
 }
 
 // C: read.c recharge, the rings

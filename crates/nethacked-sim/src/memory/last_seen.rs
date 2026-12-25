@@ -146,7 +146,7 @@ impl SimulationWorld {
     /// The object a mimic poses as: the strange object for an `otyp` that is none.
     // not modelled: the generic look of a potion far away (F138, M7)
     // C: display.c display_monster (M_AP_OBJECT)
-    fn seen_pose(&self, otyp: u32, corpsenm: Option<i32>) -> SeenObject {
+    pub(crate) fn seen_pose(&self, otyp: u32, corpsenm: Option<i32>) -> SeenObject {
         let idx = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp);
         let kind = idx.and_then(ObjIdx::kind);
         let species = |n: i32| {

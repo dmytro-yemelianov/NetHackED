@@ -19,7 +19,7 @@ impl SimulationWorld {
     /// The effect of `sobj`, a scroll of charging the engine has used up: a
     /// confused reader is charged herself, any other is asked what to charge.
     // C: read.c seffect_charging
-    pub(super) fn seffect_charging(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn seffect_charging(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
         self.exercise(Attr::Wis, true, events); // seffects, just for trying
         if self.confusion() {
             let discharged = sobj.buc == Buc::Cursed;
@@ -106,7 +106,7 @@ impl SimulationWorld {
         }
         // prevent enchantment from getting out of range (cap_spe)
         if self.arena.items.contains_key(obj) {
-            self.set_spe(obj, self.spe(obj).clamp(-SPE_LIM, SPE_LIM));
+            self.cap_spe(obj);
         }
     }
 
@@ -362,7 +362,6 @@ impl SimulationWorld {
     }
 
     /// `recharge`'s oil lamp and brass lantern: fuel.
-    // not modelled: the fuel and the timer of `end_burn` as a cursed scroll puts the lamp out (M7)
     // C: read.c recharge
     fn recharge_lamp(&mut self, obj: ItemId, scroll: Buc, events: &mut Vec<GameEvent>) {
         if scroll == Buc::Cursed {
@@ -373,7 +372,7 @@ impl SimulationWorld {
                     let plural = self.is_plural(obj);
                     say(events, &Messages::lamp_goes_out(&who, plural, self.locale));
                 }
-                self.arena.items[obj].obj.lamplit = false;
+                self.end_burn(obj, true);
             }
             return;
         }

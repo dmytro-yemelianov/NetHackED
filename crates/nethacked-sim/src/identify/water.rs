@@ -18,7 +18,7 @@ impl SimulationWorld {
     // not modelled: hliquid's other liquids for a hallucinating hero (M7b);
     // the exercise after `you_were` does not wait for its answer (M7b)
     // C: potion.c peffect_water
-    pub(super) fn peffect_water(
+    pub(crate) fn peffect_water(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,

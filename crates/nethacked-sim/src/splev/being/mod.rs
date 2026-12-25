@@ -12,6 +12,8 @@ mod object_table;
 mod prize;
 mod readers;
 
+pub(crate) use object_name::def_char_to_objclass;
+
 use nethacked_data::symbols::MONSTER_CLASS_SYMS;
 use nethacked_lua::{Error, Lua, Value};
 

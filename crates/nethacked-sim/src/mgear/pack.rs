@@ -29,7 +29,7 @@ impl SimulationWorld {
             .ruleset
             .monster_for_actor(&self.arena.actors[mon])
             .is_some_and(|d| d.attacks.iter().any(|a| a.at == AttackType::Engulf));
-        let snuff_otmp = engulfer && self.arena.items[obj].obj.lamplit;
+        let snuff_otmp = engulfer && self.obj_sheds_light(obj);
         if snuff_otmp && self.engulfing_u(mon) && !self.blind() {
             // this is probably a burning object that you dropped or threw
             let view = self.observed_view(obj);
@@ -58,9 +58,8 @@ impl SimulationWorld {
         self.carry_obj_effects(obj);
         let freed_otmp = self.add_to_minv(mon, obj, events);
         // and we had to defer this until object is in mtmp's inventory
-        // C: snuff_light_source(mtmp->mx, mtmp->my), which leaves an artifact lit
-        if snuff_otmp && !freed_otmp && !self.artifact_light(obj) {
-            self.arena.items[obj].obj.lamplit = false;
+        if snuff_otmp {
+            self.snuff_light_source(self.arena.actors[mon].coord, events);
         }
         freed_otmp
     }
@@ -168,7 +167,7 @@ impl SimulationWorld {
         // because artifact_light() expects that to be W_ARM
         let lit = self.arena.items[obj].obj.lamplit && self.artifact_light(obj);
         if unwornmask & WornMask::W_ARM.bits() != 0 && lit {
-            self.end_artifact_light(obj);
+            self.end_burn(obj, false);
         }
         // C: obj_extract_self; owornmask goes with it
         self.arena.set_location(obj, ItemLocation::Limbo);

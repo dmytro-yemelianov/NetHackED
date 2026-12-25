@@ -616,8 +616,9 @@ fn a_lamp_goes_out_in_an_engulfer() {
     for (name, lit) in [("fog cloud", false), ("hill orc", true)] {
         let mut w = hero();
         let mon = monster(&mut w, name, 11);
-        let lamp = free(&mut w, K::OIL_LAMP, Buc::Uncursed);
+        let lamp = free(&mut w, K::MAGIC_LAMP, Buc::Uncursed);
         w.arena.items[lamp].obj.lamplit = true;
+        w.arena.items[lamp].enchantment = 1;
         take(&mut w, mon, lamp);
         assert_eq!(w.arena.items[lamp].obj.lamplit, lit, "{name}");
     }

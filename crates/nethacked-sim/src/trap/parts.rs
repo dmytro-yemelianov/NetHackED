@@ -26,10 +26,11 @@ pub(crate) enum Part {
     /// "light headed", "viscous".
     LightHeaded,
     Nose,
+    Toe,
 }
 
 /// The columns of [`Part`] of one of `mbodypart`'s tables.
-type Parts = [&'static str; 14];
+type Parts = [&'static str; 15];
 
 const HUMANOID: Parts = [
     "arm",
@@ -46,6 +47,7 @@ const HUMANOID: Parts = [
     "fingertip",
     "light headed",
     "nose",
+    "toe",
 ];
 const JELLY: Parts = [
     "pseudopod",
@@ -62,6 +64,7 @@ const JELLY: Parts = [
     "pseudopod extremity",
     "viscous",
     "sensor",
+    "pseudopod extremity",
 ];
 const ANIMAL: Parts = [
     "forelimb",
@@ -78,6 +81,7 @@ const ANIMAL: Parts = [
     "claw tip",
     "light headed",
     "nose",
+    "rear claw tip",
 ];
 const BIRD: Parts = [
     "wing",
@@ -94,6 +98,7 @@ const BIRD: Parts = [
     "wing tip",
     "light headed",
     "bill",
+    "toe",
 ];
 const HORSE: Parts = [
     "foreleg",
@@ -110,6 +115,7 @@ const HORSE: Parts = [
     "hoof tip",
     "light headed",
     "nose",
+    "rear hoof tip",
 ];
 const SPHERE: Parts = [
     "appendage",
@@ -126,6 +132,7 @@ const SPHERE: Parts = [
     "tentacle tip",
     "rotational",
     "olfactory nerve",
+    "lower tentacle tip",
 ];
 const FUNGUS: Parts = [
     "mycelium",
@@ -142,6 +149,7 @@ const FUNGUS: Parts = [
     "hypha",
     "sporulated",
     "gill",
+    "rhizome tip",
 ];
 const VORTEX: Parts = [
     "region",
@@ -158,6 +166,7 @@ const VORTEX: Parts = [
     "minor current",
     "addled",
     "leading edge",
+    "edge",
 ];
 const SNAKE: Parts = [
     "vestigial limb",
@@ -174,6 +183,7 @@ const SNAKE: Parts = [
     "large scale tip",
     "light headed",
     "forked tongue",
+    "rear scale",
 ];
 const WORM: Parts = [
     "anterior segment",
@@ -190,6 +200,7 @@ const WORM: Parts = [
     "setae",
     "over stretched",
     "prostomium",
+    "posterior setae",
 ];
 const SPIDER: Parts = [
     "pedipalp",
@@ -206,6 +217,7 @@ const SPIDER: Parts = [
     "tarsus",
     "spun out",
     "labrum",
+    "claw",
 ];
 const FISH: Parts = [
     "fin",
@@ -222,6 +234,7 @@ const FISH: Parts = [
     "pelvic fin",
     "played out",
     "nostril",
+    "caudal fin",
 ];
 
 /// The table of `ptr`'s kind of body.
@@ -265,7 +278,7 @@ pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
     if part == Part::Nose && (is(M::MUMAK) || is(M::MASTODON)) {
         return "trunk";
     }
-    let limb = matches!(part, Part::Arm | Part::Foot | Part::Finger);
+    let limb = matches!(part, Part::Arm | Part::Foot | Part::Finger | Part::Toe);
     if limb && (is(M::JELLYFISH) || is(M::KRAKEN)) {
         return "tentacle";
     }
@@ -276,6 +289,7 @@ pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
     match (ptr.glyph, part) {
         ('y', Part::Arm | Part::Finger | Part::Fingertip) => "ray", // S_LIGHT
         ('y', _) => "beam",
+        (_, Part::Nose) if is(M::MUMAK) || is(M::MASTODON) => "trunk",
         (_, Part::Head) if is(M::STALKER) => "head",
         (_, Part::Eye) if is(M::FLOATING_EYE) => "cornea",
         _ => parts_of(ptr)[part as usize],

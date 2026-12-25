@@ -190,7 +190,9 @@ impl SimulationWorld {
                 }
                 FeatureAsked::Dip { item } => self.dip_here(item, &mut events),
             }
-            self.scheduler.hero_act(NORMAL_SPEED);
+            if !self.wish_is_asked() {
+                self.scheduler.hero_act(NORMAL_SPEED);
+            }
             return events;
         }
         match q.asked {

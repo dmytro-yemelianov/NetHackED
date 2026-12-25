@@ -181,7 +181,7 @@ impl SimulationWorld {
     /// `a$`: the hero flips a coin, and may lose it.
     // C: apply.c flip_coin
     fn flip_coin(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        if self.check_capacity(events) {
+        if self.cannot_apply(events) {
             return false; // C doapply
         }
         let coin = self.gold_view(1);

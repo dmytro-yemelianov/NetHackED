@@ -184,14 +184,14 @@ The callee's card makes each, at C's line. The section reads none when every cal
 | `opentin` (E2) | `newuhs` (eat.c:3478,3497) |
 | `use_tin_opener` (E2) | `doapply` (apply.c:4365) |
 | `use_tinning_kit` (E2) | `doapply` (apply.c:4295) |
-| `vomit` (E2) | `use_unicorn_horn` (apply.c:2289); `drinkfountain` (fountain.c:297); `drinksink` (fountain.c:678) |
+| `vomit` (E2) | `drinkfountain` (fountain.c:297); `drinksink` (fountain.c:678) |
 | `vomiting_dialogue` (E2) | `nh_timeout` (timeout.c:628) |
 | `begin_burn` (L1) | `dorub` (apply.c:1828); `use_candelabrum` (apply.c:1383); `use_lamp` (apply.c:1698); `Armor_on` (do_wear.c:899); `m_initinv` (makemon.c:815); `mktrap_victim` (mklev.c:1919); `muse_unslime` (muse.c:3189); `readobjnam` (objnam.c:5090); `ready_weapon` (wield.c:246); `create_object` (sp_lev.c:2426); `mon_wield_item` (weapon.c:919); `m_dowear_type` (worn.c:975) |
 | `burn_object` (L1) | the timer queue at expiry, `run_timers` (timeout.c), not by the table of `nhl_get_timertype` (nhlua.c) |
 | `catch_lit` (L1) | `fire_damage` (trap.c:4466); `ignite_items` (trap.c:7176) |
 | `flash_hits_mon` (L1) | `bhit` (zap.c:4005); `bhitm` (zap.c:475) |
 | `light_cocktail` (L1) | `doapply` (apply.c:4350) |
-| `obj_is_burning` (L1) | `drop_upon_death` (bones.c:283); `in_container` (pickup.c:2626) |
+| `obj_is_burning` (L1) | `in_container` (pickup.c:2626) |
 | `obj_merge_light_sources` (L1) | `use_candle` (apply.c:1460); `merged` (invent.c:852) |
 | `obj_sheds_light` (L1) | `throwit` (dothrow.c:1843); `dealloc_obj` (mkobj.c:2777); `splitobj` (mkobj.c:500); `return_from_mtoss` (mthrowu.c:959); `mpickobj` (steal.c:647) |
 | `obj_split_light_source` (L1) | `splitobj` (mkobj.c:501) |
@@ -370,13 +370,13 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** `obj_here`, `opentin`, `start_tin`, `tin_ok`, `tinnable`, `use_up_tin`, `vomit` (E2); `retouch_equipment`, `retouch_object`, `touch_artifact` (A1).
 
-- [ ] What raises `u.uenpeak` (eat.c:1113) calls `raise_uenpeak` (experience.rs); the same in A2 for artifact.c:1344.
-- [ ] `eatcorpse` whole: age, rot, `cprefx` and `cpostfx`, cannibals, intrinsics by `givit` and `temp_givit`.
-- [ ] Choking and "Continue eating?"; the warnings before a dangerous meal; conducts and vegetarian roles.
-- [ ] Rings, amulets, coins and other odd food for a form that eats them. `doeat`'s rn2(10) of a rustproofed meal and rn2(7) of old food; the rn2(20) of `choke` and of `eatcorpse`.
-- [ ] Replay the card's scenes, each random number included.
-- [ ] `floorfood` generalises `ask_offering` and `answer_offer` of `offer.rs`: no second copy. `still_chewing` of the iron bars stays a marker with its owner.
-- [ ] `is_edible` is a public function of the engine; `eat_ok` of `crates/nethacked-agent/src/filters.rs` reads it, so `arms.rs` lets a form eat what C lets it. `offer_ok` is there already: no second copy.
+- [x] What raises `u.uenpeak` (eat.c:1113) calls `raise_uenpeak` (experience.rs); the same in A2 for artifact.c:1344.
+- [x] `eatcorpse` whole: age, rot, `cprefx` and `cpostfx`, cannibals, intrinsics by `givit` and `temp_givit`.
+- [x] Choking and "Continue eating?"; the warnings before a dangerous meal; conducts and vegetarian roles.
+- [x] Rings, amulets, coins and other odd food for a form that eats them. `doeat`'s rn2(10) of a rustproofed meal and rn2(7) of old food; the rn2(20) of `choke` and of `eatcorpse`.
+- [x] Replay the card's scenes, each random number included.
+- [x] `floorfood` generalises `ask_offering` and `answer_offer` of `offer.rs`: no second copy. `still_chewing` of the iron bars stays a marker with its owner.
+- [x] `is_edible` is a public function of the engine; `eat_ok` of `crates/nethacked-agent/src/filters.rs` reads it, so `arms.rs` lets a form eat what C lets it. `offer_ok` is there already: no second copy.
 
 ### Task E2: Tins, eggs, being sick (Opus, lane `food`, after E1)
 
@@ -384,9 +384,9 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** none.
 
-- [ ] The tin as an occupation with C's turns by tool, its kinds of preparation, traps and rot; the tinning kit.
-- [ ] Eggs laid, touched, hatched by their timer; vomiting and its warnings.
-- [ ] Replay the card's scenes, each random number included.
+- [x] The tin as an occupation with C's turns by tool, its kinds of preparation, traps and rot; the tinning kit.
+- [x] Eggs laid, touched, hatched by their timer; vomiting and its warnings.
+- [x] Replay the card's scenes, each random number included.
 
 ### Task L1: Lamps, candles, oil (Opus, lane `light`)
 
@@ -394,14 +394,14 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** `resists_blnd_by_arti` (A1).
 
-- [ ] Fuel: `begin_burn`, `burn_object` with every warning, lamps, candles, the candelabrum and burning oil; a light moves, splits and merges with its object.
-- [ ] Light goes out under water and in an engulfer; the camera and a flash that hits a monster.
-- [ ] Replay the card's scenes, each random number included.
-- [ ] `begin_burn` and the ported `end_burn` replace `begin_artifact_light`, `end_artifact_light` and every direct write of `obj.lamplit` that stands for them (use_lamp, use_candelabrum, attach_candles, the cursed charging).
-- [ ] An artifact light (Sunsword, gold dragon scales worn) shines as far as `arti_light_radius` says, in `lamp_light` (sight/recalc.rs) too.
-- [ ] The engine has no list of light sources: `obj_split_light_source` and `obj_merge_light_sources` only set `lamplit` and make the view stale. L1 also ports the FLASHED_LIGHT branch of `bhit` and its transient light of a thrown lit object.
-- [ ] The camera also hits: its branch of `hmon_hitmon_misc_obj`. L1 owns that branch; A1 edits `hmon_hitmon_weapon_melee` in uhitm/weapon_hit.rs.
-- [ ] `identify/by_quaff.rs` belongs to lane `scrolls`: `peffect_oil` lives in a file of lane `light`, and L1 changes only the POT_OIL arm.
+- [x] Fuel: `begin_burn`, `burn_object` with every warning, lamps, candles, the candelabrum and burning oil; a light moves, splits and merges with its object.
+- [x] Light goes out under water and in an engulfer; the camera and a flash that hits a monster.
+- [x] Replay the card's scenes, each random number included.
+- [x] `begin_burn` and the ported `end_burn` replace `begin_artifact_light`, `end_artifact_light` and every direct write of `obj.lamplit` that stands for them (use_lamp, use_candelabrum, attach_candles, the cursed charging).
+- [x] An artifact light (Sunsword, gold dragon scales worn) shines as far as `arti_light_radius` says, in `lamp_light` (sight/recalc.rs) too.
+- [x] The engine has no list of light sources: `obj_split_light_source` and `obj_merge_light_sources` only set `lamplit` and make the view stale. L1 also ports the FLASHED_LIGHT branch of `bhit` and its transient light of a thrown lit object.
+- [x] The camera also hits: its branch of `hmon_hitmon_misc_obj`. L1 owns that branch; A1 edits `hmon_hitmon_weapon_melee` in uhitm/weapon_hit.rs.
+- [x] `identify/by_quaff.rs` belongs to lane `scrolls`: `peffect_oil` lives in a file of lane `light`, and L1 changes only the POT_OIL arm.
 
 ### Task K1: The digging ray (Opus, lane `light`, after L1)
 
@@ -409,8 +409,8 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** none.
 
-- [ ] A wand of digging and the spell of dig: walls, doors, trees and rock, and those that cannot be dug; a hole in the floor; the rock that falls from the ceiling, also when she zaps down on stairs; the pit beside her pit and its flow; the watch, and the shopkeeper's doors and walls. It joins `zap_dig_engulfed` (engulf/zapped.rs), called by `zap_ray` (actions/wand/weffects.rs).
-- [ ] Replay the card's scenes, each random number included.
+- [x] A wand of digging and the spell of dig: walls, doors, trees and rock, and those that cannot be dug; a hole in the floor; the rock that falls from the ceiling, also when she zaps down on stairs; the pit beside her pit and its flow; the watch, and the shopkeeper's doors and walls. It joins `zap_dig_engulfed` (engulf/zapped.rs), called by `zap_ray` (actions/wand/weffects.rs).
+- [x] Replay the card's scenes, each random number included.
 
 ### Task A1: Artifacts in a fight (Opus, lane `arti`)
 
@@ -430,7 +430,7 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Ports** artifact.c: `disp_artifact_discoveries`, `invoke_ok`, `doinvoke`, `nothing_special`, `invoke_taming`, `invoke_healing`, `invoke_energy_boost`, `invoke_untrap`, `invoke_charge_obj`, `invoke_create_portal`, `invoke_create_ammo`, `invoke_banish`, `invoke_fling_poison`, `invoke_storm_spell`, `invoke_blinding_ray`, `arti_invoke_cost_pw`, `arti_invoke_cost`, `arti_invoke`, `finesse_ahriman`, `artifact_has_invprop`; makemon.c: `summon_furies`; mplayer.c: `mplayer_talk`.
 
-**Calls into other lanes:** `do_blinding_ray` (L1); `use_crystal_ball` (D1).
+**Calls into other lanes:** none.
 
 - [ ] `#invoke` with each power, its cost and its wait; the crystal ball's artifact and the rest through the same way.
 - [ ] The furies, also from a helm of opposite alignment, and the talk of hostile player monsters in the endgame.
@@ -442,11 +442,11 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** none.
 
-- [ ] The scrolls and potions that are still short of C, blessed, cursed and confused.
-- [ ] Genocide by species and by class, reverse genocide, shapechangers and eggs of the dead kind; the hero who kills her own kind.
-- [ ] Replay the card's scenes, each random number included.
-- [ ] `endpages.rs` of the frontends calls the engine's `list_genocided`: no second count.
-- [ ] `create_particular` and its two helpers are debug mode's and stay with M8.
+- [x] The scrolls and potions that are still short of C, blessed, cursed and confused.
+- [x] Genocide by species and by class, reverse genocide, shapechangers and eggs of the dead kind; the hero who kills her own kind.
+- [x] Replay the card's scenes, each random number included.
+- [x] `endpages.rs` of the frontends calls the engine's `list_genocided`: no second count.
+- [x] `create_particular` and its two helpers are debug mode's and stay with M8.
 
 ### Task D1: Detection and the crystal ball (Opus, lane `scrolls`, after D2)
 
@@ -454,10 +454,10 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** none.
 
-- [ ] Gold, food, objects, monsters, traps and furniture as C maps them, and what stays on the map after.
-- [ ] The crystal ball; `#terrain`.
-- [ ] Replay the card's scenes, each random number included.
-- [ ] C's `trap_description` calls `trapped_chest_at` and `trapped_door_at`, and they draw: both `trap_lookat` (the engine's `pager/terrain.rs`, the agent's `look.rs`) become one that takes `&mut`. `doidtrap` stays with M8.
+- [x] Gold, food, objects, monsters, traps and furniture as C maps them, and what stays on the map after.
+- [x] The crystal ball; `#terrain`.
+- [x] Replay the card's scenes, each random number included.
+- [x] C's `trap_description` calls `trapped_chest_at` and `trapped_door_at`, and they draw: both `trap_lookat` (the engine's `pager/terrain.rs`, the agent's `look.rs`) become one that takes `&mut`. `doidtrap` stays with M8.
 
 **Gate 1:** the whole check, the review of wave 1, `feat/m7` pushed.
 

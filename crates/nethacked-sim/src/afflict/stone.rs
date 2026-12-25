@@ -172,7 +172,9 @@ impl SimulationWorld {
                     self.place_object_with(obj, at, events);
                 }
             } else {
-                // not modelled: end_burn of a lit object (light sources, M7)
+                if self.arena.items[obj].obj.lamplit {
+                    self.end_burn(obj, true);
+                }
                 oldminvent.push(obj);
             }
         }

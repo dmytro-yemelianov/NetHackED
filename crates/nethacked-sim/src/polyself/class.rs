@@ -66,7 +66,7 @@ impl SimulationWorld {
 /// letter or a class's description tells, or the species that is named; the
 /// class of a species is the caller's to look up.
 // C: mondata.c name_to_monclass
-pub(super) fn name_to_monclass(in_str: &str) -> (Option<char>, Option<M>) {
+pub(crate) fn name_to_monclass(in_str: &str) -> (Option<char>, Option<M>) {
     /// What must not match a part of a description.
     const FALSE: [&str; 5] = ["an", "the", "or", "other", "or other"];
     /// C's `truematch[]` of classes; "long worm" is a species.

@@ -2,8 +2,9 @@
 //! state of knowledge. The English is C's, branch by branch; the rows that
 //! `tests/oracle/traces/names-pack.trace` shows are the trace's.
 use nethacked_i18n::objnam::{
-    doname, doname2, doname_vague_quan, erosion_matters, fruitname, obj_typename, simple_typename,
-    the_unique_obj, xname, Damageable, MonView, ObjKind, ObjView, TypeView, WornPhrase,
+    apron_text, doname, doname2, doname_vague_quan, erosion_matters, fruitname, obj_typename,
+    simple_typename, the_unique_obj, tshirt_text, xname, Damageable, MonView, ObjKind, ObjView,
+    TypeView, WornPhrase,
 };
 use nethacked_types::{Buc, ItemClass as C, Locale};
 
@@ -947,15 +948,17 @@ fn garments_and_wrappers_are_read_once_the_game_is_over() {
     };
     // rows 0 and 1 of shirt_msgs[70], row 0 of apron_msgs[10]
     let mut shirt = over(ObjKind::TShirt, C::Armor, "T-shirt", 71, 0);
+    shirt.written = tshirt_text(71).into();
     let text = "T-shirt with text \"Is that Mjollnir in your pocket or are you \
                 just happy to see me?\"";
     assert_eq!(en(&shirt), text);
-    shirt.o_id = 70;
+    (shirt.o_id, shirt.written) = (70, tshirt_text(70).into());
     let text = "T-shirt with text \"I explored the Dungeons of Doom and all I got \
                 was this lousy T-shirt!\"";
     assert_eq!(en(&shirt), text);
     let mut smock = over(ObjKind::AlchemySmock, C::Armor, "alchemy smock", 10, 0);
     (smock.oname, smock.quan) = (Some("Bob".into()), 2);
+    smock.written = apron_text(10).into();
     let text = "alchemy smocks with text \"Kiss the cook\" named Bob";
     assert_eq!(en(&smock), text);
     let text = "алхімічний фартух з написом «Kiss the cook» на ім'я Bob";
@@ -964,6 +967,11 @@ fn garments_and_wrappers_are_read_once_the_game_is_over() {
     let bar = |spe| over(ObjKind::CandyBar, C::Food, "candy bar", 1, spe);
     assert_eq!(en(&bar(1)), "candy bar labeled \"Apollo\"");
     assert_eq!(en(&bar(0)), "candy bar");
+    // hawaiian_motifs[16] by o_id ^ ubirthday, 5 ^ 6 = 3
+    let mut hawaiian = over(ObjKind::HawaiianShirt, C::Armor, "Hawaiian shirt", 5, 0);
+    hawaiian.ubirthday = 6;
+    let text = "Hawaiian shirt with a bird of paradise motif";
+    assert_eq!(en(&hawaiian), text);
     // before the end, and for an object without a number
     shirt.gameover = false;
     assert_eq!(en(&shirt), "T-shirt");

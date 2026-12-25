@@ -34,6 +34,9 @@ impl SimulationWorld {
             return; // no further effect
         }
         self.dip_fate(obj, er, events);
+        if self.wish_is_asked() {
+            return; // the fountain dries up after the wish
+        }
         let here = self.hero_coord();
         self.dryup(here, true, events);
     }

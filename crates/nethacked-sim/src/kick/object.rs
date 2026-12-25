@@ -55,8 +55,7 @@ impl SimulationWorld {
     }
 
     /// C `really_kick_object(x, y)`: false when the kick hurts her.
-    // not modelled: poly_when_stoned (M7); snuff_candle, for the engine's candles do not
-    // burn in flight (M7)
+    // not modelled: poly_when_stoned (M7)
     // C: dokick.c really_kick_object
     fn really_kick_object(
         &mut self,
@@ -308,6 +307,7 @@ impl SimulationWorld {
             say(events, &line);
         }
         self.obj_extract_self(k.obj);
+        self.snuff_candle(k.obj, events);
         if let Some(end) = self.kicked_flies(k.obj, direction(k.dir), k.range, events) {
             self.kicked_ends(&k, end, gold, events);
         }
