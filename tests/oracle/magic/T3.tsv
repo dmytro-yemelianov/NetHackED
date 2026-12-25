@@ -1,4 +1,4 @@
-t3-bell	differs Draw	0
+t3-bell	whole	1
 t3-bell-cursed-nymph	differs Draw	0
 t3-bell-cursed-quiet	differs Draw	0
 t3-bell-nymph-1	differs Draw	0
@@ -9,19 +9,19 @@ t3-bell-opening	whole	1
 t3-bell-opening-blessed	whole	1
 t3-bell-opening-cursed	differs Square	0
 t3-bell-opening-ring	whole	1
-t3-bell-wake	differs Draw	0
-t3-book-0	differs Draw	0
-t3-book-1	differs Draw	0
-t3-book-2	differs Draw	0
-t3-book-3	differs Draw	0
-t3-book-4	differs Draw	0
-t3-book-5	differs Draw	0
-t3-book-blind	differs Draw	0
-t3-book-dead	differs Draw	0
-t3-book-dead-deaf	differs Draw	0
-t3-book-dead-deaf-blind	differs Draw	0
-t3-book-dead-hallu	differs Draw	0
-t3-book-dull	differs Draw	0
+t3-bell-wake	whole	1
+t3-book-0	stub flip_through_book	0
+t3-book-1	stub flip_through_book	0
+t3-book-2	stub flip_through_book	0
+t3-book-3	stub flip_through_book	0
+t3-book-4	stub flip_through_book	0
+t3-book-5	stub flip_through_book	0
+t3-book-blind	stub flip_through_book	0
+t3-book-dead	stub flip_through_book	0
+t3-book-dead-deaf	stub flip_through_book	0
+t3-book-dead-deaf-blind	stub flip_through_book	0
+t3-book-dead-hallu	stub flip_through_book	0
+t3-book-dull	stub flip_through_book	0
 t3-brains-1	differs Draw	0
 t3-brains-2	differs Draw	0
 t3-cannibal-human	whole	1
@@ -33,68 +33,68 @@ t3-glass-lenses	whole	1
 t3-glass-plate-monster	differs Draw	0
 t3-glass-plate-wall	differs Draw	0
 t3-glass-strike	differs Draw	0
-t3-horn-blessed-blind	differs Draw	0
-t3-horn-blessed-confused	differs Draw	0
-t3-horn-blessed-deaf	differs Draw	0
-t3-horn-blessed-hallu	differs Draw	0
-t3-horn-blessed-sick	differs Draw	0
-t3-horn-blessed-stunned	differs Draw	0
-t3-horn-blessed-vomiting	differs Draw	0
-t3-horn-blind	differs Draw	0
-t3-horn-confused	differs Draw	0
-t3-horn-cured	differs Draw	0
-t3-horn-cursed-blind	differs Draw	0
-t3-horn-cursed-confused	differs Draw	0
-t3-horn-cursed-confused-hallu	differs Draw	0
-t3-horn-cursed-deaf	differs Draw	0
-t3-horn-cursed-hallu	differs Draw	0
-t3-horn-cursed-sick	differs Draw	0
-t3-horn-cursed-stunned	differs Draw	0
-t3-horn-cursed-vomit	differs Draw	0
-t3-horn-deaf	differs Draw	0
-t3-horn-hallu	differs Draw	0
-t3-horn-many	differs Draw	0
-t3-horn-nothing	differs Draw	0
-t3-horn-sick	differs Draw	0
-t3-horn-stunned	differs Draw	0
-t3-horn-vomiting	differs Draw	0
-t3-jelly-cancel	differs Message	0
-t3-jelly-egg	differs Draw	0
-t3-jelly-egg-blessed	differs Draw	0
-t3-jelly-egg-cursed	differs Draw	0
-t3-jelly-egg-generic	differs Draw	0
-t3-jelly-egg-other	differs Draw	0
-t3-jelly-egg-other-cursed	differs Draw	0
-t3-jelly-egg-queen	differs Draw	0
-t3-jelly-not-egg	differs Message	0
-t3-jelly-rub-egg	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-rub-egg-blessed	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-rub-egg-cursed	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-rub-egg-generic	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-rub-egg-other	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-rub-egg-other-cursed	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-rub-egg-queen	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-rub-not-egg	unplayed command 0: key "#" ["ext rub", "yn a", "yn b"] has no action in replay_turns
-t3-jelly-stack	differs Draw	0
-t3-jelly-stack-cancel	differs Draw	0
-t3-pie	differs Draw	0
-t3-pie-blind	differs Draw	0
-t3-pie-blindfold	differs Draw	1
+t3-horn-blessed-blind	stub use_unicorn_horn	0
+t3-horn-blessed-confused	stub use_unicorn_horn	0
+t3-horn-blessed-deaf	stub use_unicorn_horn	0
+t3-horn-blessed-hallu	stub use_unicorn_horn	0
+t3-horn-blessed-sick	stub use_unicorn_horn	0
+t3-horn-blessed-stunned	stub use_unicorn_horn	0
+t3-horn-blessed-vomiting	stub use_unicorn_horn	0
+t3-horn-blind	stub use_unicorn_horn	0
+t3-horn-confused	stub use_unicorn_horn	0
+t3-horn-cured	stub use_unicorn_horn	0
+t3-horn-cursed-blind	stub use_unicorn_horn	0
+t3-horn-cursed-confused	stub use_unicorn_horn	0
+t3-horn-cursed-confused-hallu	stub use_unicorn_horn	0
+t3-horn-cursed-deaf	stub use_unicorn_horn	0
+t3-horn-cursed-hallu	stub use_unicorn_horn	0
+t3-horn-cursed-sick	stub use_unicorn_horn	0
+t3-horn-cursed-stunned	stub use_unicorn_horn	0
+t3-horn-cursed-vomit	stub use_unicorn_horn	0
+t3-horn-deaf	stub use_unicorn_horn	0
+t3-horn-hallu	stub use_unicorn_horn	0
+t3-horn-many	stub use_unicorn_horn	0
+t3-horn-nothing	stub use_unicorn_horn	0
+t3-horn-sick	stub use_unicorn_horn	0
+t3-horn-stunned	stub use_unicorn_horn	0
+t3-horn-vomiting	stub use_unicorn_horn	0
+t3-jelly-cancel	stub use_royal_jelly	0
+t3-jelly-egg	stub use_royal_jelly	0
+t3-jelly-egg-blessed	stub use_royal_jelly	0
+t3-jelly-egg-cursed	stub use_royal_jelly	0
+t3-jelly-egg-generic	stub use_royal_jelly	0
+t3-jelly-egg-other	stub use_royal_jelly	0
+t3-jelly-egg-other-cursed	stub use_royal_jelly	0
+t3-jelly-egg-queen	stub use_royal_jelly	0
+t3-jelly-not-egg	stub use_royal_jelly	0
+t3-jelly-rub-egg	differs Draw	0
+t3-jelly-rub-egg-blessed	differs Draw	0
+t3-jelly-rub-egg-cursed	differs Draw	0
+t3-jelly-rub-egg-generic	differs Draw	0
+t3-jelly-rub-egg-other	differs Draw	0
+t3-jelly-rub-egg-other-cursed	differs Draw	0
+t3-jelly-rub-egg-queen	differs Draw	0
+t3-jelly-rub-not-egg	differs Message	0
+t3-jelly-stack	stub use_royal_jelly	0
+t3-jelly-stack-cancel	stub use_royal_jelly	0
+t3-pie	stub use_cream_pie	0
+t3-pie-blind	stub use_cream_pie	0
+t3-pie-blindfold	stub use_cream_pie	1
 t3-pie-hands	whole	1
-t3-pie-split	differs Draw	0
-t3-pie-twice	differs Draw	0
-t3-plenty-1	differs Draw	0
-t3-plenty-2	differs Draw	0
-t3-plenty-3	differs Draw	0
-t3-plenty-4	differs Draw	0
-t3-plenty-5	differs Draw	0
-t3-plenty-6	differs Draw	0
-t3-plenty-7	differs Draw	0
-t3-plenty-8	differs Draw	0
-t3-plenty-blessed	differs Draw	0
-t3-plenty-cursed	differs Draw	0
-t3-plenty-empty	differs Draw	0
-t3-plenty-potion	differs Draw	0
+t3-pie-split	stub use_cream_pie	0
+t3-pie-twice	stub use_cream_pie	0
+t3-plenty-1	differs Message	0
+t3-plenty-2	differs Message	0
+t3-plenty-3	differs Message	0
+t3-plenty-4	differs Message	0
+t3-plenty-5	differs Message	0
+t3-plenty-6	differs Message	0
+t3-plenty-7	differs Message	0
+t3-plenty-8	differs Message	0
+t3-plenty-blessed	differs Message	0
+t3-plenty-cursed	differs Message	0
+t3-plenty-empty	whole	1
+t3-plenty-potion	differs Message	0
 t3-read-card	differs Draw	0
 t3-read-card-blind	differs Draw	0
 t3-read-cookie	differs Draw	0

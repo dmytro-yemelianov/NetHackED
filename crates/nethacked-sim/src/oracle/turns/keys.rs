@@ -81,7 +81,9 @@ pub(super) enum Command {
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 10] = [
+    const TAKES_ONE: [&str; 12] = [
+        "ext ride",
+        "ext rub",
         "ext wizcast",
         "key Z",
         "key d",

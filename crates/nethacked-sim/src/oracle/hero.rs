@@ -257,6 +257,7 @@ fn all_nums() -> impl Iterator<Item = &'static (&'static str, Get, Set)> {
         .chain(NUMS2.iter())
         .chain(super::shop_state::NUMS3.iter())
         .chain(hero_magic::NUMS4.iter())
+        .chain(super::hero_forms::NUMS5.iter())
 }
 
 fn is_known(key: &str) -> bool {
@@ -267,6 +268,7 @@ fn is_known(key: &str) -> bool {
         || super::hero_state::HELD.contains(&key)
         || hero_magic::LISTS.contains(&key)
         || key == hero_magic::ADVANCED
+        || key == super::hero_forms::TRAPINFO
         || ["track", "pack"].contains(&key)
 }
 
@@ -447,7 +449,7 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             "qcompleted",
         ]
         .contains(field)
-            || hero_magic::NUMS4.iter().any(|n| n.0 == *field);
+            || hero_magic::added(field);
         if new && !want.contains_key(*field) {
             continue;
         }

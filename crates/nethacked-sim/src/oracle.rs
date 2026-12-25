@@ -15,6 +15,7 @@ mod choice;
 mod compare;
 mod endgame;
 mod hero;
+mod hero_forms;
 mod hero_magic;
 mod hero_state;
 pub mod isaac64;
