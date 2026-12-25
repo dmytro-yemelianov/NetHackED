@@ -21,6 +21,8 @@ Usage:
   that name (`M7A batch ...`), or has none and it started between the two refs' commits. A repair or meet
   card (its title says repair, meet, review or findings; or it ports no C and a finding says it fixed it)
   is priced per closed finding, a finding counting when the commit its status names lies between the refs.
+- With --plan: per review of the milestone (the GR sections of docs/findings.md at HEAD), its findings by
+  severity and, with --subagents, its dollars and dollars per finding (gate_reviews.py).
 """
 
 import argparse
@@ -459,8 +461,11 @@ def main():
     st = stamps_section(root)
     if st:
         print(st)
+    gr = sibling("gate_reviews")
     if a.plan:
         rows = sibling("pipeline_metrics").collect(a.subagents, main=False) if a.subagents else None
+        findings = show(root, a.head, "docs/findings.md")
+        print(gr.reviews_section(findings, milestone_of(a.plan), rows))
         print(outcome_section(root, a.plan, a.subagents, a.prev, a.head, rows))
 
 

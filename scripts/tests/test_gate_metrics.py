@@ -12,6 +12,24 @@ REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("gate_metrics", REPO / "scripts" / "plan" / "gate_metrics.py")
 gm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gm)
+gr = gm.sibling("gate_reviews")
+
+FINDINGS = """\
+## Gate 1 review of M7a (GR28)
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR28-1 | a.rs | x | high | fixed (Y1, abc) |
+| GR28-2 | a.rs | x | medium (in part) | fixed (Y1, abc) |
+
+## Final review of M7a (GR29)
+
+| GR29-1 | a.rs | x | low | fixed (Y3, abc) |
+
+## Gate 1 review of M7b (GR30)
+
+| GR30-1 | a.rs | x | high | open |
+"""
 
 BEFORE_A = """\
 #[test]
@@ -266,6 +284,19 @@ class GateMetrics(unittest.TestCase):
         (Path(r) / "docs" / "findings.md").write_text(
             f"| F1 | a | b | c | port | fixed (Y1, {old}) |\n| F2 | a | b | c | port | fixed (Y1, {new}) |\n")
         self.assertEqual(gm.closed_findings(r, "gate-1", "main")["Y1"], ["F2"])
+
+    def test_reviews_of_the_milestone_with_dollars_per_finding(self):
+        rows = [{"desc": "m7a-gate1-review: find:a", "dollars": 3.0},
+                {"desc": "m7a-gate1-review: verify:a", "dollars": 1.0},
+                {"desc": "m7a-final-review: find:a", "dollars": 5.0},
+                {"desc": "m7a-plan-review: find:a", "dollars": 9.0}]
+        out = gr.reviews_section(FINDINGS, "m7a", rows)
+        self.assertIn("| gate1 (GR28) | 2 | 1 | 1 | 0 | 0 | 2 | 4.0 | 2.00 |", out)
+        self.assertIn("| final (GR29) | 1 | 0 | 0 | 1 | 0 | 1 | 5.0 | 5.00 |", out)
+        self.assertIn("| total | 3 | 1 | 1 | 1 | 0 | 3 | 9.0 | 3.00 |", out)
+        self.assertIn("- gate1 (GR28) caught high: GR28-1; medium: GR28-2", out)
+        self.assertNotIn("GR30", out)
+        self.assertIn("| n/a | n/a |", gr.reviews_section(FINDINGS, "m7a", None))
 
 
 if __name__ == "__main__":
