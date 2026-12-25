@@ -12,7 +12,7 @@ r-pick-again	unplayed command 0: no key
 r-pick-all	unplayed command 0: no key
 r-pick-all-2	unplayed command 0: no key
 r-pick-ynaq-a	unplayed command 0: no key
-r-priest-curses	differs Message	0
+r-priest-curses	whole	2
 r-random-1	whole	0
 r-random-2	whole	0
 r-random-3	whole	0

@@ -79,17 +79,19 @@ fn script(name: &str) -> Vec<String> {
     script.lines().map(|l| l.trim().to_string()).collect()
 }
 
-/// The scenario's file `ext`; "" if there is none.
+/// The scenario's file `ext`; "" if there is none. A trace's name may end in the number of
+/// a run, which its scenario's does not.
 fn scenario(name: &str, ext: &str) -> String {
     let scripts = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/oracle/scenarios"
     );
-    let stem = match name.rsplit_once('-') {
-        Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
-        _ => name,
+    let read = |stem: &str| std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).ok();
+    let run_of = || match name.rsplit_once('-') {
+        Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => read(stem),
+        _ => None,
     };
-    std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).unwrap_or_default()
+    read(name).or_else(run_of).unwrap_or_default()
 }
 
 /// `gl.lastinvnr`, which no line tells: the letter of the last object that
@@ -122,10 +124,13 @@ fn saddle_letter(name: &str, w: &mut SimulationWorld) {
 }
 
 /// The types of what she carries, known without the exercise C gave before
-/// the log.
+/// the log, and her artifacts, which ^I discovers too.
 // C: invent.c fully_identify_obj
 fn discover_pack(w: &mut SimulationWorld) {
     for id in w.invent() {
+        if w.arena.items[id].artifact_id.is_some() {
+            w.fully_identify_obj(id);
+        }
         if let Some(kind) = w.otyp(id) {
             w.discover_object(kind, true, true, false);
         }

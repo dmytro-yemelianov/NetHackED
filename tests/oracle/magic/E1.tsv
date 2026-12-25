@@ -5,7 +5,7 @@ ea-acidres-3	differs Draw	0
 ea-amulet-esp	differs Draw	0
 ea-amulet-sleep	differs Draw	0
 ea-amulet-unchanging	differs Draw	0
-ea-apple	differs Message	0
+ea-apple	whole	13
 ea-apple-cursed	differs Draw	0
 ea-banana	whole	13
 ea-bat	differs Draw	0

@@ -2,6 +2,7 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, RunMode};
+use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_data::{ItemKindId, WornMask};
 use nethacked_types::{Coord, Direction, RingHand, Tile, COLNO, ROWNO};
 
@@ -149,7 +150,7 @@ fn action_of(
         "." => ActionAst::Wait,
         ">" => ActionAst::Descend,
         "<" => ActionAst::Ascend,
-        "," => ActionAst::PickUp,
+        "," => pick_up(answers, world),
         // C `doddrop`: her coins alone from its menu are `d` and `$`
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
@@ -182,6 +183,29 @@ fn eats_here(answers: &[&str], world: &SimulationWorld) -> bool {
         Some(&"yn y") | Some(&"yn n") | Some(&"yn q") => here,
         Some(&"yn $") => true,
         _ => answers.is_empty(),
+    }
+}
+
+/// `,`, with the letters of its menu if C showed one, which go by the classes' order
+/// (`sortloot`).
+// C: pickup.c query_objlist
+fn pick_up(answers: &[&str], world: &SimulationWorld) -> ActionAst {
+    let Some(letters) = answers.iter().find_map(|a| a.strip_prefix("pick ")) else {
+        return ActionAst::PickUp;
+    };
+    let pile = world.arena.items_at_floor(world.hero_coord());
+    let mut rows: Vec<usize> = (0..pile.len()).collect();
+    let place = |&i: &usize| {
+        let class = world.arena.items[pile[i]].class;
+        DEF_INV_ORDER.iter().position(|d| *d == class)
+    };
+    rows.sort_by_key(place);
+    let picked = rows
+        .iter()
+        .zip('a'..='z')
+        .filter(|(_, l)| letters.contains(*l));
+    ActionAst::PickUpSome {
+        picks: picked.map(|(&i, _)| (i, 0)).collect(),
     }
 }
 
