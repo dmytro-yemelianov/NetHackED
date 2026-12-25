@@ -70,6 +70,7 @@ mod gr20_engine_tests;
 mod gr23_engine_tests;
 mod gr26_tests;
 mod gr2_unicorn_tests;
+mod gr32_tests;
 mod gr3_kill_line_tests;
 mod growth_tests;
 mod hard_book_tests;

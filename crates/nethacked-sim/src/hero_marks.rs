@@ -28,7 +28,8 @@ pub struct HeroMarks {
     /// C `context.snickersnee_turn`: the turn Snickersnee last struck from
     /// a distance.
     pub snickersnee_turn: i64,
-    /// C `gt.trapinfo`.
+    /// C `gt.trapinfo`, which C does not save: a load clears it unless the
+    /// world waits in the middle of the setting (`restore_marks`).
     pub trapinfo: TrapInfo,
     /// C `gh.hero_seq`: `moves * 8 + n` for her n'th move of the turn. Not
     /// saved: a load computes it (restore.c).

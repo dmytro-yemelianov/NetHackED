@@ -10,6 +10,7 @@ use nethacked_i18n::{Messages, RiderLine};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::monmove::flags::nodiag;
 use crate::steed::Dismount;
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
@@ -44,8 +45,11 @@ impl SimulationWorld {
             }
             let dex = self.acurr(Attr::Dex).max(0) as u32;
             if self.rn2(10 + dex) == 0 {
-                // not modelled: a grid bug keeps its way (`NODIAG`, M7)
-                let (dx, dy) = self.confdir().delta();
+                // a grid bug keeps its way
+                let (dx, dy) = match self.youmonst_data().is_some_and(nodiag) {
+                    true => (self.plight.udx.into(), self.plight.udy.into()),
+                    false => self.confdir().delta(),
+                };
                 let to = (here.x as isize + dx, here.y as isize + dy);
                 // only if that is not back where this move started
                 let u0 = self.plight.u0();

@@ -1,7 +1,7 @@
 //! A hero who steals in the form of a thief (C uhitm.c `steal_it`,
 //! `theft_petrifies`).
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::touch_petrifies;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::monnam::monnam_cap;
@@ -11,6 +11,16 @@ use nethacked_types::{Attack, ItemClass};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
+
+/// What became of one object of `steal_it`.
+enum Theft {
+    /// She has it.
+    Held,
+    /// It fell, or is no more: C goes on, and leaves the gold where it is.
+    NotHeld,
+    /// She cannot steal any more.
+    Over,
+}
 
 impl SimulationWorld {
     /// C `theft_petrifies(otmp)`: the corpse she stole turned her to stone;
@@ -50,13 +60,17 @@ impl SimulationWorld {
         if ustealo.is_some() {
             self.steal_line(mdef, events); // we will be taking everything
         }
-        while self.hero.upolyd() {
-            // gold is not stolen, so that steal-item isn't a superset of
-            // steal-gold; C keeps the armor for the last
-            let gold = self.findgold(mdef);
-            let left = self.minvent(mdef).into_iter();
-            let mut left = left.filter(|o| Some(*o) != gold);
-            let Some(otmp) = left.clone().find(|o| Some(*o) != ustealo).or(left.next()) else {
+        // gold is not stolen, so that steal-item isn't a superset of
+        // steal-gold; but C takes it out only here and after what she holds
+        let mut skip_gold = true;
+        while self.hero.upolyd() && self.ending.game.is_none() {
+            let gold = self.findgold(mdef).filter(|_| skip_gold);
+            let pack = self.minvent(mdef);
+            let armor = ustealo.filter(|o| pack.contains(o));
+            let mut left = pack.into_iter();
+            // C keeps the armor for the last
+            let next = left.find(|o| ![gold, ustealo].contains(&Some(*o)));
+            let Some(otmp) = next.or(armor) else {
                 break;
             };
             if let Some(gold) = gold {
@@ -64,8 +78,10 @@ impl SimulationWorld {
                 self.obj_extract_self(gold);
                 self.mpickobj(mdef, gold, events);
             }
-            if !self.steal_one(mdef, otmp, ustealo, events) || ustealo.is_none() {
-                break;
+            match self.steal_one(mdef, otmp, ustealo, events) {
+                Theft::Held if ustealo.is_some() => skip_gold = true,
+                Theft::NotHeld => skip_gold = false,
+                Theft::Held | Theft::Over => break, // only taking one item
             }
         }
     }
@@ -85,7 +101,7 @@ impl SimulationWorld {
         say(events, &line);
     }
 
-    /// One object of `steal_it`. Whether she may go on stealing.
+    /// One object of `steal_it`.
     // C: part of uhitm.c steal_it
     fn steal_one(
         &mut self,
@@ -93,7 +109,7 @@ impl SimulationWorld {
         otmp: ItemId,
         ustealo: Option<ItemId>,
         events: &mut Vec<GameEvent>,
-    ) -> bool {
+    ) -> Theft {
         let wielded = self.arena.actors[mdef].mon.mw == Some(otmp);
         let gloves = self.which_armor(mdef, WornMask::W_ARMG) == Some(otmp);
         // this would take place when doname() formats the object for the
@@ -118,19 +134,27 @@ impl SimulationWorld {
         let steal = Messages::you_steal(self.locale);
         let held = self.hold_another_object(otmp, Some(dropped), Some(steal), events);
         // might have dropped otmp, and it might have broken or left level
-        let Some(otmp) = held.filter(|o| self.arena.items.contains_key(*o)) else {
-            return true;
+        let Some(otmp) = held else {
+            return Theft::NotHeld;
         };
+        let Some(item) = self.arena.items.get(otmp) else {
+            return Theft::Held; // coins, in the purse now
+        };
+        if item.location != ItemLocation::CarriedBy(self.player_id) {
+            return Theft::NotHeld;
+        }
         if self.theft_petrifies(otmp, events) {
-            return false; // stop thieving even though hero survived
+            return Theft::Over; // stop thieving even though hero survived
         }
         // more take-away handling, after theft message
         if wielded {
             self.possibly_unwield(mdef, false, events);
         } else if gloves {
             self.mselftouch(mdef, None, true, events);
-            return !self.deadmonster(mdef); // it's now a statue
+            if self.deadmonster(mdef) {
+                return Theft::Over; // it's now a statue
+            }
         }
-        true
+        Theft::Held
     }
 }

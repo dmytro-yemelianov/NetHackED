@@ -24,6 +24,26 @@ impl SimulationWorld {
         }
     }
 
+    /// Does `f` to the monster `m_id`, on its way to another level, as an
+    /// actor off the map: C goes on with the struct that `migrating_mons` has.
+    // C: part of uhitm.c hmon_hitmon
+    pub(super) fn with_migrant(&mut self, m_id: u32, f: impl FnOnce(&mut Self, ActorId)) {
+        let place = |w: &Self| w.migrating.iter().position(|m| m.actor.mon.m_id == m_id);
+        let Some(i) = place(self) else {
+            return;
+        };
+        let mut actor = self.migrating[i].actor.clone();
+        // the count of its segments, not a worm of this level
+        let wormno = std::mem::take(&mut actor.mon.wormno);
+        let birth = actor.mon.birth;
+        let mon = self.arena.spawn_actor(actor);
+        f(self, mon);
+        if let (Some(mut actor), Some(i)) = (self.arena.destroy_actor(mon), place(self)) {
+            (actor.mon.wormno, actor.mon.birth) = (wormno, birth);
+            self.migrating[i].actor = actor;
+        }
+    }
+
     /// Whether the monster `m_id` has left the level alive.
     pub(super) fn is_on_its_way(&self, m_id: u32) -> bool {
         self.migrating.iter().any(|m| m.actor.mon.m_id == m_id)

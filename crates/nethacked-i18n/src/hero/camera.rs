@@ -16,6 +16,14 @@ impl Messages {
         }
     }
 
+    /// C `dorub`: a form without hands.
+    pub fn cant_rub_without_hands(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You aren't able to rub anything without hands.",
+            Locale::Uk => "Без рук ви нічого не можете потерти.",
+        }
+    }
+
     /// C `doapply`: a hallucinating hero and a banana.
     pub fn banana_rings(locale: Locale) -> &'static str {
         match locale {

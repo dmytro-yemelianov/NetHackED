@@ -66,6 +66,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let target = self.weapon_target(mon);
+        let m_id = self.arena.actors[mon].mon.m_id;
         let mut hmd = HitData::new(blow);
         let unarmed = [self.worn.uwep, self.worn.uarm, self.worn.uarms] == [None; 3];
         self.hmon_hitmon_do_hit(&mut hmd, obj, &target, events);
@@ -91,28 +92,47 @@ impl SimulationWorld {
         }
         let pushes = self.hmon_throws_back(&mut hmd, mon, obj, unarmed, events);
         self.hmon_hurts(&mut hmd, mon, blow, events);
-        if !hmd.offmap {
-            self.hmon_hitmon_pet(mon, hmd.dmg as u32, hmd.destroyed, events);
-            if self.hand_to_hand(blow.thrown) && self.hmon_hitmon_splitmon(mon, obj, events) {
-                hmd.hittxt = true;
-            }
+        if hmd.offmap {
+            self.with_migrant(m_id, |w, mon| {
+                w.hmon_tells(&mut hmd, mon, obj, blow, events);
+            });
+        } else {
+            self.hmon_tells(&mut hmd, mon, obj, blow, events);
         }
-        self.hmon_hitmon_msg_hit(&hmd, mon, obj, blow, events);
-        if let Some(obj) = obj.filter(|_| hmd.dryit) {
-            self.dry_a_towel(obj.id, -1, true, events);
-        }
-        if hmd.silvermsg {
-            self.hmon_hitmon_msg_silver(&hmd, mon, events);
-        }
-        if hmd.lightobj {
-            self.hmon_hitmon_msg_lightobj(&hmd, mon, events);
-        }
-        self.hmon_ends(&mut hmd, mon, obj, events);
         if !hmd.destroyed && !hmd.offmap {
             self.wakeup(mon, true, events);
             hmd.destroyed = pushes && self.hero_knockback(mon, hmd.dmg as u32, events);
         }
         !hmd.destroyed
+    }
+
+    /// `hmon_hitmon` from the pet she hurt to the confusion out of her hands,
+    /// which C does to one knocked off the level too.
+    // C: part of uhitm.c hmon_hitmon
+    fn hmon_tells(
+        &mut self,
+        hmd: &mut HitData,
+        mon: ActorId,
+        obj: Option<&WeaponObj>,
+        blow: Blow<'_>,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.hmon_hitmon_pet(mon, hmd.dmg as u32, hmd.destroyed, events);
+        let splits = !hmd.offmap && self.hand_to_hand(blow.thrown);
+        if splits && self.hmon_hitmon_splitmon(mon, obj, events) {
+            hmd.hittxt = true;
+        }
+        self.hmon_hitmon_msg_hit(hmd, mon, obj, blow, events);
+        if let Some(obj) = obj.filter(|_| hmd.dryit) {
+            self.dry_a_towel(obj.id, -1, true, events);
+        }
+        if hmd.silvermsg {
+            self.hmon_hitmon_msg_silver(hmd, mon, events);
+        }
+        if hmd.lightobj {
+            self.hmon_hitmon_msg_lightobj(hmd, mon, events);
+        }
+        self.hmon_ends(hmd, mon, obj, events);
     }
 
     /// A joust or a martial artist's fist may throw the target back before it
@@ -197,7 +217,7 @@ impl SimulationWorld {
             if !hmd.already_killed {
                 self.hero_blow_kills(mon, obj.map(|o| o.id), events);
             }
-        } else if self.hero.umconf != 0 && self.hand_to_hand(hmd.thrown) && !hmd.offmap {
+        } else if self.hero.umconf != 0 && self.hand_to_hand(hmd.thrown) {
             self.hands_confuse(mon, events);
         }
         if hmd.unpoisonmsg {

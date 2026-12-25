@@ -121,7 +121,7 @@ impl SimulationWorld {
         // subtly vary the message text if monster won't actually move
         let moves = !dismount && self.will_hurtle(mdef, to);
         let how = Messages::knocked_how(dismount, moves, self.locale);
-        self.knockback_message((magr, mdef), how, events);
+        self.knockback_message((magr, mdef), was_u, how, events);
         if let Some(ustuck) = self.plight.ustuck.filter(|_| u_def || u_agr) {
             self.unstuck(ustuck, events);
         }
@@ -303,10 +303,12 @@ impl SimulationWorld {
 
     /// "The red dragon knocks you back with a forceful blow!" (C
     /// `mhitm_knockback`), or the feel of an unseen foe knocked back.
+    /// `was_u`: her steed is, for she is stuck in its cursed saddle.
     // C: uhitm.c mhitm_knockback
     fn knockback_message(
         &mut self,
         (magr, mdef): (ActorId, ActorId),
+        was_u: bool,
         how: &str,
         events: &mut Vec<GameEvent>,
     ) {
@@ -314,7 +316,7 @@ impl SimulationWorld {
         if u_def || self.canseemon(&self.arena.actors[mdef]) {
             let agr = (!u_agr).then(|| monnam_cap(&self.monster_view(magr), self.locale));
             let def = (!u_def).then(|| y_monnam(&self.monster_view(mdef), self.locale));
-            let def = match self.is_usteed(mdef) {
+            let def = match was_u {
                 true => def.map(|steed| Messages::you_and_steed(&steed, self.locale)),
                 false => def,
             };
