@@ -343,6 +343,7 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 **Ports** none.
 
 - [ ] An arm for each new command and question; each new trace replays up to the first stub, and the test names that stub.
+- [ ] O1's 654 rows that differ before a stub are sorted by cause: the loader, the replay's arms or a start value (repaired here), or C that a card of wave 1 ports (the card is named). No porter looks for a fault of the tests.
 
 ## Wave 1
 

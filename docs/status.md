@@ -10,9 +10,9 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | P review | orchestrator | Opus | done | | 42 findings, 1 refuted, 41 in the plan |
 | K0 | tools | Sonnet | done | `59b15446` | the metric tools; M7a measured again |
 | X1 | sim | Sonnet | done | `f9678208` | the thirteen roles; no golden moved |
-| X2 | sim | Sonnet | running | `fc85f459` | the fields and stubs are in; the questions, the choice's object and Browse go on |
+| X2 | sim | Sonnet | done | `4d984044` | fields, stubs, questions, the choice's object; no golden moved |
 | O1 | oracle | Sonnet | done | `a31a3c57` | 828 scenes; 8 draw lines no scene reaches |
-| O2 | oracle | Sonnet | waits | | wave 0, after X2 |
+| O2 | oracle | Sonnet | running | | wave 0; with the sorting of O1's differing rows |
 | R1 | roles | Opus | waits | | wave 1 |
 | E1 | food | Opus | waits | | wave 1 |
 | E2 | food | Opus | waits | | wave 1, after E1 |
