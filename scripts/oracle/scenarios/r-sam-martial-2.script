@@ -1,0 +1,21 @@
+; r-sam-martial-2: a Samurai strikes bare handed
+@turns
+@magic
+@role Samurai
+@race human
+@gender male
+@align lawful
+@want @hmon_hitmon_barehands|@martial|You (hit|kill)
+yn-default n
+setup
+identify
+probe
+log on
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

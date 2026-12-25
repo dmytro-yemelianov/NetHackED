@@ -1,0 +1,12 @@
+; r-start-caveman-dwarf-male-lawful: a new lawful male dwarf Caveman
+@turns
+@magic
+@role Caveman
+@race dwarf
+@gender male
+@align lawful
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

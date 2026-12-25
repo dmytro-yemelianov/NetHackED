@@ -1,0 +1,19 @@
+; r-menu-align-first: she picks her alignment first
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want Pick alignment first
+@lua -
+@log start
+yn n
+pickrow Pick alignment first
+pickrow chaotic
+pickrow Wizard
+pickrow orc
+pickrow male
+pick y
+probe

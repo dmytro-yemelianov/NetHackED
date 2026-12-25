@@ -1,0 +1,17 @@
+; r-menu-wizard: she chooses each part from the menus
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want menu .*female elven Wizard
+@lua -
+@log start
+yn n
+pickrow Wizard
+pickrow elf
+pickrow female
+pick y
+probe

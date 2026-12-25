@@ -1,0 +1,12 @@
+; r-random-6: every part left to chance, by the options
+@turns
+@magic
+@role random
+@race random
+@gender random
+@align random
+@keep role_init u_init_misc
+@want @randrole_filtered role\.c:743\b
+@lua -
+@log start
+probe

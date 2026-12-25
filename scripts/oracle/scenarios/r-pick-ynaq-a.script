@@ -1,0 +1,13 @@
+; r-pick-ynaq-a: she takes the pick without being asked to confirm
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want cmd yn a
+@lua -
+@log start
+yn a
+probe

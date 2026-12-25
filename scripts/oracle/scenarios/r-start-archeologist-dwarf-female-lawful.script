@@ -1,0 +1,12 @@
+; r-start-archeologist-dwarf-female-lawful: a new lawful female dwarf Archeologist
+@turns
+@magic
+@role Archeologist
+@race dwarf
+@gender female
+@align lawful
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

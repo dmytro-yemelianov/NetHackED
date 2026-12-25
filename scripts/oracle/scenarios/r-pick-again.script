@@ -1,0 +1,17 @@
+; r-pick-again: she refuses the first pick and takes the second
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want menu No; choose role again
+@lua -
+@log start
+yn y
+pick n
+pickrow Samurai
+pickrow male
+pick y
+probe
