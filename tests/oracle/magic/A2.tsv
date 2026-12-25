@@ -1,35 +1,35 @@
-iv-ammo-blessed	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-ammo-cursed	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-ammo-uncursed	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-banish-1	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-banish-2	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
+iv-ammo-blessed	stub arti_invoke	1
+iv-ammo-cursed	stub arti_invoke	1
+iv-ammo-uncursed	stub arti_invoke	1
+iv-banish-1	stub arti_invoke	1
+iv-banish-2	stub arti_invoke	1
 iv-banish-3	differs Message	0
-iv-banish-4	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-banish-5	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
+iv-banish-4	stub arti_invoke	1
+iv-banish-5	stub arti_invoke	1
 iv-banish-nobody	differs Message	0
-iv-banish-resisted	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-charge	unplayed command 0: key "#" ["ext invoke", "yn a", "yn b"] has no action in replay_turns
-iv-energy	unplayed command 4: key "#" ["ext invoke", "yn a"] has no action in replay_turns
+iv-banish-resisted	stub arti_invoke	1
+iv-charge	stub arti_invoke	0
+iv-energy	stub arti_invoke	4
 iv-enlighten	differs Hero	0
 iv-furies-1	differs Draw	0
 iv-furies-2	differs Draw	0
 iv-furies-3	differs Draw	0
-iv-healing	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-healing-nothing	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-heart-off	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-heart-on	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-heart-tired	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-levtele	unplayed command 0: key "#" ["ext invoke", "yn a", "line 2"] has no action in replay_turns
-iv-nothing	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-nothing-art	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-orb-off	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-orb-on	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-orb-tired	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-poison-1	unplayed command 1: key "#" ["ext invoke", "yn a", "yn l"] has no action in replay_turns
-iv-poison-2	unplayed command 1: key "#" ["ext invoke", "yn a", "yn l"] has no action in replay_turns
+iv-healing	stub arti_invoke	1
+iv-healing-nothing	stub arti_invoke	1
+iv-heart-off	stub arti_invoke	0
+iv-heart-on	stub arti_invoke	0
+iv-heart-tired	stub arti_invoke	0
+iv-levtele	stub arti_invoke	0
+iv-nothing	stub arti_invoke	0
+iv-nothing-art	stub arti_invoke	1
+iv-orb-off	stub arti_invoke	0
+iv-orb-on	stub arti_invoke	0
+iv-orb-tired	stub arti_invoke	0
+iv-poison-1	stub arti_invoke	1
+iv-poison-2	stub arti_invoke	1
 iv-poison-3	differs Message	0
 iv-poison-4	differs Message	0
-iv-portal	unplayed command 0: key "#" ["ext invoke", "yn a"] has no action in replay_turns
+iv-portal	stub arti_invoke	0
 iv-ray-1	differs Message	0
 iv-ray-2	differs Message	0
 iv-ray-3	differs Message	0
@@ -37,15 +37,15 @@ iv-ray-4	differs Message	0
 iv-ray-down	differs Message	0
 iv-ray-gremlin	differs Message	0
 iv-ray-self	differs Message	0
-iv-sceptre-off	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
+iv-sceptre-off	stub arti_invoke	1
 iv-sceptre-on	differs Message	0
-iv-sceptre-tired	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-storm-fire	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-storm-frost	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
+iv-sceptre-tired	stub arti_invoke	1
+iv-storm-fire	stub arti_invoke	1
+iv-storm-frost	stub arti_invoke	1
 iv-talk-other	unplayed command 0: key "^V" has no action in replay_turns
 iv-talk-other-2	unplayed command 0: key "^V" has no action in replay_turns
 iv-talk-same	unplayed command 0: key "^V" has no action in replay_turns
 iv-talk-same-2	unplayed command 0: key "^V" has no action in replay_turns
-iv-tired-ignore	unplayed command 1: key "#" ["ext invoke", "yn a"] has no action in replay_turns
-iv-tired-power	unplayed command 1: key "#" ["ext invoke", "yn a", "yn l"] has no action in replay_turns
-iv-untrap	unplayed command 0: key "#" ["ext invoke", "yn a", "yn ."] has no action in replay_turns
+iv-tired-ignore	stub arti_invoke	1
+iv-tired-power	stub arti_invoke	1
+iv-untrap	stub arti_invoke	0

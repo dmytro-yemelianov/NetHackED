@@ -116,6 +116,9 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
         "ext wizcast" => wizcast(answers, world),
         "ext offer" => return offered(answers, world),
         "ext dip" => return dipped(answers, world),
+        "ext invoke" => Command::Act(ActionAst::Invoke(index_of(answers.get(1), world)?)),
+        "ext terrain" => Command::Act(ActionAst::Terrain),
+        "ext genocided" => Command::Act(ActionAst::ListGenocided),
         _ => return None,
     })
 }

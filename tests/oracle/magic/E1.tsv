@@ -32,7 +32,7 @@ ea-choke-strangle	differs Draw	0
 ea-choke-vomit	differs Draw	0
 ea-cockatrice-chicken	differs Draw	0
 ea-cockatrice-die	differs Draw	0
-ea-coins	unplayed command 0: no item '$'
+ea-coins	stub floorfood	0
 ea-continue-no	differs Draw	0
 ea-continue-yes	differs Draw	0
 ea-cookie	differs Draw	0
@@ -55,8 +55,8 @@ ea-eucalyptus-sick	differs Draw	0
 ea-eucalyptus-vomit	differs Message	0
 ea-floating-eye	differs Draw	0
 ea-floating-eye-raven	differs Draw	0
-ea-floor	unplayed command 0: no item 'y'
-ea-floor-no	unplayed command 0: no item 'n'
+ea-floor	stub floorfood	0
+ea-floor-no	stub floorfood	0
 ea-garlic	differs Mon	0
 ea-garlic-undead	differs Draw	0
 ea-genetic-engineer	differs Draw	0
@@ -67,19 +67,19 @@ ea-glove	differs Draw	0
 ea-green-slime	differs Draw	0
 ea-huge-meatball	whole	37
 ea-interrupted	whole	13
-ea-intr-black-dragon	unplayed command 0: no item 'y'
-ea-intr-blue-dragon	unplayed command 0: no item 'y'
+ea-intr-black-dragon	stub floorfood	0
+ea-intr-blue-dragon	stub floorfood	0
 ea-intr-fire-giant	differs Draw	0
 ea-intr-frost-giant	differs Draw	0
-ea-intr-green-dragon	unplayed command 0: no item 'y'
+ea-intr-green-dragon	stub floorfood	0
 ea-intr-hill-giant	differs Draw	0
 ea-intr-leprechaun	differs Draw	0
-ea-intr-red-dragon	unplayed command 0: no item 'y'
-ea-intr-shocking-sphere	unplayed command 0: no item 'y'
-ea-intr-stone-giant	unplayed command 0: no item 'y'
+ea-intr-red-dragon	stub floorfood	0
+ea-intr-shocking-sphere	stub floorfood	0
+ea-intr-stone-giant	stub floorfood	0
 ea-intr-storm-giant	differs Draw	0
 ea-intr-tengu	differs Draw	0
-ea-intr-white-dragon	unplayed command 0: no item 'y'
+ea-intr-white-dragon	stub floorfood	0
 ea-jelly	differs Draw	0
 ea-jelly-cursed	differs Draw	0
 ea-jelly-hpmax	differs Draw	0

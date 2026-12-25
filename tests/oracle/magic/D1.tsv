@@ -54,7 +54,7 @@ dx-gold-uncursed	differs Draw	0
 dx-object-mon-1	differs Draw	0
 dx-object-mon-2	differs Draw	0
 dx-object-mon-3	differs Draw	0
-dx-potion-monster-blessed	unplayed command 1: key "\\\\n" has no action in replay_turns
+dx-potion-monster-blessed	whole	3
 dx-potion-monster-cursed	differs Draw	0
 dx-potion-monster-uncursed	differs Draw	0
 dx-potion-object-blessed	differs Draw	0
@@ -68,12 +68,12 @@ dx-spell-detect-treasure-1	differs Draw	0
 dx-spell-detect-treasure-2	differs Draw	0
 dx-spell-detect-unseen-1	whole	3
 dx-spell-detect-unseen-2	whole	3
-dx-terrain-a	unplayed command 0: key "#" ["ext terrain", "pick a"] has no action in replay_turns
-dx-terrain-b	unplayed command 0: key "#" ["ext terrain", "pick b"] has no action in replay_turns
-dx-terrain-c	unplayed command 0: key "#" ["ext terrain", "pick c"] has no action in replay_turns
-dx-terrain-d	unplayed command 0: key "#" ["ext terrain", "pick d"] has no action in replay_turns
-dx-terrain-e	unplayed command 0: key "#" ["ext terrain", "pick e"] has no action in replay_turns
-dx-terrain-f	unplayed command 0: key "#" ["ext terrain", "pick f"] has no action in replay_turns
+dx-terrain-a	stub reveal_terrain	0
+dx-terrain-b	stub reveal_terrain	0
+dx-terrain-c	stub reveal_terrain	0
+dx-terrain-d	stub reveal_terrain	0
+dx-terrain-e	whole	4
+dx-terrain-f	whole	4
 dx-traps-1	differs Draw	0
 dx-traps-2	differs Draw	0
 dx-traps-3	differs Draw	0

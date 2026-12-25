@@ -143,7 +143,10 @@ impl Turns {
         if travel || self.cursor_moves() || m.starts_with("(For instructions type a '") {
             return;
         }
-        let browses = m.starts_with("Move cursor to monster of"); // `browse_map`
+        // C: detect.c browse_map
+        let browses = ["Move cursor to monster of", "Move cursor to anything of"]
+            .iter()
+            .any(|p| m.starts_with(p));
         if self.group.is_empty() && !browses {
             return;
         }
@@ -184,6 +187,7 @@ impl Turns {
         let Some((action, count)) = playable(&mut self.report, command, found) else {
             return false;
         };
+        drop_object_answer(&action, &mut replies);
         self.report.played += 1;
         self.exp.end_group(); // the monsters of a new level
 
@@ -212,6 +216,13 @@ impl Turns {
             stub,
         });
         false
+    }
+}
+
+/// The first answer of `e` named the object, unless she was asked about the floor.
+fn drop_object_answer(action: &Command, replies: &mut Vec<String>) {
+    if matches!(action, Command::Act(ActionAst::Eat(_))) && !replies.is_empty() {
+        replies.remove(0);
     }
 }
 
