@@ -364,7 +364,7 @@ impl SimulationWorld {
 
     /// C `nonrotting_corpse(m)`: a lizard, a lichen, a Rider or an acid blob.
     // C: eat.c nonrotting_corpse
-    pub(super) fn nonrotting_corpse(&self, m: Mndx) -> bool {
+    pub(crate) fn nonrotting_corpse(&self, m: Mndx) -> bool {
         let def = &self.ruleset.monsters[m];
         def.corpse_timeout_policy != CorpseTimeoutPolicy::Ordinary || def.id == Some(M::ACID_BLOB)
     }

@@ -17,6 +17,16 @@ use rand::SeedableRng;
 #[path = "support/made.rs"]
 mod support_made;
 
+/// A fresh corpse of the species C calls `pm` in the hero's pack.
+fn corpse_of(sim: &mut SimulationWorld, pm: &str) -> nethacked_arena::ItemId {
+    let at = nethacked_arena::ItemLocation::CarriedBy(sim.player_id);
+    let item = sim.ruleset.create_item_record("corpse", at, Buc::Uncursed);
+    let mut item = item.unwrap();
+    item.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla(pm.into()));
+    item.obj.age = sim.scheduler.turn as i64;
+    sim.arena.spawn_item(item)
+}
+
 #[test]
 fn test_simulation_world_init() {
     let world = SimulationWorld::new_with_seed(100);
@@ -1022,41 +1032,20 @@ fn test_nutrition_decay_and_eating() {
     ));
     assert!(sim.player_nutrition > nut_before);
 
-    let corpse = sim.arena.spawn_item(ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "giant ant corpse".into(),
-        class: ItemClass::Food,
-        weight: 50,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("GIANT_ANT".into())),
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    });
-    let carried2 = sim.invent();
-    let corpse_idx = carried2.iter().position(|&id| id == corpse).unwrap();
-    let eat_corpse_events = sim.step_player_action(ActionAst::Eat(corpse_idx));
-    assert!(eat_corpse_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("Poison Resistance"))
-    ));
+    // C should_givit: the level of what she eats against rn2(15)
+    let mut said = Vec::new();
+    for _ in 0..60 {
+        if sim.poison_resistance() {
+            break;
+        }
+        sim.player_nutrition = 500;
+        let corpse = corpse_of(&mut sim, "QUASIT");
+        let idx = sim.invent().iter().position(|&id| id == corpse).unwrap();
+        said = sim.step_player_action(ActionAst::Eat(idx));
+    }
+    assert!(said
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You feel healthy.")));
     assert!(sim.poison_resistance());
 }
 
@@ -3599,10 +3588,6 @@ fn test_cursed_scroll_of_genocide_summons() {
 
 #[test]
 fn test_petrification_countdown_and_lizard_cure() {
-    use nethacked_arena::{ItemLocation, ItemRecord};
-    use nethacked_sim::{ActionAst, SimulationWorld};
-    use nethacked_types::Buc;
-    use nethacked_types::ItemClass;
     use nethacked_types::PetrificationState;
 
     let mut sim = SimulationWorld::new_with_seed(2001);
@@ -3635,35 +3620,7 @@ fn test_petrification_countdown_and_lizard_cure() {
     );
 
     // Spawn and eat lizard corpse
-    let lizard = sim.arena.spawn_item(ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "lizard corpse".into(),
-        class: ItemClass::Food,
-        weight: 10,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into())),
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    });
+    let lizard = corpse_of(&mut sim, "LIZARD");
 
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == lizard).unwrap();
@@ -4069,37 +4026,7 @@ fn test_flying_bypasses_pit_trap() {
 fn test_corpse_eating_and_conduct_invalidation() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
-    let corpse = ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "goblin corpse".into(),
-        class: ItemClass::Food,
-        weight: 10,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: Some("goblin".into()),
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    };
-
-    let corpse_id = sim.arena.items.insert(corpse);
+    let corpse_id = corpse_of(&mut sim, "GOBLIN");
 
     // Check initial conducts
     assert!(sim.conducts.vegan());
@@ -4125,37 +4052,7 @@ fn test_corpse_eating_and_conduct_invalidation() {
 fn test_cannibalism_detection() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
-    let human_corpse = ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "human corpse".into(),
-        class: ItemClass::Food,
-        weight: 10,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: Some("human".into()),
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    };
-
-    let corpse_id = sim.arena.items.insert(human_corpse);
+    let corpse_id = corpse_of(&mut sim, "HUMAN");
 
     let carried = sim.arena.items_carried_by(sim.player_id);
     let corpse_idx = carried.iter().position(|&id| id == corpse_id).unwrap();

@@ -93,7 +93,7 @@ impl SimulationWorld {
         {
             return false;
         }
-        // not modelled: orotten (eat.c, M7)
+        // orotten is oeroded, compared below
         if b.class == ItemClass::Food && a.obj.oeaten != b.obj.oeaten {
             return false;
         }

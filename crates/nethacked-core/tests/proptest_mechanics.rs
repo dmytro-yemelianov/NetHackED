@@ -1877,29 +1877,6 @@ prop_compose! {
 
 proptest! {
     // -------------------------------------------------------------
-    // Theorem: prop_corpse_tainted_threshold
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_corpse_tainted_threshold(age in 0u32..1000, rot_threshold in 0u32..1000) {
-        prop_assert_eq!(
-            nethacked_core::nutrition::is_corpse_tainted(age, rot_threshold),
-            age > rot_threshold
-        );
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: prop_cannibalism_same_race
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_cannibalism_same_race(corpse_race in "[a-z]+", hero_race in "[a-z]+") {
-        let expected = corpse_race == hero_race;
-        prop_assert_eq!(
-            nethacked_core::nutrition::is_cannibalism(&corpse_race, &hero_race),
-            expected
-        );
-    }
-
-    // -------------------------------------------------------------
     // Theorem: prop_conduct_irreversibility
     // -------------------------------------------------------------
     #[test]
@@ -1907,11 +1884,6 @@ proptest! {
         let mut t1 = tracker_base.clone();
         nethacked_core::conducts::record_kill(&mut t1);
         if !tracker_base.pacifist() { prop_assert!(!t1.pacifist()); }
-
-        let mut t2 = tracker_base.clone();
-        nethacked_core::conducts::record_eat_meat(&mut t2);
-        if !tracker_base.vegan() { prop_assert!(!t2.vegan()); }
-        if !tracker_base.vegetarian() { prop_assert!(!t2.vegetarian()); }
 
         let mut t3 = tracker_base.clone();
         nethacked_core::conducts::record_read(&mut t3);

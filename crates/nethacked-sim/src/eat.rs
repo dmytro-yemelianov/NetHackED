@@ -1,22 +1,33 @@
 //! C eat.c: a meal is an occupation. `doeat` sets it up, `start_eating`
 //! takes the first bite, `eatfood` each further one and `done_eating` ends
-//! it; `fprefx` gives the food's first line. A corpse's own effects are the
-//! old Rust law (C `eatcorpse`, `cprefx` and `cpostfx` are not ported,
-//! except the wraith's level).
+//! it. What each kind of food does is in the modules below.
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_core::HungerState;
+use nethacked_data::items::Material;
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop};
-use nethacked_i18n::Messages;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId};
+use nethacked_i18n::{MealLine, Messages};
 use nethacked_types::{Buc, ItemClass};
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
+use crate::mkobj::kinds::is_pudding;
 use crate::world::{say, SimulationWorld};
 
+mod corpse;
+mod floor;
+mod food;
+mod hungry;
 mod meal;
+mod nonfood;
+mod postfx;
+mod refuse;
+mod taboo;
+mod warn;
+
+pub(crate) use floor::FloorFor;
 
 /// C `svc.context.victual`: the meal under way or left off.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,91 +50,219 @@ pub struct Victual {
     pub doreset: bool,
     /// C `fullwarn`.
     pub fullwarn: bool,
-    /// C `gn.nomovemsg` from `lesshungry`: "You're finally finished."
-    pub finally: bool,
 }
 
 impl SimulationWorld {
-    /// C `doeat` for the carried item at `idx`: refused, resumed, or a new
-    /// meal set up and its first bite taken.
+    /// C `doeat` for the carried item at `idx`, which `floorfood` would have
+    /// given.
     // C: eat.c doeat
     pub(crate) fn doeat(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.invent();
-        let found = carried
-            .get(idx)
-            .and_then(|&id| Some((id, self.arena.items.get(id)?)));
-        let Some((id, item)) = found.map(|(id, it)| (id, it.clone())) else {
-            say(&mut events, "You have nothing to eat in that slot.");
-            return events;
-        };
-        if item.class != ItemClass::Food {
-            say(&mut events, Messages::cannot_eat_that(self.locale));
+        if self.too_strangled_to_eat(&mut events) {
             return events;
         }
-        self.scheduler.hero_act(NORMAL_SPEED);
-        if self.moveloop.victual.piece == Some(id) {
-            let v = &self.moveloop.victual;
-            let last_bite = v.usedtime + 1 >= v.reqtime;
-            say(&mut events, Messages::resume_meal(last_bite, self.locale));
-            self.start_eating(false, &mut events);
-        } else {
-            self.begin_meal(id, &item, &mut events);
+        match self.invent().get(idx) {
+            Some(&otmp) => self.eat_this(otmp, &mut events),
+            None => say(&mut events, Messages::never_mind(self.locale)),
         }
         events
     }
 
-    /// C `doeat` for food it has not started: the food's first lines, then
-    /// C's bite count `reqtime` (`rounddiv`) and bite size `nmod`.
-    // C: eat.c doeat
-    fn begin_meal(&mut self, id: ItemId, item: &ItemRecord, events: &mut Vec<GameEvent>) {
-        let (delay, base) = self.food_delay_and_nutrition(item);
-        let already_partly_eaten = item.obj.oeaten != 0;
-        let id = self.touchfood(id, base, events);
-        self.corpse_prefix(id, item, events);
-        // not modelled: rottenfood (M7)
-        if self.is_corpse(item) {
-            // C eatcorpse has its own lines
-        } else if already_partly_eaten {
-            let food = self.doname_drawn(id);
-            say(
-                events,
-                &Messages::begin_eating(delay == 1, &food, self.locale),
-            );
-        } else {
-            self.fprefx(item, events);
+    /// The first test of `doeat`, before `floorfood`.
+    // C: part of eat.c doeat
+    pub(crate) fn too_strangled_to_eat(&self, events: &mut Vec<GameEvent>) -> bool {
+        let strangled = self.strangled();
+        if strangled {
+            say(events, MealLine::CantBreathe.text(self.locale));
         }
-        let oeaten = self.arena.items[id].obj.oeaten;
-        let reqtime = if base == 0 {
-            0
+        strangled
+    }
+
+    /// The rest of `doeat` once `floorfood` gave `otmp`: what detected food
+    /// warns of is asked first ([`Self::eat_warned`]).
+    // C: part of eat.c doeat
+    pub(crate) fn eat_this(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        if self.check_capacity(events) {
+            return;
+        }
+        if self.hero.uedibility && self.edibility_prompts(otmp) {
+            return;
+        }
+        self.eat_unwarned(otmp, events);
+    }
+
+    /// `doeat` past its warning.
+    // C: part of eat.c doeat
+    pub(crate) fn eat_unwarned(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        if self.cannot_be_eaten(otmp, events) {
+            return;
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
+        if self.blasted_by_meal(otmp, events) || self.spat_out(otmp, events) {
+            return;
+        }
+        if self.arena.items[otmp].class != ItemClass::Food {
+            self.doeat_nonfood(otmp, events);
+        } else if self.moveloop.victual.piece == Some(otmp) {
+            self.back_to_meal(otmp, events);
+        } else if self.otyp(otmp) == Some(K::TIN) {
+            // tins must also check conduct separately in case they're discarded
+            self.start_tin(otmp, events);
         } else {
-            rounddiv(delay * oeaten, base)
+            self.begin_meal(otmp, events);
+        }
+    }
+
+    /// `doeat` of the food she left. Who was not able to choke doesn't
+    /// suddenly become able to by being interrupted; who was may have lost
+    /// the food that did it.
+    // C: part of eat.c doeat
+    fn back_to_meal(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        let one_bite_left = {
+            let v = &mut self.moveloop.victual;
+            v.canchoke &= self.uhs == HungerState::Satiated;
+            v.usedtime + 1 >= v.reqtime
         };
-        let nmod = match (reqtime, oeaten) {
+        let otmp = self.touchfood(otmp, events);
+        self.moveloop.victual.piece = otmp;
+        if otmp.is_none() {
+            self.do_reset_eat(events);
+        }
+        say(events, Messages::resume_meal(one_bite_left, self.locale));
+        if otmp.is_some() {
+            self.start_eating(false, events);
+        }
+    }
+
+    /// `doeat` of food she has not started: how long it takes (`reqtime`)
+    /// and what a bite gives (`nmod`) go by what is left of it.
+    // C: part of eat.c doeat
+    fn begin_meal(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        // not modelled: livelog_printf of the first meal (M8)
+        self.conducts.food += 1;
+        let already_partly_eaten = self.arena.items[otmp].obj.oeaten != 0;
+        let Some(otmp) = self.touchfood(otmp, events) else {
+            return self.do_reset_eat(events);
+        };
+        let v = &mut self.moveloop.victual;
+        (v.piece, v.usedtime) = (Some(otmp), 0);
+        let begun = if self.is_corpse_or_glob(otmp) {
+            self.eatcorpse(otmp, events)
+        } else {
+            self.first_taste(otmp, already_partly_eaten, events)
+        };
+        if self.ending.game.is_some() {
+            return;
+        }
+        let dont_start = match begun {
+            Begun::Start => false,
+            Begun::PassedOut => true,
+            Begun::Gone => return self.moveloop.victual = Victual::default(),
+            Begun::Reset => return self.do_reset_eat(events),
+        };
+        self.measure_meal(otmp);
+        if dont_start {
+            self.set_own_weight(otmp);
+        } else {
+            self.start_eating(already_partly_eaten, events);
+        }
+    }
+
+    /// `doeat`'s `reqtime`, `nmod` and `canchoke`.
+    // C: part of eat.c doeat
+    fn measure_meal(&mut self, otmp: ItemId) {
+        let basenutrit = self.obj_nutrition(otmp);
+        let oeaten = self.arena.items[otmp].obj.oeaten;
+        let v = &mut self.moveloop.victual;
+        v.reqtime = match basenutrit {
+            0 => 0,
+            base => rounddiv(v.reqtime * oeaten, base),
+        };
+        v.nmod = match (v.reqtime, oeaten) {
             (0, _) | (_, 0) => 0,
             (r, o) if o >= r => -((o / r) as i32),
             (r, o) => (r % o) as i32,
         };
-        self.moveloop.victual = Victual {
-            piece: Some(id),
-            reqtime,
-            nmod,
-            ..Victual::default()
-        };
-        self.start_eating(already_partly_eaten, events);
+        v.canchoke = self.uhs == HungerState::Satiated;
     }
 
-    /// C `oc_delay` and `obj_nutrition`; for a corpse `3 + (cwt >> 6)` and
-    /// the species' `cnutrit`. Food Rust has no catalogue entry for keeps
-    /// the old nutrition and eats in one bite.
-    fn food_delay_and_nutrition(&self, item: &ItemRecord) -> (u32, u32) {
-        if let Some(m) = self.corpse_def(item) {
-            return (3 + (m.body_weight >> 6), m.corpse_nutrition);
+    /// `doeat` of food that is no corpse: the conducts it breaks, then whether
+    /// it is rotten; good food has its first line.
+    // C: part of eat.c doeat
+    fn first_taste(
+        &mut self,
+        otmp: ItemId,
+        already_partly_eaten: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Begun {
+        let otyp = self.otyp(otmp);
+        // not modelled: livelog_printf of the first of each (M8)
+        if self.material_of(otmp) == Some(Material::Flesh) {
+            self.conducts.unvegan += 1;
+            if otyp != Some(K::EGG) {
+                self.violated_vegetarian(events);
+            }
+        } else if matches!(
+            otyp,
+            // eggs, milk, bees
+            Some(K::PANCAKE | K::FORTUNE_COOKIE | K::CREAM_PIE)
+                | Some(K::CANDY_BAR | K::LUMP_OF_ROYAL_JELLY)
+        ) {
+            self.conducts.unvegan += 1;
         }
-        match self.ruleset.item(&item.name) {
-            Some(def) if def.nutrition > 0 => (def.oc_delay, def.nutrition),
-            _ => (1, 400),
+        let delay = self.meal_delay(otmp);
+        self.moveloop.victual.reqtime = delay;
+        if self.is_rotten_food(otmp) {
+            let out = self.rottenfood(otmp, events);
+            if out {
+                self.arena.items[otmp].erosion = 1; // C orotten
+            }
+            self.consume_oeaten(otmp, 1); // oeaten >>= 1
+            return match out {
+                true => Begun::PassedOut,
+                false => Begun::Start,
+            };
         }
+        if already_partly_eaten {
+            let food = self.doname_drawn(otmp);
+            say(
+                events,
+                &Messages::begin_eating(delay == 1, &food, self.locale),
+            );
+        } else if !self.fprefx(otmp, events) {
+            return Begun::Reset;
+        }
+        Begun::Start
+    }
+
+    /// `doeat`'s test of rot: cursed food, or old food one time in seven.
+    // C: part of eat.c doeat
+    fn is_rotten_food(&mut self, otmp: ItemId) -> bool {
+        let otyp = self.otyp(otmp);
+        if otyp == Some(K::FORTUNE_COOKIE) {
+            return false;
+        }
+        let item = &self.arena.items[otmp];
+        // C nonrotting_food
+        let keeps = matches!(otyp, Some(K::LEMBAS_WAFER | K::CRAM_RATION));
+        let fresh = if item.buc == Buc::Blessed { 50 } else { 30 };
+        let old = self.scheduler.turn as i64 - item.obj.age > fresh;
+        // C orotten, the other name of oeroded
+        let rotten = item.erosion != 0;
+        item.buc == Buc::Cursed || (!keeps && old && (rotten || self.rn2(7) == 0))
+    }
+
+    /// C `objects[otyp].oc_delay`.
+    fn meal_delay(&self, otmp: ItemId) -> u32 {
+        let def =
+            crate::actions::equipment::resolve_item_def(&self.arena.items[otmp], &self.ruleset);
+        def.map_or(1, |d| d.oc_delay)
+    }
+
+    /// C `otmp->otyp == CORPSE || otmp->globby`.
+    pub(crate) fn is_corpse_or_glob(&self, otmp: ItemId) -> bool {
+        let otyp = self.otyp(otmp);
+        otyp == Some(K::CORPSE) || is_pudding(otyp)
     }
 
     /// The species of a corpse: its C name, else its display name.
@@ -136,109 +275,19 @@ impl SimulationWorld {
             _ => self.ruleset.monster(item.name.strip_suffix(" corpse")?),
         }
     }
+}
 
-    /// C `fprefx`: the food's first line. Not modelled: eggs, tripe and garlic, which
-    /// make_vomiting (M7b), the fruit and the race lines of lembas (M7b).
-    // C: eat.c fprefx
-    fn fprefx(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
-        let hallu = self.hero.afflictions.transient.hallucinating > 0;
-        let cursed = item.buc == Buc::Cursed;
-        let sleep_res = self.sleep_resistance();
-        let line = match self.otyp_of(item) {
-            Some(K::FOOD_RATION) => {
-                let line = Messages::food_ration_line(self.player_nutrition, hallu, self.locale);
-                line.map(str::to_string)
-            }
-            Some(K::EGG | K::TRIPE_RATION | K::SLIME_MOLD) => None,
-            Some(K::APPLE) if cursed && !sleep_res => None,
-            Some(K::APPLE | K::PEAR) => {
-                let roll = if hallu { Some(self.rnd(100)) } else { None };
-                Some(Messages::core_dumped(roll, self.locale))
-            }
-            kind => {
-                let bland = matches!(kind, Some(K::CRAM_RATION | K::K_RATION | K::C_RATION));
-                Some(Messages::food_is(
-                    &item.name,
-                    cursed,
-                    bland,
-                    hallu,
-                    self.locale,
-                ))
-            }
-        };
-        if let Some(line) = line {
-            say(events, &line);
-        }
-    }
-
-    /// C `otmp->otyp == CORPSE`; a record that carries a species or race is one too.
-    fn is_corpse(&self, item: &ItemRecord) -> bool {
-        item.is_corpse() || self.otyp_of(item) == Some(K::CORPSE)
-    }
-
-    /// C `corpsenm == PM_WRAITH` of a corpse (eat.c cpostfx).
-    fn is_wraith_corpse(&self, item: &ItemRecord) -> bool {
-        self.is_corpse(item)
-            && self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::WRAITH)
-    }
-
-    /// The old Rust test for meat: the catalogue's material, else a corpse.
-    fn is_meat(&self, item: &ItemRecord) -> bool {
-        let def = self.ruleset.item(&item.name);
-        def.map_or(self.is_corpse(item), |i| i.is_meat())
-    }
-
-    /// The meat conducts and a corpse's first lines (the old Rust law).
-    fn corpse_prefix(&mut self, id: ItemId, item: &ItemRecord, events: &mut Vec<GameEvent>) {
-        if !self.is_meat(item) {
-            return;
-        }
-        nethacked_core::conducts::record_eat_meat(&mut self.conducts);
-        let lay = self.iced_corpse_turns(id);
-        let race = item.corpse_race.as_deref().unwrap_or("unknown");
-        if nethacked_core::nutrition::is_cannibalism(race, "human") {
-            say(events, "You cannibal! You feel deeply ashamed.");
-        }
-        if nethacked_core::nutrition::is_corpse_tainted(lay, item.rot_threshold) {
-            say(events, "Ugh, this corpse is tainted!");
-        }
-        if self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::LIZARD) {
-            self.make_stoned(0, None, 0, None, events);
-            say(events, "You eat the lizard corpse. You feel limber!");
-        }
-    }
-
-    /// A corpse's effects at the end of the meal (the old Rust law), and C
-    /// `cpostfx`'s level for a wraith.
-    // not modelled: the rest of cpostfx: `polyself` of a mimic or a chameleon,
-    // `self_invis_message` of a stalker, `uasmon_maxStr` of a giant's
-    // strength (M7b)
-    // C: eat.c cpostfx (PM_WRAITH)
-    pub(super) fn corpse_postfx(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
-        if !self.is_meat(item) {
-            return;
-        }
-        let monster = item.name.replace(" corpse", "");
-        if let Some(intrinsic) = nethacked_core::nutrition::intrinsic_from_corpse(&monster) {
-            // C eat.c givit sets H<prop> |= FROMOUTSIDE.
-            if let Some(prop) = crate::props::prop_named(&intrinsic) {
-                self.set_intrinsic(prop, FROMOUTSIDE);
-            }
-            say(events, &format!("You gained {intrinsic}!"));
-        }
-        let name = &item.name;
-        let warm = ["ant", "kobold", "orc"].iter().any(|k| name.contains(k));
-        if !name.contains("lizard") && warm {
-            self.set_intrinsic(Prop::PoisonRes, FROMOUTSIDE);
-            say(
-                events,
-                "You feel a healthy warmth suffuse your body! You gained Poison Resistance!",
-            );
-        }
-        if self.is_wraith_corpse(item) {
-            self.pluslvl(false, events);
-        }
-    }
+/// What became of food she set about eating.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Begun {
+    /// She takes the first bite.
+    Start,
+    /// She passed out over it.
+    PassedOut,
+    /// It is used up.
+    Gone,
+    /// It is not eaten.
+    Reset,
 }
 
 /// C `rounddiv` for positive values: `x / y`, rounded half up.

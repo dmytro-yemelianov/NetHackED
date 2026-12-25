@@ -4,6 +4,7 @@ use nethacked_core::ActionAst;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 
+use crate::eat::FloorFor;
 use crate::events::GameEvent;
 use crate::question::ItemsAsk;
 use crate::world::SimulationWorld;
@@ -23,7 +24,9 @@ impl SimulationWorld {
                 }
             }
             ActionAst::EatHere => {
-                self.floorfood("eat", 0, events);
+                if !self.too_strangled_to_eat(events) {
+                    self.floorfood(FloorFor::Eat, menu, events);
+                }
             }
             ActionAst::TinHere => {
                 let kit = self

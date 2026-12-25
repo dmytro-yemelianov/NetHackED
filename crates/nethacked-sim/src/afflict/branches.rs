@@ -374,8 +374,7 @@ impl SimulationWorld {
     /// hallucination and whether it changed what the hero sees, with C's
     /// line when `talk`; the worn mask is `make_hallucinated_worn`
     /// (wear/body.rs). Not modelled: when `talk` ends a hallucination that
-    /// changed nothing, strange_feeling's or the eyes' line, and eatmupdate of a
-    /// hero mimicking an orange (polyself, M7).
+    /// changed nothing, strange_feeling's or the eyes' line (M8).
     // C: potion.c make_hallucinated
     pub fn make_hallucinated(
         &mut self,
@@ -388,6 +387,10 @@ impl SimulationWorld {
         let resists = self.uprop(Prop::HallucRes).extrinsic != 0;
         let changed = !resists && ((old != 0) != (xtime != 0));
         self.hero.afflictions.transient.hallucinating = xtime;
+        // in case we're mimicking an orange, or gold
+        if changed && !self.hallucination() {
+            self.eatmupdate();
+        }
         if changed && talk {
             let line = Messages::halluc_toggled(xtime != 0, self.blind(), self.locale);
             say(events, line);

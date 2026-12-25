@@ -145,7 +145,7 @@ impl SimulationWorld {
         match self.otyp(uarmc) {
             Some(K::ELVEN_CLOAK) => self.toggle_stealth(uarmc, oldprop, true, events),
             Some(K::CLOAK_OF_DISPLACEMENT) => {
-                self.toggle_displacement(uarmc, oldprop, true, events)
+                self.toggle_displacement(Some(uarmc), oldprop, true, events)
             }
             Some(K::MUMMY_WRAPPING) => {
                 if self.h_or_e_invis() && !self.blind() {
@@ -202,7 +202,7 @@ impl SimulationWorld {
         match otyp {
             Some(K::ELVEN_CLOAK) => self.toggle_stealth(otmp, oldprop, false, events),
             Some(K::CLOAK_OF_DISPLACEMENT) => {
-                self.toggle_displacement(otmp, oldprop, false, events)
+                self.toggle_displacement(Some(otmp), oldprop, false, events)
             }
             Some(K::MUMMY_WRAPPING) => {
                 if self.invis() && !self.blind() {
@@ -309,8 +309,11 @@ impl SimulationWorld {
         let res = &mut self.hero_props.get_mut(Prop::HallucRes).extrinsic;
         let bit = WornMask::W_ARM.bits();
         *res = if xtime { *res & !bit } else { *res | bit };
+        if changed && !self.hallucination() {
+            self.eatmupdate();
+        }
         if changed && talk {
-            // not modelled: eatmupdate, see_monsters and the rest of the redraw; the frontends draw every step
+            // not modelled: see_monsters and the rest of the redraw (M8): the frontends draw every step
             say(
                 events,
                 Messages::halluc_toggled(xtime, self.blind(), self.locale),

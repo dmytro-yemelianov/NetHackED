@@ -155,7 +155,10 @@ impl AgentSession {
 
     // C: eat.c doeat (floor food is not offered)
     fn eat(&self, answers: &mut Answers) -> Arm {
-        let index = self.pick("eat", &filters::EAT, answers)?;
+        let query = filters::eat_query(self.world());
+        let Some(index) = self.pick_or_gold("eat", query, answers)? else {
+            return Ok(Plan::Act(ActionAst::Gold(GoldUse::Eat)));
+        };
         if filters::eat_ok(self.world(), index) == Fit::ExcludeSelectable {
             return Err(refuse(Messages::cannot_eat_that(self.world().locale)));
         }

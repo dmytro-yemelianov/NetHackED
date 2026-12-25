@@ -17,7 +17,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `your_race(ptr)`: `ptr` is of the hero's race.
     // C: mondata.h your_race
-    pub(super) fn your_race(&self, ptr: &MonsterDef) -> bool {
+    pub(crate) fn your_race(&self, ptr: &MonsterDef) -> bool {
         match self.hero_race {
             RaceId::Human => is_human(ptr),
             RaceId::Elf => is_elf(ptr),

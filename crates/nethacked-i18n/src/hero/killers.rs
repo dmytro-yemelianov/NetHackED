@@ -68,6 +68,22 @@ fn kicking_uk(what: &str) -> String {
     format!("копняк: {known}")
 }
 
+/// What turned her to stone at the table: C eat.c `cprefx`'s "tasting <who> meat",
+/// apply.c `use_tinning_kit`'s "trying to tin <corpse> without gloves".
+fn meat_uk(name: &str) -> Option<String> {
+    let tasted = (name.strip_prefix("tasting ")).and_then(|n| n.strip_suffix(" meat"));
+    if let Some(mon) = tasted {
+        let mon = t_monster(&mon.to_lowercase(), Locale::Uk);
+        return Some(format!("проба м'яса: {mon}"));
+    }
+    let tinned = name.strip_prefix("trying to tin ")?;
+    let corpse = tinned.strip_suffix(" without gloves")?;
+    Some(format!(
+        "консервування без рукавичок: {}",
+        object_uk(corpse)
+    ))
+}
+
 /// A killer name of the forms the sim builds around a name, in Ukrainian;
 /// `None` for any other. No commas: the end line makes them semicolons.
 pub(super) fn composite_uk(name: &str) -> Option<String> {
@@ -75,7 +91,8 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
     let built = crate::monster_lines::named_killer_uk(name)
         .or_else(|| crate::monster_lines::dig_killer_uk(name))
         .or_else(|| super::polyself::unhealthy_form_uk(name))
-        .or_else(|| name.strip_prefix("kicking ").map(kicking_uk));
+        .or_else(|| name.strip_prefix("kicking ").map(kicking_uk))
+        .or_else(|| meat_uk(name));
     if built.is_some() {
         return built;
     }

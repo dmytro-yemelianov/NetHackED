@@ -133,6 +133,7 @@ mod m7a_state_tests;
 mod m7a_y2_tests;
 mod m7a_y3_tests;
 mod m7b_choice_tests;
+mod m7b_food_tests;
 mod m7b_questions_tests;
 mod makemon_tests;
 mod map_object_tests;

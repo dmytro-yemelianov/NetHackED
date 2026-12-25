@@ -34,9 +34,14 @@ impl SimulationWorld {
     }
 
     // C: eat.c tin_ok
-    pub(crate) fn tin_ok(&mut self, _obj: Option<ItemId>) -> i32 {
+    pub(crate) fn tin_ok(&self, _obj: ItemId) -> crate::untrap::GetobjOk {
         self.entered_stub("tin_ok");
-        0
+        crate::untrap::GetobjOk::Exclude
+    }
+
+    // C: part of apply.c use_tinning_kit
+    pub(crate) fn tin_chosen(&mut self, _kit: ItemId, _corpse: ItemId, _: &mut Vec<GameEvent>) {
+        self.entered_stub("use_tinning_kit");
     }
 
     // The answer to "Eat it?" of an opened tin.
@@ -46,7 +51,7 @@ impl SimulationWorld {
     }
 
     // C: apply.c tinnable
-    pub(crate) fn tinnable(&mut self, _corpse: ItemId) -> bool {
+    pub(crate) fn tinnable(&self, _corpse: ItemId) -> bool {
         self.entered_stub("tinnable");
         false
     }

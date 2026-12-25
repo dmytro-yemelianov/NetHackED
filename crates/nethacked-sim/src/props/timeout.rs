@@ -205,10 +205,9 @@ impl SimulationWorld {
                 }
             }
             Prop::PassesWalls => self.walls_are_solid(events),
-            // not modelled: INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
-            // WWALKING, DISPLACED, WARN_OF_MON, DETECT_MONSTERS and
-            // PROT_FROM_SHAPE_CHANGERS (M8).
-            _ => {}
+            // not modelled: FLYING, FIRE_RES, WWALKING, WARN_OF_MON,
+            // DETECT_MONSTERS and PROT_FROM_SHAPE_CHANGERS (M8).
+            _ => self.brief_gift_timed_out(p, events),
         }
     }
 

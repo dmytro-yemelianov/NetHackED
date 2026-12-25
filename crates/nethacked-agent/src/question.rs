@@ -214,7 +214,7 @@ impl AgentSession {
             Some(PendingQuestion::Items(q)) => match q.ask {
                 ItemsAsk::InvokeCharge { .. } => Some(&CHARGE),
                 ItemsAsk::DestroyArmor { .. } => Some(&DESTROY),
-                ItemsAsk::FloorPick { kit: None } => Some(&crate::filters::EAT),
+                ItemsAsk::FloorPick { kit: None } => Some(crate::filters::eat_query(self.world())),
                 ItemsAsk::FloorPick { kit: Some(_) } => Some(&TIN_PICK),
                 _ => None,
             },

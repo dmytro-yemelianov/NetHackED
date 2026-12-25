@@ -3,8 +3,9 @@
 use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 
-use super::{FloorStep, ItemsAsk, DESTROY_ARMOR, FLOOR_EAT, FLOOR_TIN};
+use super::{FloorStep, ItemsAsk, DESTROY_ARMOR};
 use crate::detect::{TER_MAP, TER_OBJ, TER_TRP};
+use crate::eat::FloorFor;
 use crate::events::GameEvent;
 use crate::question::charge::CHARGE;
 use crate::question::{Chosen, Getobj};
@@ -36,20 +37,16 @@ impl SimulationWorld {
                 self.do_genocide(*how, *tries, text_of(reply), events);
             }
             A::GenocideClass { tries } => self.do_class_genocide(*tries, text_of(reply), events),
-            A::ContinueEating => self.continue_eating(*reply == Reply::Yes, events),
+            A::ContinueEating => self.continue_eating(*reply == Reply::Yes),
             A::MealWarning { food } => self.eat_warned(*food, *reply == Reply::Yes, events),
             A::TinEat { tin } => self.tin_eaten(*tin, *reply == Reply::Yes, events),
             A::Floor { kit, step } => self.answer_floor(*kit, *step, reply, events),
             A::FloorPick { kit } => {
-                let q = if kit.is_some() {
-                    &FLOOR_TIN
-                } else {
-                    &FLOOR_EAT
-                };
-                let Some(picked) = self.picked(q, reply, events) else {
-                    return false;
-                };
-                self.floorfood_picked(*kit, picked, events);
+                let q = self.floor_getobj(*kit);
+                match self.getobj_answer(&q, reply, events) {
+                    Chosen::Again => return false,
+                    chosen => self.floorfood_picked(FloorFor::of_kit(*kit), chosen, events),
+                }
             }
             A::DestroyArmor { scroll } => {
                 let Some(picked) = self.picked(&DESTROY_ARMOR, reply, events) else {
@@ -148,7 +145,7 @@ impl SimulationWorld {
             Reply::No => Some(false),
             _ => None,
         };
-        self.floorfood_answered(kit, step, yes, events);
+        self.floorfood_answered(FloorFor::of_kit(kit), step, yes, events);
     }
 }
 

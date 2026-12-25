@@ -164,6 +164,7 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Gold(GoldUse::Ready { count: None }),
         A::Gold(GoldUse::Read),
         A::Gold(GoldUse::Flip),
+        A::Gold(GoldUse::Eat),
         // card X1
         A::Chat(D::North),
         A::Run(D::East, nethacked_core::RunMode::Run),

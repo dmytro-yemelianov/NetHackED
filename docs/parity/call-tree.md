@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1778 | 450 | 14,329 | 93 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 609 | 381 | 15,512 | 174 | 195 |
-| M8 | 262 | 50 | 212 | 9,585 | 20 | 35 |
+| M7 | 990 | 636 | 354 | 14,346 | 150 | 187 |
+| M8 | 262 | 51 | 211 | 9,539 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3017 | 2058 | 68,961 | 304 | 929 |
+| **all** | 5075 | 3045 | 2030 | 67,749 | 280 | 921 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 22 ported; 77 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 50 ported; 48 calls their Rust does not make and no marker excuses (26 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -148,16 +148,20 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-42 ports, 9 ported, 57 missing calls, 62 unported functions reached.
+42 ports, 37 ported, 28 missing calls, 62 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| eat.c `cpostfx` | `adjattrib`, `gainstr`, `toggle_displacement`, `lesshungry`, `polyself`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `self_invis_message`, `attrcurse`, *`nomul`*, *`attacktype`*, *`dmgtype`*, *`uasmon_maxStr`*, *`incr_itimeout`*, *`set_itimeout`*, *`set_ulycn`* |
-| eat.c `doeat` | `dropy`, `trycall`, `do_reset_eat`, `freeinv`, `stackobj`, `splitobj`, `make_stunned`, `remove_worn_item`, *`consume_oeaten`*, *`obj_nutrition`*, *`set_bknown`*, *`welded`* |
-| eat.c `fpostfx` | `gainstr`, `heal_legs`, `done`, `polymon`, `rehumanize`, `make_blinded`, `make_sick`, `make_stoned`, `make_vomiting`, `fall_asleep`, *`setuhpmax`*, *`bcsign`*, *`attacktype_fordmg`*, *`poly_when_stoned`* |
-| eat.c `fprefx` | `newexplevel`, `explode`, `useup`, `useupf`, `singular`, `xname` (callback), `make_vomiting`, *`more_experienced`*, *`iter_mons`* |
-| eat.c `givit` | `should_givit`, *`incr_itimeout`* |
-| eat.c `lesshungry` | `eatfood` (callback), `reset_eat` |
+| eat.c `doeat` | `dropy`, `floorfood`, `fprefx`, `violated_vegetarian`, `freeinv`, `stackobj`, `splitobj`, `make_stunned`, `remove_worn_item`, *`consume_oeaten`*, *`obj_nutrition`*, *`rounddiv`*, *`set_bknown`*, *`welded`* |
+| eat.c `eating_dangerous_corpse` | `eatfood` (callback) |
+| eat.c `eating_glob` | `eatfood` (callback) |
+| eat.c `eatspecial` | `eatfood` (callback), `useupall`, *`set_occupation`* |
+| eat.c `floorfood` | `obj_extract_self`, *`eat_ok` (callback)*, *`t_at`* |
+| eat.c `fprefx` | `singular`, *`iter_mons`* |
+| eat.c `garlic_breath` | *`olfaction`* |
+| eat.c `lesshungry` | `eatfood` (callback) |
+| eat.c `maybe_cannibal` | *`were_beastie`* |
+| eat.c `rottenfood` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -226,18 +230,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E2
 
-17 ports, 0 ported, 0 missing calls, 8 unported functions reached.
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| eat.c `cprefx` | 1 | `consume_tin` | 74 | M7b card E1 |
-| eat.c `eating_conducts` | 1 | `consume_tin` | 24 | M7b card E1 |
-| eat.c `floorfood` | 1 | `use_tinning_kit` | 153 | M7b card E1 |
-| eat.c `eat_ok` | 2 | `floorfood` (callback) | 18 | M7b card E1 |
-| eat.c `is_edible` | 2 | `floorfood` | 31 | M7b card E1 |
-| eat.c `maybe_cannibal` | 2 | `cprefx` | 31 | M7b card E1 |
-| eat.c `offer_ok` | 2 | `floorfood` (callback) | 19 | M7b card E1 |
-| eat.c `violated_vegetarian` | 2 | `eating_conducts` | 9 | M7b card E1 |
+17 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### F1
 
@@ -481,21 +474,21 @@ Silent calls are in italics.
 | dungeon.c `u_on_newpos` | *`on_level`*, `earth_sense` |
 | dungeon.c `unreachable_level` | *`on_level`* |
 | dungeon.c `update_lastseentyp` | *`db_under_typ`* |
-| eat.c `consume_oeaten` | *`obj_nutrition`* |
-| eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, *`uasmon_maxStr`*, `adjattrib`, `attrcurse`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `polyself`, `self_invis_message`, `toggle_displacement` |
-| eat.c `do_reset_eat` | `newuhs`, `touchfood` |
-| eat.c `doeat` | *`consume_oeaten`*, *`obj_nutrition`*, *`set_bknown`*, *`welded`*, `do_reset_eat`, `dropy`, `freeinv`, `make_stunned`, `remove_worn_item`, `splitobj`, `stackobj`, `trycall` |
-| eat.c `done_eating` | `useupf` |
+| eat.c `doeat` | *`consume_oeaten`*, *`obj_nutrition`*, *`rounddiv`*, *`set_bknown`*, *`welded`*, `dropy`, `floorfood`, `fprefx`, `freeinv`, `make_stunned`, `remove_worn_item`, `splitobj`, `stackobj`, `violated_vegetarian` |
 | eat.c `eat_brains` | *`Mgender`* |
-| eat.c `fpostfx` | *`attacktype_fordmg`*, *`bcsign`*, *`poly_when_stoned`*, *`setuhpmax`*, `done`, `fall_asleep`, `gainstr`, `heal_legs`, `make_blinded`, `make_sick`, `make_stoned`, `make_vomiting`, `polymon`, `rehumanize` |
-| eat.c `fprefx` | *`iter_mons`*, *`more_experienced`*, `explode`, `make_vomiting`, `newexplevel`, `singular`, `useup`, `useupf`, `xname` (callback) |
-| eat.c `givit` | *`incr_itimeout`*, `should_givit` |
-| eat.c `lesshungry` | `eatfood` (callback), `reset_eat` |
+| eat.c `eating_dangerous_corpse` | `eatfood` (callback) |
+| eat.c `eating_glob` | `eatfood` (callback) |
+| eat.c `eatspecial` | *`set_occupation`*, `eatfood` (callback), `useupall` |
+| eat.c `floorfood` | *`eat_ok` (callback)*, *`t_at`*, `obj_extract_self` |
+| eat.c `fprefx` | *`iter_mons`*, `singular` |
+| eat.c `garlic_breath` | *`olfaction`* |
+| eat.c `lesshungry` | `eatfood` (callback) |
+| eat.c `maybe_cannibal` | *`were_beastie`* |
 | eat.c `newuhs` | `eatfood` (callback), `unfaint` (callback) |
 | eat.c `reset_faint` | `unfaint` (callback) |
-| eat.c `start_eating` | *`set_occupation`* |
+| eat.c `rottenfood` | *`on_level`* |
+| eat.c `start_eating` | *`set_occupation`*, `eatfood` (callback) |
 | eat.c `tin_details` | `tin_variety` |
-| eat.c `touchfood` | *`obj_nutrition`* |
 | end.c `container_contents` | `discover_object` |
 | end.c `delayed_killer` | *`find_delayed_killer`* |
 | end.c `disclose` | `container_contents`, `show_conduct` |
@@ -776,7 +769,7 @@ Silent calls are in italics.
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
 | questpgr.c `com_pager_core` | *`convert_line`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, *`name_to_monclass`*, *`num_genocides`*, `done`, `mongone`, `polyself`, `rehumanize` |
-| read.c `doread` | *`bcsign`*, *`is_art`*, *`simpleonames`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
+| read.c `doread` | *`bcsign`*, *`is_art`*, *`simpleonames`*, `outrumor`, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
 | read.c `litroom` | *`on_level`* |
 | read.c `seffect_charging` | *`charge_ok` (callback)* |
 | read.c `seffect_earth` | *`on_level`* |

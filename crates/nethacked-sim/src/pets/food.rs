@@ -270,7 +270,7 @@ impl SimulationWorld {
     }
 
     /// C `stale_egg(egg)` (obj.h:316).
-    fn stale_egg(&self, obj: ItemId) -> bool {
+    pub(crate) fn stale_egg(&self, obj: ItemId) -> bool {
         self.scheduler.turn as i64 - self.arena.items[obj].obj.age
             > 2 * i64::from(MAX_EGG_HATCH_TIME)
     }

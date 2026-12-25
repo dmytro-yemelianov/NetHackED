@@ -11,7 +11,7 @@ use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
     SUPPRESS_SADDLE,
 };
-use nethacked_i18n::{Messages, PrayerLine};
+use nethacked_i18n::{MealLine, Messages, PrayerLine};
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
@@ -46,6 +46,15 @@ pub enum NoMoveMsg {
     ExplosionAwakens,
     /// pray.c dopray: "You finish your prayer."
     FinishPrayer,
+    /// eat.c rottenfood: "You are conscious again."
+    ConsciousAgain,
+    /// eat.c lesshungry: "You're finally finished."
+    FinallyFinished,
+    /// eat.c eatmupdate, the hallucination over: "You now prefer mimicking
+    /// yourself."
+    PreferYourself,
+    /// eat.c eatmupdate, the hallucination begun: "Your rind escaped intact."
+    RindIntact,
     /// eat.c cpostfx's `ge.eatmbuf`, the end of mimicking: "You now prefer
     /// mimicking %s again." with the form's name, or the race's when `form`
     /// is none; `orange` when she hallucinated, so mimics an orange and not
@@ -87,6 +96,10 @@ impl NoMoveMsg {
             NoMoveMsg::PullFree => Messages::pull_free(locale),
             NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
             NoMoveMsg::FinishPrayer => PrayerLine::FinishPrayer.text(locale),
+            NoMoveMsg::ConsciousAgain => MealLine::ConsciousAgain.text(locale),
+            NoMoveMsg::FinallyFinished => Messages::finally_finished(locale),
+            NoMoveMsg::PreferYourself => MealLine::PreferYourself.text(locale),
+            NoMoveMsg::RindIntact => MealLine::RindIntact.text(locale),
         }
     }
 }
@@ -158,6 +171,12 @@ pub enum MultiReason {
     TerrifiedOfDemon,
     /// pray.c doturn.
     TurningTheMonsters,
+    /// eat.c rottenfood.
+    RottenFood,
+    /// eat.c cpostfx, a mimic's corpse.
+    PretendingToBeGold,
+    /// eat.c vomit.
+    Vomiting,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -193,6 +212,9 @@ impl MultiReason {
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
             MultiReason::GazingIntoAMirror => "gazing into a mirror",
             MultiReason::Praying => "praying",
+            MultiReason::RottenFood => "unconscious from rotten food",
+            MultiReason::PretendingToBeGold => "pretending to be a pile of gold",
+            MultiReason::Vomiting => "vomiting",
             MultiReason::Dynamic(why) => &why.text,
         }
     }
@@ -382,8 +404,8 @@ impl SimulationWorld {
             AfterNmv::Unfaint => self.unfaint(events),
             AfterNmv::HearAgain => self.hear_again(events),
             AfterNmv::PrayerDone => self.prayer_done(events),
-            // not ported: eatmdone and Finish_digestion (M7); neither is set
-            AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
+            AfterNmv::Eatmdone => self.eatmdone(),
+            AfterNmv::FinishDigestion => self.finish_digestion(events),
         }
     }
 
@@ -398,7 +420,7 @@ impl SimulationWorld {
 
     /// The line of a [`NoMoveMsg::PreferMimic`].
     // C: eat.c cpostfx
-    fn mimic_line(&self) -> Option<String> {
+    pub(crate) fn mimic_line(&self) -> Option<String> {
         let Some(NoMoveMsg::PreferMimic { form, orange }) = self.moveloop.nomovemsg else {
             return None;
         };

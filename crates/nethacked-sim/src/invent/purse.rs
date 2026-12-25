@@ -55,6 +55,7 @@ impl SimulationWorld {
             GoldUse::Ready { count } => self.ready_gold(count, events),
             GoldUse::Read => self.read_coin(events),
             GoldUse::Flip => self.flip_coin(events),
+            GoldUse::Eat => return self.eat_gold(events),
         };
         if time {
             self.scheduler.hero_act(NORMAL_SPEED);

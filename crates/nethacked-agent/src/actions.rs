@@ -151,7 +151,7 @@ fn offer_pack(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     // The blind read nothing but what they know by heart.
     let sighted = !scene.hero.blind;
     let asks: [(&'static str, &ItemQuery<'static>, bool); 6] = [
-        ("eat", &filters::EAT, true),
+        ("eat", filters::eat_query(w), true),
         ("quaff", &filters::DRINK, true),
         ("read", &filters::READ, sighted),
         ("wear", &filters::WEAR, true),

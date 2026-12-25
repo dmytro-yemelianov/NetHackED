@@ -23,10 +23,13 @@ pub(crate) enum Part {
     Spine,
     Stomach,
     Fingertip,
+    /// "light headed", "viscous".
+    LightHeaded,
+    Nose,
 }
 
 /// The columns of [`Part`] of one of `mbodypart`'s tables.
-type Parts = [&'static str; 12];
+type Parts = [&'static str; 14];
 
 const HUMANOID: Parts = [
     "arm",
@@ -41,6 +44,8 @@ const HUMANOID: Parts = [
     "spine",
     "stomach",
     "fingertip",
+    "light headed",
+    "nose",
 ];
 const JELLY: Parts = [
     "pseudopod",
@@ -55,6 +60,8 @@ const JELLY: Parts = [
     "surface",
     "stomach",
     "pseudopod extremity",
+    "viscous",
+    "sensor",
 ];
 const ANIMAL: Parts = [
     "forelimb",
@@ -69,10 +76,24 @@ const ANIMAL: Parts = [
     "spine",
     "stomach",
     "claw tip",
+    "light headed",
+    "nose",
 ];
 const BIRD: Parts = [
-    "wing", "eye", "face", "wing", "foot", "wing", "head", "leg", "neck", "spine", "stomach",
+    "wing",
+    "eye",
+    "face",
+    "wing",
+    "foot",
+    "wing",
+    "head",
+    "leg",
+    "neck",
+    "spine",
+    "stomach",
     "wing tip",
+    "light headed",
+    "bill",
 ];
 const HORSE: Parts = [
     "foreleg",
@@ -87,6 +108,8 @@ const HORSE: Parts = [
     "backbone",
     "stomach",
     "hoof tip",
+    "light headed",
+    "nose",
 ];
 const SPHERE: Parts = [
     "appendage",
@@ -101,6 +124,8 @@ const SPHERE: Parts = [
     "body",
     "interior",
     "tentacle tip",
+    "rotational",
+    "olfactory nerve",
 ];
 const FUNGUS: Parts = [
     "mycelium",
@@ -115,6 +140,8 @@ const FUNGUS: Parts = [
     "root",
     "interior",
     "hypha",
+    "sporulated",
+    "gill",
 ];
 const VORTEX: Parts = [
     "region",
@@ -129,6 +156,8 @@ const VORTEX: Parts = [
     "currents",
     "interior",
     "minor current",
+    "addled",
+    "leading edge",
 ];
 const SNAKE: Parts = [
     "vestigial limb",
@@ -143,6 +172,8 @@ const SNAKE: Parts = [
     "length",
     "stomach",
     "large scale tip",
+    "light headed",
+    "forked tongue",
 ];
 const WORM: Parts = [
     "anterior segment",
@@ -157,6 +188,8 @@ const WORM: Parts = [
     "length",
     "stomach",
     "setae",
+    "over stretched",
+    "prostomium",
 ];
 const SPIDER: Parts = [
     "pedipalp",
@@ -171,6 +204,8 @@ const SPIDER: Parts = [
     "abdomen",
     "digestive tract",
     "tarsus",
+    "spun out",
+    "labrum",
 ];
 const FISH: Parts = [
     "fin",
@@ -185,6 +220,8 @@ const FISH: Parts = [
     "dorsal fin",
     "stomach",
     "pelvic fin",
+    "played out",
+    "nostril",
 ];
 
 /// The table of `ptr`'s kind of body.
@@ -224,6 +261,9 @@ pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
             Part::Arm | Part::Leg => return HORSE[part as usize], // "foreleg", "rear leg"
             _ => {}
         }
+    }
+    if part == Part::Nose && (is(M::MUMAK) || is(M::MASTODON)) {
+        return "trunk";
     }
     let limb = matches!(part, Part::Arm | Part::Foot | Part::Finger);
     if limb && (is(M::JELLYFISH) || is(M::KRAKEN)) {

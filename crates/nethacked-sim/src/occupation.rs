@@ -42,6 +42,11 @@ pub enum Occupation {
 }
 
 impl Occupation {
+    /// C `go.occupation == eatfood || go.occupation == opentin`.
+    pub(crate) fn is_meal(&self) -> bool {
+        matches!(self, Occupation::Eating(_) | Occupation::OpeningTin)
+    }
+
     /// The verb of C's `occtxt`.
     pub fn verb(&self) -> &'static str {
         match self {

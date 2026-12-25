@@ -171,7 +171,10 @@ impl SimulationWorld {
             _ => return,
         };
         say(events, line);
-        if incr && self.moveloop.occupation.is_some() {
+        // a meal and the opening of a tin go on
+        let eats = Occupation::is_meal;
+        let busy = self.moveloop.occupation.as_ref().is_some_and(|o| !eats(o));
+        if incr && busy {
             self.stop_occupation(events);
         }
         self.end_running(true);

@@ -22,6 +22,8 @@ use crate::helpless::MultiReason;
 use crate::wish::names::name_to_mon;
 use crate::world::{say, SimulationWorld};
 
+/// C `SICK_VOMITABLE` (you.h:399): food poisoning.
+pub const SICK_VOMITABLE: i32 = 0x01;
 /// C `SICK_NONVOMITABLE` (you.h:400): illness.
 pub const SICK_NONVOMITABLE: i32 = 0x02;
 /// C `SICK_ALL` (you.h:401).
