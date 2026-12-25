@@ -1,0 +1,22 @@
+; af-sunsword-dark: she wields Sunsword in a dark room
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want Sunsword begins to shine
+yn-default n
+setup
+set artifact a Sunsword
+identify
+probe
+log on
+key w
+yn a
+key .
+key .
+key l
+key l
+log off
+probe
