@@ -1,0 +1,20 @@
+; t2-pole-wall: out of sight
+@turns
+@magic
+@forms
+@want (can't see|can't reach)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key a
+yn a
+key l
+key l
+key .
+log off
+probe

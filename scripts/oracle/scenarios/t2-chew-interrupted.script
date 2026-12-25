@@ -1,0 +1,31 @@
+; t2-chew-interrupted: she stops and takes it up again
+@turns
+@magic
+@forms
+@want chew
+@retry 10
+yn-default n
+setup
+identify
+set form rock_mole
+probe
+log on
+key l
+key l
+key l
+key .
+key .
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

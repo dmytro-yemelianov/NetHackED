@@ -1,0 +1,31 @@
+; t2-chew-boulder-full: a meal of rock
+@turns
+@magic
+@forms
+@want (chew|boulder)
+@retry 10
+yn-default n
+setup
+identify
+set form rock_mole
+hungry 500
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe
