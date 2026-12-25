@@ -37,6 +37,8 @@ The constraints of the [M7a plan](2026-12-24-m7a-magic.md#global-constraints) ho
 | 2 | Repair blows | Y2 | Opus | `arti` | gate 1's review |
 | 2 | Frontends | F1 | Sonnet | `surface` | gate 1 |
 | 2 | Cleanup | Z1 | Sonnet | `sim` | F1 and the repairs |
+| 2 | Repair arti | Y3 | Opus | `arti` | the final review |
+| 2 | Repair surface | Y4 | Sonnet | `surface` | the final review |
 
 Gate 0 follows wave 0, gate 1 wave 1 with its review, gate 2 wave 2 with the final review and the release's checks.
 
@@ -512,6 +514,32 @@ The claims with their evidence and fixes are in `Y2-findings.md` beside the brie
 - [x] The rows of the handbook for food, artifacts and lamps say what the engine now does. (No row speaks of the engine: its tables are C's data, and remade they are the same.)
 - [x] The fixed table of `select_character` (`crates/nethacked-tui/src/chargen.rs`) goes. `parse_character` (nethacked-agent) refuses what R1's `ok_role`, `ok_race`, `ok_gend` and `ok_align` refuse, and takes "random" for each field.
 - [x] Both frontends draw what a detection or `#terrain` shows.
+
+### Task Y3: Repairs of brands, banishing and the time of a question (Opus, lane `arti`)
+
+**Ports** none.
+
+The claims with their evidence and fixes are in `Y3-findings.md` beside the brief.
+
+- [ ] GR31-1: A demon that the hero banished stays a pet by half.
+- [ ] GR31-2: Fire Brand never lights what the struck monster carries.
+- [ ] GR31-3: A tin opener wielded for a tin takes two moves.
+- [ ] GR31-4: The storm of an invoked Fire Brand or Frost Brand takes two moves.
+- [ ] GR31-5: Escape at the question of a crystal ball takes no move.
+- [ ] Every other question that a tool, an artifact, a scroll or a meal opens takes C's time, once: a table in the report of each opener, the time in C and here.
+- [ ] A test each that fails on the old code.
+
+### Task Y4: Repairs of the choice of a character (Sonnet, lane `surface`)
+
+**Ports** none.
+
+The claims with their evidence and fixes are in `Y4-findings.md` beside the brief.
+
+- [ ] GR31-6: A random character of the APIs starts the seed's stream again for its world.
+- [ ] GR31-7: In the hall of heroes a key answers a question that is not shown.
+- [ ] GR31-8: The capital letter of a race, a gender or an alignment does not pick it.
+- [ ] The developer page offers the thirteen roles; the text that nothing calls, C's `role_selection_prolog` included, goes.
+- [ ] A test each that fails on the old code.
 
 ### Task Z1: Cleanup (Sonnet, lane `sim`, after F1 and the repairs)
 
