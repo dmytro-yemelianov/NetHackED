@@ -16,8 +16,8 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | H2 | form | Opus | waits | | |
 | L1 | ride | Opus | runs | | |
 | S1 | ride | Opus | waits | | |
-| T1 | tools1 | Opus | runs | | |
-| T3 | tools1 | Opus | waits | | |
+| T1 | tools1 | Opus | done | `18819f61` | 104 of 105 scenes whole |
+| T3 | tools1 | Opus | done | `7a02356b` | 111 of 114 whole; two wait for H1 |
 | T2 | tools2 | Opus | runs | | |
 | F1 | surface | Sonnet | waits | | |
 | Z1 | sim | Sonnet | waits | | |

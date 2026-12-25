@@ -847,6 +847,9 @@ num_genocides = { rust = "self.num_genocides()", seen = "crates/nethacked-sim/sr
 # From the `map:` lines of report R1
 URIGHTY = { rust = "!self.lefty()", seen = "crates/nethacked-sim/src/worn/access.rs lefty" }
 ULEFTY = { rust = "self.lefty()", seen = "crates/nethacked-sim/src/worn/access.rs lefty" }
+# From the `map:` lines of report T1T3
+make_familiar = { rust = "self.make_familiar(..)", seen = "crates/nethacked-sim/src/pets/familiar.rs make_familiar" }
+pick_familiar_pm = { rust = "self.pick_familiar_pm(..)", seen = "crates/nethacked-sim/src/pets/familiar.rs pick_familiar_pm" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
