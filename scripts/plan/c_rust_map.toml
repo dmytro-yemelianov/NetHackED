@@ -337,6 +337,10 @@ get_mon_location = { rust = "SimulationWorld::get_mon_location", seen = "crates/
 trap_description = { rust = "SimulationWorld::trap_lookat", seen = "crates/nethacked-sim/src/pager/terrain.rs trap_lookat" }
 # From the `map:` lines of report R1
 "gu.urole.name.m" = { rust = "self.role_name()", seen = "crates/nethacked-sim/src/o_init.rs role_name" }
+# From the `map:` lines of report Y2
+hmon_hitmon_misc_obj = { rust = "SimulationWorld::hmon_hitmon_misc_obj", seen = "crates/nethacked-sim/src/uhitm/misc_obj.rs hmon_hitmon_misc_obj" }
+dry_a_towel = { rust = "SimulationWorld::dry_a_towel", seen = "crates/nethacked-sim/src/terrain/towel.rs dry_a_towel" }
+mimic_hit_msg = { rust = "SimulationWorld::mimic_hit_msg", seen = "crates/nethacked-sim/src/actions/wand/bhitm_life.rs mimic_hit_msg" }
 
 [call]
 # M4 object state (X1)

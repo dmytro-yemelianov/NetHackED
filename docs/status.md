@@ -24,7 +24,7 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | D1 | scrolls | Opus | done | `6875e115` | 76 of 79 scenes whole; two golden runs moved with detection |
 | Review 1 | orchestrator | Opus | done | | 17 findings, none refuted (GR30-1 to GR30-17) |
 | Y1 | food | Opus | running | | repairs of gate 1: meals, stored levels, `glibr` |
-| Y2 | arti | Opus | running | | repairs of gate 1: artifacts, blows, digging, detection |
+| Y2 | arti | Opus | done | `edf32cb6` | GR30-8 to GR30-17, the damage of any object, the kick of a tree |
 | F0 | surface | Sonnet | done | `ebc460a5` | the page's flows look for their game; 288 node tests pass |
 | F1 | surface | Sonnet | running | | wave 2 |
 | Z1 | sim | Sonnet | waits | | wave 2, after F1 and the repairs |

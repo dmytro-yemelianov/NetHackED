@@ -489,19 +489,19 @@ The claims with their evidence and fixes are in `Y1-findings.md` beside the brie
 
 The claims with their evidence and fixes are in `Y2-findings.md` beside the brief.
 
-- [ ] GR30-8: The flood of a digging ray from a pit begins at the hero's pit, not at the one beside the liquid.
-- [ ] GR30-9: A polymorphed hero's missile takes her own level and race for the roll to hit.
-- [ ] GR30-10: A demon banished to level 0 of Gehennom never comes back.
-- [ ] GR30-11: Escape at the direction of an invoked Grimtooth or Sunsword costs a turn.
-- [ ] GR30-12: The Master Key of Thievery forgets that it always disarms as soon as a question is asked.
-- [ ] GR30-13: The Master Key stays charged when she changes her mind at a later question.
-- [ ] GR30-14: A kicked weapon trains the skill of the wielded one.
-- [ ] GR30-15: Blessed object detection sees the packs beyond the first monster with gold.
-- [ ] GR30-16: A blind hero who finds a secret door by magic does not get it on her map.
-- [ ] GR30-17: The question that names a scroll of gold detection is lost after the look at the traps.
-- [ ] `hmon_hitmon_misc_obj`: the damage of an object that is no weapon goes by its weight, and eggs break, hatch or petrify, thrown and in the hand.
-- [ ] The kick of a tree: the buzzing, the fruit and the bees (dokick.c `dokick`); the marker of M7b goes.
-- [ ] A test each that fails on the old code; a question goes on the same after save and load.
+- [x] GR30-8: The flood of a digging ray from a pit begins at the hero's pit, not at the one beside the liquid.
+- [x] GR30-9: A polymorphed hero's missile takes her own level and race for the roll to hit.
+- [x] GR30-10: A demon banished to level 0 of Gehennom never comes back.
+- [x] GR30-11: Escape at the direction of an invoked Grimtooth or Sunsword costs a turn.
+- [x] GR30-12: The Master Key of Thievery forgets that it always disarms as soon as a question is asked.
+- [x] GR30-13: The Master Key stays charged when she changes her mind at a later question.
+- [x] GR30-14: A kicked weapon trains the skill of the wielded one.
+- [x] GR30-15: Blessed object detection sees the packs beyond the first monster with gold.
+- [x] GR30-16: A blind hero who finds a secret door by magic does not get it on her map.
+- [x] GR30-17: The question that names a scroll of gold detection is lost after the look at the traps.
+- [x] `hmon_hitmon_misc_obj`: the damage of an object that is no weapon goes by its weight, and eggs break, hatch or petrify, thrown and in the hand.
+- [x] The kick of a tree: the buzzing, the fruit and the bees (dokick.c `dokick`); the marker of M7b goes.
+- [x] A test each that fails on the old code; a question goes on the same after save and load.
 
 ### Task F1: The choice of a character, the APIs, the terminal and the page (Sonnet, lane `surface`)
 
