@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want hits the ceiling
 @retry 6
 yn-default n
 setup

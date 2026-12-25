@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want make the web thicker
 @retry 6
 yn-default n
 setup

@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want cmd ext monster
+@want no place in particular
 @retry 4
 yn-default n
 setup

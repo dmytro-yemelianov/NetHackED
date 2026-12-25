@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want You don't feel hot
 @retry 6
 yn-default n
 setup

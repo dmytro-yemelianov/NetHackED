@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want .
+@want Your purse feels heavier
 @retry 25
 yn-default n
 setup

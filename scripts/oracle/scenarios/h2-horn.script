@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want You feel a bit steadier
 @retry 6
 yn-default n
 setup

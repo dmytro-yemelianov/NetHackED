@@ -1,8 +1,8 @@
-; h1-xorn-stone: a thrown rock passes a xorn
+; h1-xorn-stone: rocks thrown at a xorn miss it
 @turns
 @magic
 @forms
-@want (passes|harmlessly|rock)
+@want misses the xorn
 @retry 8
 yn-default n
 setup

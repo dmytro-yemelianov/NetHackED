@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @throwit|You|msg 
+@want venom burns
 @retry 10
 yn-default n
 setup
