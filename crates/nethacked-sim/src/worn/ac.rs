@@ -151,12 +151,4 @@ impl SimulationWorld {
         }
         (mc, via_amul, gotprot)
     }
-
-    /// C `protects(otmp, being_worn)`: a worn object whose `oc_oprop` is
-    /// Protection.
-    // C: artifact.c protects
-    fn protects(&self, o: ItemId, being_worn: bool) -> bool {
-        // not modelled: get_artifact's SPFX_PROTECT, the artifacts' powers (M7b)
-        being_worn && self.oc_oprop(o) == Some(Prop::Protection)
-    }
 }

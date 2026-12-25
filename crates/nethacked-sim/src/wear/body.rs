@@ -97,7 +97,7 @@ impl SimulationWorld {
         // C: do_wear.c Armor_off, was_arti_light: end_burn and "The <it>
         // stops shining." Not modelled: no light sources (light.c, M7).
         self.worn.takeoff.mask &= !WornMask::W_ARM.bits();
-        self.setworn(None, WornMask::W_ARM);
+        self.setworn_said(None, WornMask::W_ARM, events);
         self.worn.takeoff.cancelled_don = false;
         self.dragon_armor_handling(otmp, false, true, events);
     }
@@ -197,7 +197,7 @@ impl SimulationWorld {
         let otyp = self.otyp(otmp);
         let oldprop = self.oldprop(otmp, WornMask::W_ARMC);
         self.worn.takeoff.mask &= !WornMask::W_ARMC.bits();
-        self.setworn(None, WornMask::W_ARMC);
+        self.setworn_said(None, WornMask::W_ARMC, events);
         let loc = self.locale;
         match otyp {
             Some(K::ELVEN_CLOAK) => self.toggle_stealth(otmp, oldprop, false, events),
@@ -257,12 +257,12 @@ impl SimulationWorld {
             Some(K::GREEN_DRAGON_SCALES | K::GREEN_DRAGON_SCALE_MAIL) => {
                 toggle(self, Prop::SickRes)
             }
-            // C see_monsters: the frontends draw every step
             Some(K::RED_DRAGON_SCALES | K::RED_DRAGON_SCALE_MAIL) => {
-                toggle(self, Prop::Infravision)
+                toggle(self, Prop::Infravision);
+                self.see_monsters(events);
             }
             Some(K::GOLD_DRAGON_SCALES | K::GOLD_DRAGON_SCALE_MAIL) => {
-                self.make_hallucinated_worn(!puton, events)
+                self.make_hallucinated_worn(!puton, WornMask::W_ARM, events)
             }
             Some(K::ORANGE_DRAGON_SCALES | K::ORANGE_DRAGON_SCALE_MAIL) => {
                 toggle(self, Prop::FreeAction)
@@ -298,23 +298,31 @@ impl SimulationWorld {
         }
     }
 
-    /// C `make_hallucinated(xtime, TRUE, W_ARM)` (gold dragon scales):
-    /// hallucination resistance from the suit, and C's line when the hero
-    /// hallucinates.
+    /// C `make_hallucinated(xtime, TRUE, mask)` (gold dragon scales,
+    /// Grayswandir): hallucination resistance from what is worn or wielded,
+    /// and C's line when the hero hallucinates.
     // C: potion.c make_hallucinated
-    fn make_hallucinated_worn(&mut self, xtime: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn make_hallucinated_worn(
+        &mut self,
+        xtime: bool,
+        mask: WornMask,
+        events: &mut Vec<GameEvent>,
+    ) {
         // C Unaware silences the line
         let talk = !self.unaware();
         let changed = self.hero.afflictions.transient.hallucinating > 0;
         let res = &mut self.hero_props.get_mut(Prop::HallucRes).extrinsic;
-        let bit = WornMask::W_ARM.bits();
+        let bit = mask.bits();
         *res = if xtime { *res & !bit } else { *res | bit };
-        if changed && talk {
-            // not modelled: eatmupdate, see_monsters and the rest of the redraw; the frontends draw every step
-            say(
-                events,
-                Messages::halluc_toggled(xtime, self.blind(), self.locale),
-            );
+        if changed {
+            // not modelled: eatmupdate of a hero mimicking an orange (M8)
+            if !self.plight.uswallow {
+                self.see_monsters(events);
+            }
+            if talk {
+                let line = Messages::halluc_toggled(xtime, self.blind(), self.locale);
+                say(events, line);
+            }
         }
     }
 }

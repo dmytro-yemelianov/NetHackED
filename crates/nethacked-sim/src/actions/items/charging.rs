@@ -242,7 +242,7 @@ impl SimulationWorld {
         }
         self.set_spe(obj, self.spe(obj) + s); // update the ring while it's off
         if is_on {
-            self.setworn(Some(obj), worn);
+            self.setworn_said(Some(obj), worn, events);
             self.ring_on(obj, events);
         }
         if s > 0 && self.arena.items[obj].obj.unpaid {

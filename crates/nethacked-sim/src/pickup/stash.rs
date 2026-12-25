@@ -71,7 +71,7 @@ impl SimulationWorld {
             );
             return Stashed::Kept;
         }
-        self.freeinv(obj);
+        self.freeinv(obj, events);
         let was_unpaid = self.arena.items[obj].obj.unpaid;
         // gold is deferred until after the put-in message
         if self.shops_container(container) && self.arena.items[obj].class != ItemClass::Coin {

@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1363 | 774 |
+| all | 5081 | 1664 | 1367 | 776 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 154 | 103 |
+| combat | 251 | 169 | 156 | 103 |
 | hero | 229 | 90 | 66 | 28 |
-| interface | 1616 | 233 | 82 | 43 |
-| items | 1303 | 541 | 467 | 231 |
+| interface | 1616 | 233 | 82 | 44 |
+| items | 1303 | 541 | 469 | 232 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 177 | 138 |
 | world | 648 | 322 | 302 | 194 |
@@ -30,7 +30,7 @@ Referenced is not the same as ported exactly.
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 21 | 9 |
-| artifact.c | items | 76 | 23 | 13 | 3 |
+| artifact.c | items | 76 | 23 | 15 | 4 |
 | attrib.c | hero | 34 | 13 | 12 | 10 |
 | ball.c | world | 17 | 7 | 7 | 0 |
 | bones.c | levelgen | 16 | 6 | 2 | 1 |
@@ -47,7 +47,7 @@ Referenced is not the same as ported exactly.
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 25 | 19 |
-| do_name.c | interface | 55 | 12 | 11 | 5 |
+| do_name.c | interface | 55 | 12 | 11 | 6 |
 | do_wear.c | items | 79 | 42 | 39 | 20 |
 | dog.c | monsters | 21 | 9 | 9 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 52 |
 | u_init.c | hero | 17 | 6 | 6 | 6 |
-| uhitm.c | combat | 102 | 80 | 65 | 40 |
+| uhitm.c | combat | 102 | 80 | 67 | 40 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |

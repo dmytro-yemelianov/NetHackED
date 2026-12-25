@@ -5,7 +5,7 @@ use nethacked_types::{Buc, ItemClass, Locale};
 
 use super::corpse::{corpse_xname, Cxn};
 use super::doname_uk::doname_uk;
-use super::view::{MonView, ObjKind, ObjView};
+use super::view::{MonView, ObjKind, ObjView, Shine};
 use super::worn::{bound_words, plur, WornPhrase};
 use super::xname::{obj_is_pname, the_unique_obj, xname};
 use crate::{an, capitalize_first, Messages};
@@ -197,7 +197,7 @@ fn class_words(o: &ObjView, poisoned: bool, prefix: &mut String, bp: &mut String
         }
     };
     match class {
-        // not modelled: armor embedded in a dragon's skin, a lit artifact (M7)
+        // not modelled: armor embedded in a dragon's skin (M7)
         ItemClass::Armor | ItemClass::Weapon => {
             if poisoned {
                 prefix.push_str("poisoned ");
@@ -353,12 +353,31 @@ pub(super) fn slot_words(o: &ObjView, locale: Locale) -> String {
             Locale::En => format!("{open}; slippery)"),
             Locale::Uk => format!("{open}; слизькі)"),
         },
-        _ => phrase,
+        Some(open) => match shine_words(o, locale) {
+            Some(shine) => format!("{open}, {shine})"),
+            None => phrase,
+        },
+        None => phrase,
+    }
+}
+
+/// "gleaming light blue" of a blade in hand that warns, "brightly lit" of an
+/// artifact light in hand or worn.
+// C: part of `doname_base` (objnam.c)
+fn shine_words(o: &ObjView, locale: Locale) -> Option<String> {
+    let in_hand = matches!(o.worn, WornPhrase::InHand { .. });
+    match o.shine.as_ref()? {
+        Shine::Warns(strength, color) if in_hand => {
+            Some(Messages::glowing_note(*strength, color, locale))
+        }
+        Shine::Lit(light) if in_hand || o.typ.class == ItemClass::Armor => {
+            Some(Messages::lit_note(*light, locale))
+        }
+        _ => None,
     }
 }
 
 fn worn_suffix(o: &ObjView) -> String {
-    // not modelled: the glow of a warning artifact and an artifact's light (M7)
     slot_words(o, Locale::En)
 }
 

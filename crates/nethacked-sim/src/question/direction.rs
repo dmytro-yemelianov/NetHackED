@@ -158,8 +158,9 @@ impl SimulationWorld {
             (Aim::PickLock, dir) => {
                 let (to, here) = (dir.map(|d| (d.0, d.1)), self.hero_coord());
                 let dz = dir.map_or(0, |d| d.2);
-                self.get_adjacent_loc(to, None, here, &mut events)
-                    .is_some_and(|at| self.pick_lock_at(q.obj, (at, dz), None, &mut events) != 0)
+                let took = (self.get_adjacent_loc(to, None, here, &mut events))
+                    .is_some_and(|at| self.pick_lock_at(q.obj, (at, dz), None, &mut events) != 0);
+                self.applied(q.obj, took, &mut events)
             }
             (Aim::Horn, dir) => {
                 self.horn_aimed(q.obj, dir, &mut events);

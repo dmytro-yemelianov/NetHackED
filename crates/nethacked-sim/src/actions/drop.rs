@@ -82,7 +82,7 @@ impl SimulationWorld {
             // `float_down` of the Heart of Ahriman's levitation (M7)
             if !self.can_reach_floor(true) {
                 self.say_drop(obj, events);
-                self.freeinv(obj);
+                self.freeinv(obj, events);
                 self.hitfloor(obj, true, events);
                 return true;
             }
@@ -138,7 +138,7 @@ impl SimulationWorld {
     /// Takes a dropped object out of the inventory and onto the floor.
     // C: do.c dropx
     pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.freeinv(obj);
+        self.freeinv(obj, events);
         if !self.plight.uswallow {
             if self.ship_object(obj, self.hero_coord(), false, events) {
                 return;

@@ -107,6 +107,12 @@ impl ArtiExist {
         self.info.insert(art.to_string(), info);
     }
 
+    /// C `artiexist[a].found = 1`: she has come by it, or seen it named.
+    // C: artifact.c found_artifact
+    pub fn found(&mut self, art: &str) {
+        self.info.entry(art.to_string()).or_default().found = true;
+    }
+
     /// C `discover_artifact(m)`: listed once, in the order discovered.
     // C: artifact.c discover_artifact
     pub fn discover(&mut self, art: &str) {

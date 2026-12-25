@@ -28,7 +28,7 @@ impl SimulationWorld {
         // each `u_on_newpos` on the way here, that of a bubble which took her along too, set
         // `u.ux0`: C's `u.uz0` was still the level she left
         self.plight.set_u0(self.hero_coord());
-        self.newsym_monsters_in_view(); // docrt
+        self.see_monsters(events); // docrt
         self.maybe_lvltport_feedback(events);
         self.deliver_splev_message(events); // a special level's own
         self.enters_gehennom(left, events);
@@ -62,7 +62,7 @@ impl SimulationWorld {
     /// C `maybe_lvltport_feedback()`: "You materialize on a different
     /// level!" before the other lines of the arrival.
     // C: do.c maybe_lvltport_feedback
-    fn maybe_lvltport_feedback(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn maybe_lvltport_feedback(&mut self, events: &mut Vec<GameEvent>) {
         let ours = Messages::materialize_on_level(self.locale);
         let post = &mut self.carry.goto.post_msg;
         if let Some(line) = post.take_if(|line| line == ours) {

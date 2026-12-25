@@ -166,8 +166,9 @@ impl SimulationWorld {
                 }
             }
             Prop::SeeInvis => {
-                // not modelled: set_mimic_blocking, see_monsters, newsym (the
-                // frontends draw from the predicates).
+                // not modelled: set_mimic_blocking, newsym (M8: the frontends
+                // draw from the predicates).
+                self.see_monsters(events); // make invis mons appear
                 self.stop_occupation(events);
             }
             Prop::Sleepy => self.sleepy_timed_out(events),
@@ -204,10 +205,10 @@ impl SimulationWorld {
                     self.stop_occupation(events);
                 }
             }
+            Prop::DetectMonsters => self.see_monsters(events),
             Prop::PassesWalls => self.walls_are_solid(events),
             // not modelled: INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
-            // WWALKING, DISPLACED, WARN_OF_MON, DETECT_MONSTERS and
-            // PROT_FROM_SHAPE_CHANGERS (M8).
+            // WWALKING, DISPLACED, WARN_OF_MON and PROT_FROM_SHAPE_CHANGERS (M8).
             _ => {}
         }
     }
@@ -297,7 +298,7 @@ impl SimulationWorld {
         let Some(amul) = self.worn.uamul else { return };
         if self.otyp(amul) == Some(ItemKindId::AMULET_OF_STRANGULATION) {
             say(events, Messages::amulet_vanishes(self.locale));
-            self.setnotworn(amul);
+            self.setnotworn_said(amul, events);
             self.arena.destroy_item(amul);
         }
     }

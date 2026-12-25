@@ -12,7 +12,7 @@ use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
 use crate::mon_types::DogFood;
 use crate::potion::POTHIT_HERO_THROW;
-use crate::uhitm::Hmon;
+use crate::uhitm::{Blow, Hmon};
 use crate::weapon::{ammo_and_launcher, is_ammo, is_missile, is_weptool, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -33,7 +33,7 @@ impl SimulationWorld {
     /// `obj` flies at `mon`: to-hit, then the hit or the miss; the engulfer
     /// the hero is inside is hit for sure. Returns whether the object is
     /// gone. Not modelled: the quest leader catching the quest artifact
-    /// (M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj` on a non-weapon:
+    /// (`finish_quest`, M7c); eggs, cream pies and venom (`hmon_hitmon_misc_obj` on a non-weapon:
     /// objects, M7); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
@@ -50,7 +50,7 @@ impl SimulationWorld {
         let Some(wobj) = self.weapon_obj(obj) else {
             return false;
         };
-        let target = self.weapon_target(&defender);
+        let target = self.weapon_target(mon);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
         if self.is_gift_to_unicorn(&defender, &wobj) {
             return self.unicorn_catches((mon, &defender), &wobj, shot, events);
@@ -60,10 +60,10 @@ impl SimulationWorld {
         let weaponlike = matches!(wobj.class, ItemClass::Weapon | ItemClass::Gem)
             || is_weptool(wobj.class, wobj.skill);
         if weaponlike {
-            tmp += self.thrown_weapon_hit(&wobj, shot, &target);
+            tmp += self.thrown_weapon_hit(&wobj, shot, mon);
             if tmp >= dieroll {
                 let wasthrown = shot.thrown.is_some();
-                self.hmon_thrown(mon, &wobj, &target, shot, events);
+                self.hmon_thrown(mon, &wobj, dieroll, shot, events);
                 self.cut_thrown_worm(mon, shot.bhitpos, &wobj, events); // dothrow.c:2207
                 self.exercise(Attr::Dex, true, events);
                 if wasthrown && shot.thrown.is_none() {
@@ -81,7 +81,7 @@ impl SimulationWorld {
         ) && (guaranteed_hit || dex > self.rnd(25) as i32)
         {
             // not modelled: hmon_hitmon_misc_obj's effects (M7); hmon uses it up
-            self.hmon_thrown(mon, &wobj, &target, shot, events);
+            self.hmon_thrown(mon, &wobj, dieroll, shot, events);
             self.arena.destroy_item(obj);
             return true;
         } else if wobj.class == ItemClass::Potion && (guaranteed_hit || dex > self.rnd(25) as i32) {
@@ -89,7 +89,7 @@ impl SimulationWorld {
             return true;
         } else if matches!(wobj.otyp, Some(K::HEAVY_IRON_BALL | K::BOULDER)) {
             let hit = tmp >= dieroll;
-            return self.thrown_heavy((mon, &wobj), (&defender, &target), hit, shot, events);
+            return self.thrown_heavy((mon, &wobj), &defender, (hit, dieroll), shot, events);
         } else {
             return self.thrown_treat(mon, &wobj, &defender, guaranteed_hit, shot, events);
         }
@@ -245,9 +245,8 @@ impl SimulationWorld {
     }
 
     /// The to-hit terms of a thrown weapon, ammunition or gem
-    /// (dothrow.c:2156-2191). Not modelled: an artifact launcher's
-    /// `spec_abon` (M7); the Samurai's yumi (not an engine role).
-    fn thrown_weapon_hit(&self, wobj: &WeaponObj, shot: &Shot, _mon: &Target) -> i32 {
+    /// (dothrow.c:2156-2191). Not modelled: the Samurai's yumi (not an engine role).
+    fn thrown_weapon_hit(&mut self, wobj: &WeaponObj, shot: &Shot, mon: ActorId) -> i32 {
         if shot.kicked {
             // throwing adjustments and weapon skill bonus don't apply
             return if is_ammo(wobj.class, wobj.skill) {
@@ -264,6 +263,7 @@ impl SimulationWorld {
                 Some(u) => {
                     tmp += u.spe - u.erosion;
                     tmp += self.weapon_hit_bonus(Some(u));
+                    tmp += self.spec_abon(u.id, mon);
                     let bow = u.skill == Some((Skill::Bow, false));
                     if self.hero_race == RaceId::Elf && bow && !self.hero.upolyd() {
                         tmp += 1;
@@ -416,57 +416,27 @@ impl SimulationWorld {
         }
     }
 
-    /// C `hmon(mon, obj, HMON_THROWN, dieroll)` for a thrown weapon: the
-    /// damage, C's hit line (`hit(mshot_xname(obj), mon, exclam(dmg))`),
-    /// then the kill or the waking.
-    // C: uhitm.c hmon_hitmon_msg_hit
+    /// C `hmon(mon, obj, hmode, dieroll)` of `thitmonst`.
+    // C: dothrow.c thitmonst
     pub(super) fn hmon_thrown(
         &mut self,
         mon: ActorId,
         wobj: &WeaponObj,
-        target: &Target,
+        dieroll: i32,
         shot: &Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        let anger_guards = self.anger_guards(mon);
-        let hmode = if shot.kicked {
-            Hmon::Kicked
-        } else {
-            Hmon::Thrown
+        let blow = Blow {
+            thrown: match shot.kicked {
+                true => Hmon::Kicked,
+                false => Hmon::Thrown,
+            },
+            twohits: 0,
+            dieroll,
+            shot: Some(shot),
         };
-        // hittxt: thitmonst says the missile's line
-        let (damage, _) = self.hmon_hitmon(Some(wobj), target, hmode, 0, events);
-        let lethal = match self.arena.actors.get_mut(mon) {
-            Some(m) => {
-                m.hp = m.hp.saturating_sub(damage);
-                m.is_dead = m.hp == 0;
-                m.is_dead
-            }
-            None => false,
-        };
-        events.push(GameEvent::AttackLanded {
-            attacker: self.player_id,
-            target: mon,
-            damage,
-            lethal,
-        });
-        self.hmon_hitmon_pet(mon, damage, lethal, events);
-        let ordinal = shot.ordinal(wobj.otyp);
-        if !lethal || ordinal.is_some() {
-            let name = self.obj_name_observe(wobj.id);
-            self.attack.bhitpos = Some(shot.bhitpos); // C gb.bhitpos
-            let who = self.hit_target(mon);
-            let it = who == Messages::ray_it(self.locale);
-            let force = if damage <= 4 || it { "." } else { "!" };
-            let line = Messages::missile_hits(name.obj(), ordinal, &who, force, self.locale);
-            say(events, &line);
-        }
-        if lethal {
-            self.hero_blow_kills(mon, Some(wobj.id), events);
-        } else {
-            self.wakeup(mon, true, events);
-        }
-        self.hmon_after(mon, anger_guards, events);
+        self.attack.bhitpos = Some(shot.bhitpos); // C gb.bhitpos
+        self.hmon(mon, Some(wobj), blow, events);
     }
 
     /// C `throwit`: a shopkeeper snatches up a pick-axe thrown at him.

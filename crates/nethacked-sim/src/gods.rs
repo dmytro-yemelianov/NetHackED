@@ -142,7 +142,7 @@ impl SimulationWorld {
         }
         if new != old {
             self.alignment_record = 0; // slate is wiped clean
-                                       // not modelled: retouch_equipment (M7)
+            self.retouch_equipment(0, events);
         }
     }
 }

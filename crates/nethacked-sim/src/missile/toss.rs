@@ -51,7 +51,9 @@ impl SimulationWorld {
             notcaught = true;
         }
         if hits_thrower {
-            // not modelled: artifact_hit of an artifact that flies back (M7)
+            if self.oartifact(otmp).is_some() {
+                self.artifact_hit(None, magr, otmp, &mut dmg, 0, events);
+            }
             let m = &mut self.arena.actors[magr];
             m.hp = (m.hp as i32 - dmg).max(0) as u32;
             if m.hp == 0 {

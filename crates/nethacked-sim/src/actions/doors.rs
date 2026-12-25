@@ -36,7 +36,7 @@ impl SimulationWorld {
         // tail there is not its head
         self.attack.bhitpos = Some(at);
         self.attack.notonhead = self.arena.actors[target].coord != at;
-        self.attack_checks(target, forcefight, events)
+        self.attack_checks(target, self.uwep(), forcefight, events)
             || self.attack_blow(target, forcefight, events)
     }
 
@@ -50,6 +50,7 @@ impl SimulationWorld {
         forcefight: bool,
         ev: &mut Vec<GameEvent>,
     ) -> bool {
+        let bloodthirsty = self.wants_blood(target, self.uwep(), forcefight);
         let loaded = Messages::cannot_fight_loaded(self.locale);
         // consume extra nutrition during combat; maybe pass out
         if self.check_capacity_saying(loaded, ev) || self.overexertion(ev) {
@@ -62,7 +63,7 @@ impl SimulationWorld {
             say(ev, Messages::miss_wildly_and_stumble(self.locale));
             return false;
         }
-        ev.extend(self.resolve_combat(self.player_id, target));
+        self.hero_attacks(target, bloodthirsty, ev);
         if let Some(m) = self.arena.actors.get_mut(target) {
             m.mon.mstrategy &= !STRAT_WAITMASK;
             self.atk_done(target, forcefight);

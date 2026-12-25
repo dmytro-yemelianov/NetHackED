@@ -130,7 +130,9 @@ impl SimulationWorld {
                 return false;
             }
         }
-        // not modelled: touch_artifact, the artifacts a monster may not touch (M7)
+        if !self.mon_may_touch(item, mon) {
+            return false;
+        }
         !(def.is_some_and(|d| d.material() == Material::Silver)
             && self.mon_hates_silver(mon)
             && (otyp != Some(K::BELL_OF_OPENING) || !is_covetous(mdat)))

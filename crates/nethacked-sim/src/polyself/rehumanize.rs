@@ -53,7 +53,7 @@ impl SimulationWorld {
         self.encumber_msg(events);
         // not modelled: mon_nam(u.usteed), "You and <steed> return gently to the
         // <surface>." of one who flew (M7c)
-        // not modelled: retouch_equipment(2) (M7b)
+        self.retouch_equipment(2, events);
         if self.worn.uarmg.is_none() {
             self.selftouch(SelfTouch::NoLongerResistant, events);
         }
@@ -156,6 +156,7 @@ impl SimulationWorld {
         {
             self.spoteffects_here(true, events);
         }
+        self.see_monsters(events);
     }
 
     /// C `ugenocided()`: the hero's role or her race is genocided.

@@ -172,7 +172,7 @@ impl SimulationWorld {
             self.mon_to_stone(mon, events);
             return;
         }
-        if self.mon_resists_elem(mon, Prop::StoneRes) {
+        if self.resists_elem(mon, Prop::StoneRes) {
             return;
         }
         if vis {

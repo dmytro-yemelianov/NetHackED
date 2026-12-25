@@ -7,7 +7,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{grammar::makeplural, Messages};
 use nethacked_types::{Buc, Direction, ItemClass};
 use nethacked_types::{ONAME_KNOW_ARTI, ONAME_WISH};
 
@@ -15,6 +15,7 @@ use super::wand::Selection;
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
+use crate::trap::parts::Part;
 use crate::wish::{mungspaces, Wished};
 use crate::world::{say, SimulationWorld};
 
@@ -61,6 +62,11 @@ impl SimulationWorld {
             say(&mut events, Messages::enough_tries(locale));
             wished = self.readobjnam(None, wizard);
         }
+        if wished == Wished::Refused {
+            let hand = self.body_part(self.player_id, Part::Hand);
+            let line = Messages::wish_disappears(&makeplural(hand), locale);
+            say(&mut events, &line);
+        }
         if wizard && wished != Wished::Nothing {
             self.wish_history_add(line);
         }
@@ -76,10 +82,6 @@ impl SimulationWorld {
     // C: zap.c makewish
     fn grant_wish(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         nethacked_core::conducts::record_wish(&mut self.conducts);
-        // C: objnam.c readobjnam, the artifact wishes conduct
-        if self.arena.items[otmp].artifact_id.is_some() {
-            self.conducts.wisharti += 1;
-        }
         self.artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI, events);
         let deadly = !self.u_safe_from_fatal_corpse(otmp);
         if deadly {

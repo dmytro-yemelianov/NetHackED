@@ -211,6 +211,7 @@ impl SimulationWorld {
         &mut self,
         pick: ItemId,
         b: ItemId,
+        auto: bool,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let (loc, otyp) = (self.locale, self.otyp(pick));
@@ -226,7 +227,10 @@ impl SimulationWorld {
             say(events, &line);
             return LEARNED_SOMETHING;
         }
-        // not modelled: touch_artifact, for autounlock (M7)
+        // for !autounlock, apply already did touch check
+        if auto && !self.touch_artifact(pick, events) {
+            return DID_SOMETHING;
+        }
         let mut chance = self.lock_odds(otyp, &BOX_ODDS);
         if self.is_cursed(b) {
             chance /= 2;
@@ -348,8 +352,17 @@ impl SimulationWorld {
 
     /// `pick_lock` when she wants the door's lock.
     // C: lock.c pick_lock
-    pub(crate) fn pick_this_door(&mut self, pick: ItemId, at: Coord) -> i32 {
-        // not modelled: touch_artifact, for autounlock (M7)
+    pub(crate) fn pick_this_door(
+        &mut self,
+        pick: ItemId,
+        at: Coord,
+        auto: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> i32 {
+        // for !autounlock, apply already did touch check
+        if auto && !self.touch_artifact(pick, events) {
+            return DID_SOMETHING;
+        }
         let chance = self.lock_odds(self.otyp(pick), &DOOR_ODDS);
         (self.carry.xlock.door, self.carry.xlock.container) = (Some(at), None);
         self.start_picking(pick, chance)

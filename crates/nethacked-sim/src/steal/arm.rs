@@ -72,7 +72,7 @@ impl SimulationWorld {
         if self.is_unpaid(otmp) {
             self.subfrombill_ushops(otmp, events);
         }
-        self.freeinv(otmp);
+        self.freeinv(otmp, events);
         let who = monnam_cap(&self.monster_view(mtmp), self.locale);
         let what = self.doname_observe(otmp);
         say(events, &Messages::steals_obj(&who, &what, self.locale));

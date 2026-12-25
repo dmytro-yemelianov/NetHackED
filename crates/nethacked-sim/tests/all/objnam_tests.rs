@@ -39,6 +39,9 @@ fn known(sim: &mut SimulationWorld, kind: K) -> ItemId {
     let at = ItemLocation::CarriedBy(sim.player_id);
     let rec = create_item_record(kind, at, Buc::Uncursed);
     sim.set_oc_name_known(kind, true);
+    if let Some(art) = rec.artifact_id.as_deref() {
+        sim.arena.artiexist.discover(art);
+    }
     sim.arena.spawn_item(rec)
 }
 

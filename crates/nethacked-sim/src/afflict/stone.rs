@@ -34,7 +34,7 @@ impl SimulationWorld {
                 mhm.damage = 0;
                 return;
             }
-            if self.mon_resists_elem(mdef, Prop::StoneRes) {
+            if self.resists_elem(mdef, Prop::StoneRes) {
                 mhm.damage = i32::from(mattk.ad != D::Stone);
                 return;
             }

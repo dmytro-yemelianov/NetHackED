@@ -132,7 +132,7 @@ impl SimulationWorld {
             let r = room.rect;
             let square = |x| (r.y1 - 1..=r.y2 + 1).map(move |y| Coord::new_unchecked(x, y));
             (r.x1 - 1..=r.x2 + 1).flat_map(square).collect()
-        } else if self.is_art(obj, "Sunsword") {
+        } else if self.is_art(obj, "ART_SUNSWORD") {
             vec![here]
         } else {
             self.do_clear_area(here, if blessed { 9 } else { 5 })

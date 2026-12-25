@@ -84,12 +84,11 @@ impl SimulationWorld {
         }
         self.little_stamina(&wobj, shot, events);
         self.mark_thrown(obj, shot);
-        shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
+        shot.returning = self.auto_return(obj, wep_mask);
         let mut mon = None;
         if let Some(m) = self.engulfer() {
             self.thrown_inside(obj, m, shot);
             mon = Some(m);
-            shot.returning = tethered;
         } else if shot.dz != 0 {
             self.throw_vertical(obj, wep_mask, twoweap, impaired, shot, events);
             return;
@@ -234,6 +233,17 @@ impl SimulationWorld {
             self.exercise(Attr::Con, false, events);
             (shot.dx, shot.dy, shot.dz) = (0, 0, 1);
         }
+    }
+
+    /// C `AutoReturn(o, wmsk)`: the wielded aklys, a Valkyrie's wielded
+    /// Mjollnir (whose strength the caller checks) and any boomerang.
+    // C: dothrow.c AutoReturn
+    pub(super) fn auto_return(&self, obj: ItemId, wmsk: WornMask) -> bool {
+        let otyp = self.otyp(obj);
+        let mjollnir = self.is_art(Some(obj), "ART_MJOLLNIR")
+            && self.role_is(nethacked_data::RoleId::Valkyrie);
+        (wmsk.intersects(WornMask::W_WEP) && (otyp == Some(K::AKLYS) || mjollnir))
+            || otyp == Some(K::BOOMERANG)
     }
 
     /// Up or down (dothrow.c throwit): a returning missile comes back
@@ -438,6 +448,9 @@ impl SimulationWorld {
         let line = Messages::missed_catch(name.obj(), name.whose(), hits, lev, self.locale);
         say(events, &line);
         if hits {
+            if self.oartifact(obj).is_some() {
+                self.artifact_hit(None, self.player_id, obj, &mut dmg, 0, events);
+            }
             if self.half_physical_damage() {
                 dmg = (dmg + 1) / 2;
             }

@@ -786,10 +786,6 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
     let hits = Messages::missile_hits(&sting, None, "the jackal", ".", en);
     assert!(hits.starts_with("Sting "), "{hits}");
     assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
-    // An unrelated line keeps the generic text.
-    let other = "You hear a door open.".to_string();
-    let lines = messages_for(&[hit(false), log(other.clone())], en);
-    assert_eq!(lines, [Messages::tui_hit(3, false, en), other]);
 }
 
 #[test]

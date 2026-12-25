@@ -299,25 +299,6 @@ def item_skill(o):
     return f"    Some(({rs(o['skill'])}, {str(o.get('skill_is_ammo', False)).lower()})),\n"
 
 
-# C: artifact.c set_artifact_intrinsic: `defn.adtyp` and each `spfx` with its property
-ARTI_DEFN = {"fire": "FireRes", "cold": "ColdRes", "elec": "ShockRes", "magm": "Antimagic", "disn": "DisintRes",
-             "drst": "PoisonRes", "drli": "DrainRes"}
-ARTI_SPFX = {"search": "Searching", "esp": "Telepat", "stlth": "Stealth", "regen": "Regeneration",
-             "tctrl": "TeleportControl", "eregen": "EnergyRegeneration", "hspdam": "HalfSpdam", "hphdam": "HalfPhdam",
-             "reflect": "Reflecting", "protect": "Protection"}
-
-
-def artifact_worn_props(a):
-    ad = a.get("defense", {}).get("ad")
-    out = [ARTI_DEFN[ad]] if ad in ARTI_DEFN else []
-    out += [ARTI_SPFX[s] for s in a["spfx"] if s in ARTI_SPFX]
-    if "warn" in a["spfx"]:  # spec_m2: SPFX_DFLAG2 warns of one kind only
-        out.append("WarnOfMon" if "dflag2" in a["spfx"] else "Warning")
-    if a["id"] == "SUNSWORD":
-        out.append("BlndRes")
-    return out
-
-
 # C: include/artifact.h SPFX_*: each `spfx` word's bit
 SPFX_BIT = {"nogen": 0x1, "restr": 0x2, "intel": 0x4, "speak": 0x8, "seek": 0x10, "warn": 0x20, "attk": 0x40,
             "defn": 0x80, "drli": 0x100, "search": 0x200, "behead": 0x400, "halres": 0x800, "esp": 0x1000,
@@ -357,16 +338,11 @@ def render_artifacts(arts):
     for a in arts:
         role = "Some(" + rs(a["role"]) + ")" if a.get("role") else "None"
         rows.append(f"    ({rs('ART_' + a['id'])}, ItemKindId::ART_{a['id']}, ItemKindId::{a['base']}, {str('nogen' in a['spfx']).lower()}, {a['gen_spe']}, {a['gift_value']}, {role}, {str(a['id'] == 'GRIMTOOTH').lower()}),\n")
-    worn = ("\n/// The properties an artifact confers in its slot by `defn` and `spfx`\n"
-            "/// (C: part of `set_artifact_intrinsic` (artifact.c), a mask other than `W_ART`).\n"
-            "pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[\n"
-            + "".join(f"    ({rs('ART_' + a['id'])}, &[{', '.join('Prop::' + x for x in props)}]),\n"
-                      for a in arts if (props := artifact_worn_props(a))) + "];\n")
     marks = ("\n/// C `artilist[]`'s `spfx`, `alignment` and `race`.\n"
              "pub const ARTIFACT_MARKS: &[(&str, u64, Alignment, Option<&str>)] = &[\n"
              + "".join(f"    ({rs('ART_' + a['id'])}, {sum(SPFX_BIT[x] for x in a['spfx']):#x}, "
                        f"Alignment::{ARTI_ALIGN[a['alignment']]}, {opt(a.get('race'))}),\n" for a in arts) + "];\n")
-    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn + marks + render_artifact_powers(arts)
+    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + marks + render_artifact_powers(arts)
 
 
 def render_class_probs(tables):

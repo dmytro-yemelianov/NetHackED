@@ -211,7 +211,6 @@
 "cmd.c dirtocoord" = "ui"
 "cmd.c xytodir" = "ui"
 # reached from M5b's ports (2026-12-20): Q3 ported or tagged the rest; these are its markers' owners
-"invent.c u_carried_gloves" = "M7"  # doseduce's leap-day line: the engine has no date
 "end.c delayed_killer" = "M7"  # the engine keeps no list of delayed killers (a field of state)
 "end.c find_delayed_killer" = "M7"  # the same list
 "mkobj.c maybe_adjust_light" = "M7"  # a lit artifact's radius, light.c

@@ -118,7 +118,7 @@ impl SimulationWorld {
             self.unmap_invisible(to);
             return self.rooted_or_onto_tile(from, to, move_cost);
         }
-        if safe {
+        if safe && !self.blade_wants(target_id) {
             if self.bump_safemon(target_id, to, &mut events) {
                 self.scheduler.hero_act(move_cost);
             } else {

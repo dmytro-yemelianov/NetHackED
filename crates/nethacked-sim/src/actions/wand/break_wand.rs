@@ -96,8 +96,8 @@ impl SimulationWorld {
             self.costly_alteration(obj, COST_DSTROY, events);
         }
         self.attack.current_wand = Some(obj); // destroy_items might reset this
-        self.freeinv(obj); // hide it from destroy_items instead...
-        self.setnotworn(obj); // so we need to do this ourselves
+        self.freeinv(obj, events); // hide it from destroy_items instead...
+        self.setnotworn_said(obj, events); // so we need to do this ourselves
         if !self.zappable(obj, events) {
             say(events, Messages::but_nothing_else_happens(self.locale));
             self.discard_broken_wand(events);

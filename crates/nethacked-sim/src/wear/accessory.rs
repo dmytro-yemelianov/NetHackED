@@ -3,7 +3,7 @@
 //! amulets in `amulet.rs`.
 
 use nethacked_arena::ItemId;
-use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::RingHand;
 
@@ -50,7 +50,7 @@ impl SimulationWorld {
     pub(crate) fn blindf_on(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let already_blind = self.blind();
         self.remove_worn_item(otmp, false, events);
-        self.setworn(Some(otmp), WornMask::W_TOOL);
+        self.setworn_said(Some(otmp), WornMask::W_TOOL, events);
         self.on_msg(otmp, events);
         let loc = self.locale;
         let mut changed = false;
@@ -83,7 +83,7 @@ impl SimulationWorld {
         };
         self.worn.takeoff.mask &= !WornMask::W_TOOL.bits();
         let mask = self.worn.owornmask(otmp);
-        self.setworn(None, mask);
+        self.setworn_said(None, mask, events);
         if !nooffmsg {
             self.off_msg(otmp, events);
         }
@@ -106,11 +106,23 @@ impl SimulationWorld {
         }
     }
 
-    /// C `toggle_blindness`: the hero who sees again looks at what was picked
-    /// up blind. Its vision recalculation and Sting's glow are display only:
-    /// the frontends draw each step.
+    /// C `toggle_blindness`: blindness has just started or just ended. A
+    /// blade that glows goes on by feel or by sight; the hero who sees again
+    /// looks at what was picked up blind.
     // C: potion.c toggle_blindness
     pub(crate) fn toggle_blindness(&mut self, events: &mut Vec<GameEvent>) {
+        let warns = self.uprop(Prop::WarnOfMon).extrinsic & WornMask::W_WEP.bits() != 0;
+        let stinging = self.uwep().is_some() && warns;
+        self.vision.full_recalc = true;
+        self.vision_recalc();
+        if self.blind_telepat() || self.h_or_e(Prop::Infravision) || stinging {
+            self.see_monsters(events); // also counts EWarn_of_mon monsters
+        }
+        // "Sting is quivering" when becoming blind or "Sting is glowing" when
+        // regaining sight, so that "stops" matches the most recent of the two
+        if stinging {
+            self.Sting_effects(-1, events);
+        }
         if !self.blind() {
             self.learn_unseen_invent(events);
         }

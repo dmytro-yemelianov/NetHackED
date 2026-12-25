@@ -26,6 +26,6 @@ pub use doname::{
     doname, doname2, doname_number, doname_vague_quan, erosion_matters, is_empty, shown_buc,
 };
 pub use looks::{look_text_uk, look_uk};
-pub use view::{Damageable, MonView, ObjKind, ObjView, TypeView};
+pub use view::{Damageable, MonView, ObjKind, ObjView, Shine, TypeView};
 pub use worn::{Bound, WornPhrase};
 pub use xname::{fruitname, obj_is_pname, obj_typename, simple_typename, the_unique_obj, xname};

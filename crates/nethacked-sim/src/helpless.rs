@@ -136,6 +136,8 @@ pub enum MultiReason {
     TippingAContainer,
     /// hack.c domove_core, the ball coming after her.
     DraggingAnIronBall,
+    /// artifact.c Mb_hit.
+    ScaredStiff,
     /// dothrow.c hurtle.
     MovingThroughTheAir,
     /// apply.c jump.
@@ -184,6 +186,7 @@ impl MultiReason {
             MultiReason::OpeningAContainer => "opening a container",
             MultiReason::TippingAContainer => "tipping a container",
             MultiReason::DraggingAnIronBall => "dragging an iron ball",
+            MultiReason::ScaredStiff => "being scared stiff",
             MultiReason::MovingThroughTheAir => "moving through the air",
             MultiReason::JumpingAround => "jumping around",
             MultiReason::GettingStoned => "getting stoned",

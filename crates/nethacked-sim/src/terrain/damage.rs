@@ -95,7 +95,7 @@ impl SimulationWorld {
             let line = Messages::fire_destroys(&name, dindx, how, plural, self.locale);
             say(events, &line);
         }
-        self.setnotworn(obj);
+        self.setnotworn_said(obj, events);
         self.delobj(obj, events);
         true
     }
@@ -135,7 +135,7 @@ impl SimulationWorld {
                 self.place_object_with(otmp, at, events);
             }
         }
-        self.setnotworn(obj);
+        self.setnotworn_said(obj, events);
         self.delobj(obj, events);
         true
     }
@@ -242,7 +242,7 @@ impl SimulationWorld {
             Messages::acid_explodes(&name, exploded, one, self.locale)
         };
         say(events, &line);
-        self.setnotworn(obj);
+        self.setnotworn_said(obj, events);
         self.delobj(obj, events);
         // C calls update_inventory() here; the frontends draw every step
     }

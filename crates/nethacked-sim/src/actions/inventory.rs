@@ -194,7 +194,11 @@ impl SimulationWorld {
             });
             return events;
         };
-        if self.apply_tool(item_id, &mut events) {
+        // evading your grasp costs a turn; just be grateful that you don't
+        // drop it as well
+        let held = self.retouch_object(&mut Some(item_id), false, &mut events);
+        let took = held && self.apply_tool(item_id, &mut events);
+        if !held || self.applied(item_id, took, &mut events) {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events

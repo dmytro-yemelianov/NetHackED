@@ -22,8 +22,8 @@ use crate::world::SimulationWorld;
 pub enum Wished {
     /// The player asked for "nothing" (C's `no_wish`).
     Nothing,
-    /// The wish is spent and nothing comes of it (C's `&hands_obj`). Not
-    /// modelled: the quest artifacts, whose refusal this is (M7).
+    /// The wish is spent and nothing comes of it (C's `&hands_obj`). So an
+    /// artifact is denied.
     Refused,
     /// Nothing in the game fits (C's null object).
     NoMatch,
@@ -74,8 +74,10 @@ impl SimulationWorld {
         self.wished_light(&w);
         self.wished_enchantment(&mut w);
         self.wished_monster(&w);
-        self.wished_state(&w);
-        Wished::Object(otmp)
+        match self.wished_state(&w) {
+            true => Wished::Object(otmp),
+            false => Wished::Refused,
+        }
     }
 
     /// Gold is made as it is, without the prefixes.

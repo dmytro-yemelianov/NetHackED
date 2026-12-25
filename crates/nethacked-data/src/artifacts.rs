@@ -1,5 +1,5 @@
 //! C existing-object artifact generation; divine gifts and hack_artifacts excluded.
-use crate::{ItemKindId, Prop, Ruleset};
+use crate::{ItemKindId, Ruleset};
 use nethacked_arena::ItemRecord;
 use nethacked_types::ArtiExist;
 use nethacked_types::{Alignment, DamageType};
@@ -68,22 +68,78 @@ include!("generated/artifacts.rs");
 pub fn canonical_artifact_id(item: ItemKindId) -> Option<&'static str> {
     ARTIFACT_ROWS.iter().find(|a| a.1 == item).map(|a| a.0)
 }
-/// What the artifact `id` confers in its slot, all but hallucination
-/// resistance and X-ray sight, which C sets by other means.
-// C: part of `set_artifact_intrinsic` (artifact.c)
-pub fn artifact_worn_props(id: &str) -> &'static [Prop] {
-    let row = ARTIFACT_WORN_PROPS.iter().find(|a| a.0 == id);
-    row.map_or(&[], |a| a.1)
-}
+/// C `SPFX_RESTR`: it cannot be named.
+// C: artifact.h
+pub const SPFX_RESTR: u64 = 0x0000_0002;
 /// C `SPFX_INTEL`: it has a mind of its own.
 // C: artifact.h
 pub const SPFX_INTEL: u64 = 0x0000_0004;
+/// C `SPFX_SPEAK`: it speaks when wielded.
+// C: artifact.h
+pub const SPFX_SPEAK: u64 = 0x0000_0008;
+/// C `SPFX_WARN`: it warns of danger.
+// C: artifact.h
+pub const SPFX_WARN: u64 = 0x0000_0020;
+/// C `SPFX_ATTK`: it has a special attack, `attk`.
+// C: artifact.h
+pub const SPFX_ATTK: u64 = 0x0000_0040;
+/// C `SPFX_DRLI`: it drains levels.
+// C: artifact.h
+pub const SPFX_DRLI: u64 = 0x0000_0100;
 /// C `SPFX_SEARCH`: it helps to search.
 // C: artifact.h
 pub const SPFX_SEARCH: u64 = 0x0000_0200;
+/// C `SPFX_BEHEAD`: it beheads.
+// C: artifact.h
+pub const SPFX_BEHEAD: u64 = 0x0000_0400;
+/// C `SPFX_HALRES`: it blocks hallucinations.
+// C: artifact.h
+pub const SPFX_HALRES: u64 = 0x0000_0800;
+/// C `SPFX_ESP`: extrasensory perception.
+// C: artifact.h
+pub const SPFX_ESP: u64 = 0x0000_1000;
+/// C `SPFX_STLTH`: stealth.
+// C: artifact.h
+pub const SPFX_STLTH: u64 = 0x0000_2000;
+/// C `SPFX_REGEN`: regeneration.
+// C: artifact.h
+pub const SPFX_REGEN: u64 = 0x0000_4000;
+/// C `SPFX_EREGEN`: energy regeneration.
+// C: artifact.h
+pub const SPFX_EREGEN: u64 = 0x0000_8000;
+/// C `SPFX_HSPDAM`: half spell damage.
+// C: artifact.h
+pub const SPFX_HSPDAM: u64 = 0x0001_0000;
+/// C `SPFX_HPHDAM`: half physical damage.
+// C: artifact.h
+pub const SPFX_HPHDAM: u64 = 0x0002_0000;
+/// C `SPFX_TCTRL`: teleport control.
+// C: artifact.h
+pub const SPFX_TCTRL: u64 = 0x0004_0000;
 /// C `SPFX_LUCK`: it counts as a luck stone.
 // C: artifact.h
 pub const SPFX_LUCK: u64 = 0x0008_0000;
+/// C `SPFX_DCLAS`: attack bonus on a class of monsters.
+// C: artifact.h
+pub const SPFX_DCLAS: u64 = 0x0020_0000;
+/// C `SPFX_DFLAG2`: attack bonus on the monsters of an `M2_*` flag.
+// C: artifact.h
+pub const SPFX_DFLAG2: u64 = 0x0080_0000;
+/// C `SPFX_DALIGN`: attack bonus on those not of its alignment.
+// C: artifact.h
+pub const SPFX_DALIGN: u64 = 0x0100_0000;
+/// C `SPFX_DBONUS`: attack bonus on what `mtype` tells.
+// C: artifact.h
+pub const SPFX_DBONUS: u64 = 0x01f0_0000;
+/// C `SPFX_XRAY`: X-ray vision.
+// C: artifact.h
+pub const SPFX_XRAY: u64 = 0x0200_0000;
+/// C `SPFX_REFLECT`: reflection.
+// C: artifact.h
+pub const SPFX_REFLECT: u64 = 0x0400_0000;
+/// C `SPFX_PROTECT`: protection.
+// C: artifact.h
+pub const SPFX_PROTECT: u64 = 0x0800_0000;
 /// C `artilist[]`'s `spfx`, `alignment` and `race` (the name of the race's
 /// monster) of the artifact `id`.
 pub fn artifact_marks(id: &str) -> Option<(u64, Alignment, Option<&'static str>)> {

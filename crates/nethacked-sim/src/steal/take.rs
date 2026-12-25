@@ -272,7 +272,7 @@ impl SimulationWorld {
         if self.is_unpaid(otmp) {
             self.subfrombill_ushops(otmp, events);
         }
-        self.freeinv(otmp);
+        self.freeinv(otmp, events);
         let nymph = self.mdat(t.mtmp).is_some_and(|d| d.glyph == 'n'); // S_NYMPH
         if self.last_msg(events) == PlnMsg::MonTakesOffItem && nymph {
             t.named = true;

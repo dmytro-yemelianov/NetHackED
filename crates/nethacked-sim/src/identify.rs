@@ -117,7 +117,9 @@ impl SimulationWorld {
         if (!obj.cknown && contents) || (!obj.lknown && otyp.is_some_and(is_box)) {
             return true;
         }
-        // not modelled: undiscovered_artifact (M7)
+        if (item.artifact_id.as_deref()).is_some_and(|a| self.undiscovered_artifact(a)) {
+            return true;
+        }
         // `rknown' only matters if xname() will provide the info about it
         let skill = otyp.and_then(item_skill_id);
         let erodes = matches!(

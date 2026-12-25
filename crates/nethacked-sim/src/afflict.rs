@@ -46,7 +46,7 @@ impl SimulationWorld {
         if how >= 0 && !m.mon.msleeping && m.mon.mfrozen == 0 && mimic && posing {
             self.seemimic(mon, events);
         }
-        if self.mon_resists_elem(mon, Prop::SleepRes)
+        if self.resists_elem(mon, Prop::SleepRes)
             || self.defended(mon, D::Sleep)
             || (how >= 0 && self.resist(mon, how, 0, NOTELL, events))
         {
@@ -242,7 +242,7 @@ impl SimulationWorld {
             let text = Messages::mon_attack_poisoned(&self.monster_view(magr), subj, self.locale);
             say(events, &text);
         }
-        if self.mon_resists_elem(mdef, Prop::PoisonRes) {
+        if self.resists_elem(mdef, Prop::PoisonRes) {
             if vis && spot_d && spot_a {
                 let text = Messages::poison_doesnt_affect(&self.monster_view(mdef), self.locale);
                 say(events, &text);

@@ -58,6 +58,7 @@ impl SimulationWorld {
                 _ => None,
             },
             slippery: self.slippery_gloves(id),
+            shine: self.shine_of(id),
             // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
             contents: self.arena.items_in_container(id).len() as u32,
             identified: !self.not_fully_identified(id),

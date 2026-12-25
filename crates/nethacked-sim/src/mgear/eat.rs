@@ -73,7 +73,7 @@ impl SimulationWorld {
         matches!(
             self.otyp(obj),
             Some(K::AMULET_OF_STRANGULATION | K::RIN_SLOW_DIGESTION)
-        ) || (self.arena.items[obj].poisoned && !self.mon_resists_elem(mon, Prop::PoisonRes))
+        ) || (self.arena.items[obj].poisoned && !self.resists_elem(mon, Prop::PoisonRes))
     }
 
     /// C `meatmetal(mon)`: maybe it eats a metallic object, not just gold.
@@ -97,9 +97,7 @@ impl SimulationWorld {
                 continue;
             }
             let metallic = (Material::Iron..=Material::Mithril).contains(&material);
-            // not modelled: touch_artifact, which keeps some from an artifact
-            // (artifact.c:908, M7)
-            if !metallic || self.obj_resists(otmp, 5, 95) {
+            if !metallic || self.obj_resists(otmp, 5, 95) || !self.mon_may_touch(otmp, mon) {
                 continue;
             }
             if rust_monster && self.arena.items[otmp].proofed {
@@ -151,7 +149,7 @@ impl SimulationWorld {
             return Fate::Left;
         }
         let (otyp, class) = (self.otyp(otmp), self.oclass(otmp));
-        let resists_ston = self.mon_resists_elem(mon, Prop::StoneRes);
+        let resists_ston = self.resists_elem(mon, Prop::StoneRes);
         let of = self.corpsenm(otmp).map(|m| &self.ruleset.monsters[m]);
         if otyp == Some(K::CORPSE) {
             // not modelled: revive_corpse (do.c:2111): the corpse of a Rider
@@ -168,12 +166,11 @@ impl SimulationWorld {
             return Fate::Left;
         }
         let organic = otyp.is_some_and(|k| self.oc_material(k) <= Material::Wood);
-        // not modelled: touch_artifact, an artifact it cannot digest
-        // (artifact.c:908, M7)
         let eater = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
         let slimeproof = eater.is_some_and(slimeproof);
         if !organic
             || self.obj_resists(otmp, 5, 95)
+            || !self.mon_may_touch(otmp, mon)
             || self.bad_for(mon, otmp)
             // cockatrice corpses handled above; this catches eggs
             || (self.mstoning(otmp) && !resists_ston)
@@ -283,7 +280,7 @@ impl SimulationWorld {
             // skip some corpses: ignore veggy corpse even if omnivorous,
             // don't eat harmful corpses.
             // not modelled: revive_corpse (do.c:2111) of a Rider (M7)
-            let harmful = flesh_petrifies(corpse) && !self.mon_resists_elem(mon, Prop::StoneRes);
+            let harmful = flesh_petrifies(corpse) && !self.resists_elem(mon, Prop::StoneRes);
             if vegan(corpse) || harmful || is_rider(corpse) {
                 continue;
             }

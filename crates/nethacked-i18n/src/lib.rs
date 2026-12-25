@@ -42,8 +42,8 @@ pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
 pub use hero::{
-    BallLine, ChangeLine, FormLine, GlobLine, HolyDrink, MealRisk, PulledOutOf, StairPassage,
-    StickyEscape,
+    ArtiBlow, BallLine, Brand, ChangeLine, FormLine, GlobLine, Glowing, HolyDrink, MbVerb,
+    MealRisk, PulledOutOf, Seared, StairPassage, StickyEscape, WontBeHeld,
 };
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
@@ -629,32 +629,10 @@ impl Messages {
         }
     }
 
-    pub fn tui_hit(damage: u32, lethal: bool, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!(
-                "You hit the monster for {damage} damage!{}",
-                if lethal { " It dies!" } else { "" }
-            ),
-            Locale::Uk => format!(
-                "Ви влучаєте у чудовисько на {damage} шкоди!{}",
-                if lethal { " Воно гине!" } else { "" }
-            ),
-        }
-    }
-
     pub fn door_state(state: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("The door is now {state}."),
             Locale::Uk => format!("Стан дверей: {state}."),
-        }
-    }
-
-    pub fn attack_hit(attacker: &str, target: &str, damage: u32, locale: Locale) -> String {
-        let attacker = tn(attacker, locale);
-        let target = tn(target, locale);
-        match locale {
-            Locale::En => format!("{attacker} hits {target} for {damage} damage!"),
-            Locale::Uk => format!("{attacker} влучає у {target} на {damage} шкоди!"),
         }
     }
 
@@ -745,14 +723,6 @@ impl Messages {
         match locale {
             Locale::En => format!("You swap places with {who}."),
             Locale::Uk => format!("Ви міняєтеся місцями: {who}."),
-        }
-    }
-
-    pub fn vorpal_decapitate(target: &str, locale: Locale) -> String {
-        let target = tn(target, locale);
-        match locale {
-            Locale::En => format!("*SNICKER-SNACK!* Vorpal Blade decapitates {target}!"),
-            Locale::Uk => format!("*ХНИК-СНИК!* Гостросічний меч стинає голову {target}!"),
         }
     }
 
@@ -1492,9 +1462,7 @@ mod tests {
     #[test]
     fn test_i18n_messages() {
         assert!(Messages::welcome(Locale::Uk).contains("Lean 4"));
-        assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
         assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
-        assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
         assert_eq!(
             Messages::nothing_to_pickup(Locale::Uk),
             "Тут немає нічого, що можна підібрати."

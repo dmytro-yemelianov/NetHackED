@@ -31,7 +31,7 @@ impl SimulationWorld {
     /// hp/max_hp are authoritative (healing, traps, prayer and regeneration
     /// change only them). Whether she died of it in her own form, for the
     /// caller to end the game; a death of `rehumanize` ended it already
-    /// (`ending.game`). Shared by melee (`land_hit`), breath and gaze damage.
+    /// (`ending.game`). Shared by melee, breath and gaze damage.
     // C: part of losehp (hack.c), mdamageu (mhitu.c), explode (explode.c)
     pub(crate) fn damage_hero(&mut self, damage: i32, events: &mut Vec<GameEvent>) -> bool {
         let Some(target) = self.arena.actors.get_mut(self.player_id) else {
@@ -55,70 +55,6 @@ impl SimulationWorld {
         self.arena.actors[self.player_id].hp = 0;
         self.hero.mh = 0;
         self.rehumanize(events);
-    }
-
-    /// Apply a landed hit's damage to the defender and emit the hit/kill events
-    /// (shared by hero, monster and pet attacks). Returns `true` when lethal
-    /// (not for a hero the amulet of life saving brought back).
-    #[allow(clippy::too_many_arguments)]
-    pub(crate) fn land_hit(
-        &mut self,
-        attacker_id: ActorId,
-        attacker: &ActorRecord,
-        defender_id: ActorId,
-        defender: &ActorRecord,
-        final_damage: u32,
-        decap: bool,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let mut lethal = false;
-        if defender_id == self.player_id {
-            let mut actual_damage = i32::try_from(final_damage).unwrap_or(i32::MAX);
-            if decap {
-                actual_damage = actual_damage.saturating_add(9999); // Force fatal
-            }
-            lethal = self.damage_hero(actual_damage, events);
-        } else if let Some(target) = self.arena.actors.get_mut(defender_id) {
-            let (new_hp, dead) = if decap {
-                nethacked_core::artifacts_wands::apply_vorpal_strike(target.hp, decap)
-            } else {
-                (
-                    target.hp.saturating_sub(final_damage),
-                    target.hp <= final_damage,
-                )
-            };
-            target.hp = new_hp;
-            target.is_dead = dead || target.hp == 0;
-            lethal = target.is_dead;
-        }
-        let landed = events.len();
-        events.push(GameEvent::AttackLanded {
-            attacker: attacker_id,
-            target: defender_id,
-            damage: final_damage,
-            lethal,
-        });
-        // a blow that destroys its target has no line of its own, only
-        // killed()'s; the hero's says hmon_hitmon_msg_hit (uhitm/blow_msg.rs)
-        if (!lethal || defender_id == self.player_id) && attacker_id != self.player_id {
-            let (a, d) = self.names_in_a_blow(attacker, defender);
-            let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
-            events.push(GameEvent::LogMessage { text });
-        }
-        if lethal && defender_id == self.player_id {
-            self.done_in_by(attacker, crate::end::EndHow::Died, events);
-            // C done returns from life saving; mattacku's next attack rolls.
-            lethal = self.ending.game.is_some();
-            if let Some(GameEvent::AttackLanded { lethal: l, .. }) = events.get_mut(landed) {
-                *l = lethal;
-            }
-        } else if lethal {
-            self.on_actor_killed(attacker_id, defender_id, events);
-            // an amulet may have saved it
-            lethal = self.arena.actors[defender_id].hp == 0;
-        }
-        self.attacked_hero(defender_id, events);
-        lethal
     }
 
     /// C `iter_mons(anger_quest_guardians)` (mon.c:3684): each monster of

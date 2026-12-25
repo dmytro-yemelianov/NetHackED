@@ -267,6 +267,26 @@ impl Messages {
         )
     }
 
+    /// C `doseduce` on 29 February, spoken: `gloves` she has to give.
+    // C: mhitu.c doseduce
+    pub fn you_owe_me(gloves: Option<&str>, locale: Locale) -> String {
+        let (en, uk) = match gloves {
+            Some(g) => (
+                format!("{g} and eleven more pairs of gloves"),
+                format!("{g} і ще одинадцять пар рукавичок"),
+            ),
+            None => (
+                "twelve pairs of gloves".into(),
+                "дванадцять пар рукавичок".into(),
+            ),
+        };
+        tr(
+            locale,
+            format!("\"Well, then you owe me {en}!\""),
+            format!("\"Що ж, тоді з вас {uk}!\""),
+        )
+    }
+
     /// C `doseduce` (mhitu.c:2157): "%s appears to sigh."
     pub fn appears_to_sigh(who: &str, locale: Locale) -> String {
         let who = capitalize_first(who);

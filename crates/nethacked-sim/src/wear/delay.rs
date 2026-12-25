@@ -212,7 +212,7 @@ impl SimulationWorld {
             match held {
                 Some(slot) => self.slot_off(slot, events),
                 // catchall -- should never happen
-                None => self.setworn(None, WornMask(mask.0 & WornMask::W_ARMOR.0)),
+                None => self.setworn_said(None, WornMask(mask.0 & WornMask::W_ARMOR.0), events),
             }
         } else if mask.intersects(WornMask::W_AMUL) {
             self.amulet_off(events);
@@ -238,7 +238,7 @@ impl SimulationWorld {
                 self.unpunish(events);
             }
         } else if mask.bits() != 0 {
-            self.setnotworn(obj);
+            self.setnotworn_said(obj, events);
         }
     }
 }

@@ -35,7 +35,7 @@ pub mod religion;
 pub mod tournament;
 
 pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
-pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
+pub use artifacts_wands::{recharge_wand, zap_wand};
 pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, RunMode, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
 pub use buc::{uncurse, Buc};
@@ -75,9 +75,9 @@ pub use mines::{
 };
 pub use monster_abilities::{calculate_summon_count, resolve_breath_damage, resolve_gaze};
 pub use nethacked_types::{
-    ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DrawbridgeState,
-    DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility,
-    MonsterSpell, Pantheon, RechargeResult, WandCharges,
+    BonesData, BonesItem, BranchId, BreathType, Deity, DrawbridgeState, DrawbridgeTransition,
+    EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility, MonsterSpell, Pantheon,
+    RechargeResult, WandCharges,
 };
 pub use nutrition::{hunger_of_nutrition, hunger_tier, metabolic_tick, HungerState};
 pub use pathfinding::MetricState;

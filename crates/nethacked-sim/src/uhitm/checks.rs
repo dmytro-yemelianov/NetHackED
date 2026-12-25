@@ -100,12 +100,13 @@ impl SimulationWorld {
     /// before a blow, because she finds what she did not know was there or
     /// is asked first about a peaceful one. `forcefight` is C's
     /// `context.forcefight` (the `F` command). `flags.confirm` is on, C's
-    /// default. A kick calls it too; a polearm is not modelled.
-    // not modelled: Stormbringer's override_confirmation (artifacts, M7)
+    /// default. A kick, which has no `wep`, calls it too; a polearm is not
+    /// modelled.
     // C: uhitm.c attack_checks
     pub fn attack_checks(
         &mut self,
         mtmp: ActorId,
+        wep: Option<ItemId>,
         forcefight: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
@@ -144,7 +145,7 @@ impl SimulationWorld {
             self.arena.actors[mtmp].mon.mundetected = false;
             self.wakeup(mtmp, true, events);
         }
-        self.confirm_attack(mtmp)
+        !self.wants_blood(mtmp, wep, forcefight) && self.confirm_attack(mtmp)
     }
 
     /// The hero bumps into a monster she does not spot: she marks it with an
@@ -220,6 +221,25 @@ impl SimulationWorld {
         say(events, &line);
     }
 
+    /// C `go.override_confirmation`: Stormbringer in her hand wants the blood
+    /// of the peaceful `mtmp`, and she is not asked.
+    // C: uhitm.c attack_checks
+    pub(crate) fn wants_blood(&self, mtmp: ActorId, wep: Option<ItemId>, forcefight: bool) -> bool {
+        self.is_art(wep, "ART_STORMBRINGER")
+            && self.gives_pause(mtmp)
+            && !forcefight
+            && !self.engulfing_u(mtmp)
+    }
+
+    /// Whether `mtmp` is one she thinks twice about: a peaceful one, and she
+    /// has her wits about her.
+    // C: uhitm.c attack_checks
+    fn gives_pause(&self, mtmp: ActorId) -> bool {
+        let m = &self.arena.actors[mtmp];
+        let peaceful = m.is_peaceful || tame(m); // all tame monsters are also peaceful
+        peaceful && !self.confusion() && !self.hallucination() && !self.stunned()
+    }
+
     /// C asks before the hero hits a peaceful monster she spots, while she is
     /// not confused, hallucinating or stunned (`paranoid_confirm:hit` is off,
     /// so `y` or `n`). The question stops the attack, and `y` goes on with
@@ -227,11 +247,7 @@ impl SimulationWorld {
     // C: uhitm.c attack_checks
     fn confirm_attack(&mut self, mtmp: ActorId) -> bool {
         let m = &self.arena.actors[mtmp];
-        let peaceful = m.is_peaceful || tame(m); // all tame monsters are also peaceful
-        if !peaceful || self.confusion() || self.hallucination() || self.stunned() {
-            return false;
-        }
-        if !self.canspotmon(m) {
+        if !self.gives_pause(mtmp) || !self.canspotmon(m) {
             return false;
         }
         let prompt = Messages::really_attack(&self.mon_nam(m), self.locale);

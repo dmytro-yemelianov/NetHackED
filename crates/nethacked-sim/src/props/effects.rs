@@ -207,8 +207,9 @@ impl SimulationWorld {
     // C: worn.c recalc_telepat_range
     pub(crate) fn unblind_telepat_range(&self) -> i64 {
         let worn = WornMask(self.uprop(Prop::Telepat).extrinsic & !WornMask::W_ART.0);
-        // not modelled: ETelepat & W_ART counting as one (artifacts, M7)
-        match worn.0.count_ones() {
+        // count all artifacts with SPFX_ESP as one
+        let carried = self.uprop(Prop::Telepat).extrinsic & WornMask::W_ART.0 != 0;
+        match worn.0.count_ones() + u32::from(carried) {
             0 => -1,
             n => i64::from(BOLT_LIM * BOLT_LIM) * i64::from(n),
         }
@@ -234,8 +235,7 @@ impl SimulationWorld {
             return Vec::new();
         }
         let (_, sensed) = self.compute_perception();
-        // not modelled: a hallucinating hero's rn2_on_display_rng level and
-        // Warn_of_mon of an artifact (M7b)
+        // not modelled: a hallucinating hero's rn2_on_display_rng level (M8)
         let warned = self.arena.actors.iter().filter(|(id, m)| {
             *id != self.player_id
                 && !m.is_dead

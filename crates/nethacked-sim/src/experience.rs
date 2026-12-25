@@ -326,8 +326,9 @@ impl SimulationWorld {
             } else if old >= a.level && new < a.level {
                 self.lose_level_ability(a, prop, mask, events);
             }
-            // not modelled: postadjabil's see_monsters for HWarning and
-            // HSee_invisible (the frontends draw from the predicates).
+            if matches!(prop, Prop::Warning | Prop::SeeInvis) && old != new {
+                self.see_monsters(events); // postadjabil
+            }
         }
         events.extend(self.adjust_weapon_slots(old, new));
     }

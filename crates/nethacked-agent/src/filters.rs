@@ -249,7 +249,6 @@ pub(crate) fn is_coin(w: &SimulationWorld, id: ItemId) -> bool {
     w.arena.items.get(id).is_some_and(|i| i.class == C::Coin)
 }
 
-/// Not modelled: Mjollnir (M7).
 // C: dothrow.c throw_ok
 fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
     let Some(o) = obj(w, index) else {
@@ -260,7 +259,7 @@ fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
         return Fit::Downplay;
     }
     let wielded = w.uwep() == Some(o.id);
-    if (wielded && o.is(&[K::AKLYS])) || o.is(&[K::BOOMERANG]) {
+    if (wielded && w.throw_and_return(o.id)) || o.is(&[K::BOOMERANG]) {
         return Fit::Suggest;
     }
     let twoweap_swap = w.uswapwep() == Some(o.id) && w.worn().twoweap();

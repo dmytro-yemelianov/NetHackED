@@ -3,29 +3,28 @@
 //! Every property test here corresponds to a machine-checked theorem in `NetMechanics`.
 
 use nethacked_core::{
-    apply_erosion, apply_vorpal_strike, arm_bonus, attack_hits, attack_nemesis, buy_price,
-    calculate_damage, calculate_encumbrance, calculate_malign, calculate_summon_count,
-    calculate_tournament_score, can_detect_monster, choose_pet_goal, consult_leader,
-    corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
-    dilute_potion, dmgval, enchant_armor, enchant_weapon, feed_pet, find_ac, hero_damage_after_ac,
-    hunger_of_nutrition, hunger_tier, interact_with_occupant, is_elbereth_ward_active,
-    is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level, luck_decay_period,
-    mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit, monster_attack_damage,
-    monster_attack_hits, monster_hit_damage, monster_to_hit_value, onscary_exempt, peace_minded,
-    pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
-    priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
-    protection_purchase_step, quest_progress_rank, recharge_wand, reflect, resisted,
-    resolve_breath_damage, resolve_gaze, return_to_leader_with_artifact, sell_price,
-    step_luck_decay, step_ray, swap_displacement, tick_light_fuel, tick_prayer_timeout,
-    to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment,
-    ArtifactLocation, BagCheckItem, BagCheckKind, BeamRay, BreathType, Buc, Combatant, Coord,
-    DilutionState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth,
-    EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
-    HeroInteraction, HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput,
-    PetFamily, PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult,
-    SchedulerState, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext,
-    Tile, Velocity, WandCharges, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
-    QUEST_MIN_LEVEL,
+    apply_erosion, arm_bonus, attack_hits, attack_nemesis, buy_price, calculate_damage,
+    calculate_encumbrance, calculate_malign, calculate_summon_count, calculate_tournament_score,
+    can_detect_monster, choose_pet_goal, consult_leader, corrupt_buc_on_death, create_ghost_hp,
+    decide_tactical_action, destroy_drawbridge, dilute_potion, dmgval, enchant_armor,
+    enchant_weapon, feed_pet, find_ac, hero_damage_after_ac, hunger_of_nutrition, hunger_tier,
+    interact_with_occupant, is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical,
+    is_valid_bones_level, luck_decay_period, mattacku_die, mbag_explodes, melee_damage,
+    mhitm_to_hit, monster_attack_damage, monster_attack_hits, monster_hit_damage,
+    monster_to_hit_value, onscary_exempt, peace_minded, pet_tile_steppable, pick_up_quest_artifact,
+    priest_donation_outcome, priest_donation_quan, priest_suggested_donation, priest_uncurse,
+    promote_pet, protection_purchase_count, protection_purchase_step, quest_progress_rank,
+    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze,
+    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
+    tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
+    weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
+    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DonationOutcome, DoorState,
+    DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier,
+    Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
+    HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily,
+    PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState,
+    StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile, Velocity,
+    WandCharges, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -1074,16 +1073,6 @@ proptest! {
     fn prop_prayer_cooldown_strictly_decreases(timeout in 1i32..500) {
         let next_timeout = tick_prayer_timeout(timeout);
         prop_assert!(next_timeout < timeout);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: vorpal_decapitation_fatal
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_vorpal_decapitation_fatal(hp in 1u32..500) {
-        let (new_hp, is_dead) = apply_vorpal_strike(hp, true);
-        prop_assert_eq!(new_hp, 0);
-        prop_assert!(is_dead);
     }
 
     // -------------------------------------------------------------

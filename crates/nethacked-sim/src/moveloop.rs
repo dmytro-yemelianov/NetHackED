@@ -190,7 +190,7 @@ impl SimulationWorld {
         if self.attack.were_changes != 0 {
             self.set_uasmon(events); // mainly Drain_resistance
         }
-        // not modelled: `mkot_trap_warn` (M7b)
+        self.mkot_trap_warn(events);
         self.dosounds(events); // allmain.c:352
         self.do_storms(events);
         if self.hero_gone() {
@@ -266,8 +266,8 @@ impl SimulationWorld {
             return;
         }
         self.see_nearby_monsters(); // allmain.c:436
-        if self.any_visible_region() {
-            self.newsym_monsters_in_view(); // allmain.c:467, see_monsters
+        if self.redoes_monsters() || self.any_visible_region() {
+            self.see_monsters(events); // allmain.c:457, 467
         }
         if self.vision.full_recalc {
             self.vision_recalc(); // allmain.c:470

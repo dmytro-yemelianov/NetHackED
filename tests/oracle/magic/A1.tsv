@@ -8,87 +8,87 @@ af-carry-orb-of-detection	unplayed command 0: key "^X" has no action in replay_t
 af-carry-orb-of-fate	unplayed command 0: key "^X" has no action in replay_turns
 af-carry-sceptre-of-might	unplayed command 0: key "^X" has no action in replay_turns
 af-claw-silver	differs Draw	2
-af-cleaver-1	differs Draw	1
+af-cleaver-1	differs Draw	2
 af-cleaver-2	differs Draw	1
-af-demonbane-1	differs Draw	1
-af-demonbane-2	differs Draw	1
-af-dragonbane-1	differs Draw	1
-af-dragonbane-2	differs Draw	1
-af-elec	differs Draw	1
-af-excalibur-1	differs Draw	1
+af-demonbane-1	whole	11
+af-demonbane-2	whole	11
+af-dragonbane-1	whole	11
+af-dragonbane-2	whole	11
+af-elec	whole	11
+af-excalibur-1	whole	11
 af-excalibur-2	differs Message	0
-af-fire	differs Draw	1
-af-fire-resisted	differs Draw	6
-af-fire-water	differs Draw	1
-af-frost	differs Draw	1
-af-giantslayer-1	differs Draw	1
-af-giantslayer-2	differs Draw	1
-af-gloves-blessed	differs Draw	11
-af-glow-grimtooth	differs Draw	0
-af-glow-orcrist	differs Message	0
-af-glow-sting	differs Message	0
-af-grayswandir-1	differs Hero	0
-af-grayswandir-2	differs Hero	0
-af-grimtooth-1	differs Message	0
-af-grimtooth-2	differs Message	0
+af-fire	whole	11
+af-fire-resisted	whole	26
+af-fire-water	whole	11
+af-frost	whole	11
+af-giantslayer-1	whole	11
+af-giantslayer-2	whole	11
+af-gloves-blessed	whole	27
+af-glow-grimtooth	whole	6
+af-glow-orcrist	whole	6
+af-glow-sting	whole	6
+af-grayswandir-1	whole	11
+af-grayswandir-2	differs Draw	10
+af-grimtooth-1	whole	11
+af-grimtooth-2	whole	11
 af-horn-silver	differs Draw	2
-af-magicbane-1	differs Draw	1
-af-magicbane-2	differs Draw	1
-af-magicbane-3	differs Draw	1
-af-magicbane-4	differs Draw	1
-af-magicbane-5	differs Draw	1
-af-magicbane-6	differs Draw	1
-af-magicbane-7	differs Draw	1
-af-magicbane-8	differs Draw	1
-af-magicbane-hero	differs Draw	1
+af-magicbane-1	whole	21
+af-magicbane-2	whole	21
+af-magicbane-3	differs Draw	4
+af-magicbane-4	whole	21
+af-magicbane-5	whole	21
+af-magicbane-6	whole	21
+af-magicbane-7	whole	21
+af-magicbane-8	whole	21
+af-magicbane-hero	whole	25
 af-magm	differs Message	0
-af-ogresmasher-1	differs Draw	1
-af-ogresmasher-2	differs Draw	1
-af-orcrist-1	differs Message	0
-af-orcrist-2	differs Message	0
-af-retouch-artifact	differs Draw	0
-af-retouch-bane	differs Draw	1
-af-retouch-helm	differs Draw	1
-af-retouch-ring	differs Draw	1
-af-retouch-silver	differs Draw	1
-af-ring-left	differs Draw	1
-af-ring-right	differs Draw	1
-af-rings-both	differs Draw	2
-af-snickersnee-1	differs Draw	1
-af-snickersnee-2	differs Draw	2
-af-sting-1	differs Message	0
-af-sting-2	differs Message	0
-af-stormbringer-1	differs Draw	1
-af-stormbringer-2	differs Draw	1
+af-ogresmasher-1	whole	11
+af-ogresmasher-2	whole	11
+af-orcrist-1	whole	11
+af-orcrist-2	whole	11
+af-retouch-artifact	whole	4
+af-retouch-bane	whole	4
+af-retouch-helm	whole	8
+af-retouch-ring	whole	4
+af-retouch-silver	whole	4
+af-ring-left	whole	9
+af-ring-right	whole	9
+af-rings-both	whole	26
+af-snickersnee-1	whole	11
+af-snickersnee-2	whole	11
+af-sting-1	whole	11
+af-sting-2	whole	11
+af-stormbringer-1	whole	11
+af-stormbringer-2	whole	11
 af-stormbringer-hero	differs Draw	1
-af-sunsword-1	differs Message	0
-af-sunsword-2	differs Message	0
-af-sunsword-dark	differs Message	0
-af-the-sceptre-of-might-1	differs Draw	1
-af-the-sceptre-of-might-2	differs Draw	1
-af-the-tsurugi-of-muramasa-1	differs Draw	1
-af-the-tsurugi-of-muramasa-2	differs Draw	5
-af-touch-align-1	differs Draw	0
-af-touch-align-2	differs Draw	0
-af-touch-align-3	differs Draw	0
-af-touch-align-blast	differs Draw	0
+af-sunsword-1	whole	11
+af-sunsword-2	whole	11
+af-sunsword-dark	whole	5
+af-the-sceptre-of-might-1	whole	11
+af-the-sceptre-of-might-2	whole	11
+af-the-tsurugi-of-muramasa-1	whole	11
+af-the-tsurugi-of-muramasa-2	whole	11
+af-touch-align-1	whole	5
+af-touch-align-2	whole	5
+af-touch-align-3	whole	5
+af-touch-align-blast	whole	1
 af-touch-fine	whole	1
-af-touch-quest	differs Draw	0
-af-touch-selfwilled	differs Draw	0
-af-touch-silver	differs Draw	0
-af-trollsbane-1	differs Draw	1
+af-touch-quest	whole	1
+af-touch-selfwilled	whole	1
+af-touch-silver	whole	1
+af-trollsbane-1	whole	11
 af-trollsbane-2	differs Message	0
-af-tsurugi-bisect	differs Draw	1
-af-vorpal-amorphous	differs Draw	1
-af-vorpal-headless	differs Draw	1
-af-vorpal-hero	differs Draw	1
-af-vorpal-hill	differs Draw	1
-af-vorpal-jabberwock	differs Draw	1
-af-vorpal-mind	differs Draw	1
+af-tsurugi-bisect	whole	31
+af-vorpal-amorphous	whole	26
+af-vorpal-headless	whole	26
+af-vorpal-hero	differs Draw	19
+af-vorpal-hill	whole	26
+af-vorpal-jabberwock	whole	26
+af-vorpal-mind	whole	26
 af-vorpal-orc-captain	differs Message	0
-af-werebane-1	differs Draw	1
-af-werebane-2	differs Draw	1
+af-werebane-1	whole	11
+af-werebane-2	whole	11
 af-wield-dragonbane	unplayed command 1: key "^X" has no action in replay_turns
 af-wield-excalibur	unplayed command 1: key "^X" has no action in replay_turns
-af-wield-grayswandir	differs Draw	0
+af-wield-grayswandir	unplayed command 1: key "^X" has no action in replay_turns
 af-wield-magicbane	differs Message	0

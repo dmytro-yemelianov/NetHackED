@@ -22,12 +22,11 @@ pub fn xname(o: &ObjView, locale: Locale) -> String {
 }
 
 /// C `xname_flags(obj, cxn_flags)`; `CXN_SINGULAR` is [`ObjView::singular`].
-/// Observing the object, the Cleric's `bknown` and the unique object's
+/// Observing the object, `find_artifact`, the Cleric's `bknown` and the unique object's
 /// cleared `known` are the view's.
 // C: objnam.c xname_flags
 fn xname_flags(o: &ObjView) -> String {
     let mut buf = String::new();
-    // not modelled: find_artifact, an artifact seen for the first time (M7)
     if !obj_is_pname(o) {
         buf = class_name(o);
         if o.quan != 1 {

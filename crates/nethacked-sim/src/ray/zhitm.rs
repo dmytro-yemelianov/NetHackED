@@ -214,7 +214,7 @@ impl SimulationWorld {
         if self.resists_elem(mon, Prop::ShockRes) || self.defended(mon, DamageType::Elec) {
             tmp = 0; // can still blind the monster
         }
-        let spared = self.mon_resists_blnd(mon) || (kind > 0 && self.engulfing_u(mon));
+        let spared = self.resists_blnd_mon(mon) || (kind > 0 && self.engulfing_u(mon));
         if !spared && nd > 2 {
             // sufficiently powerful lightning blinds monsters
             let rnd_tmp = self.rnd(50);

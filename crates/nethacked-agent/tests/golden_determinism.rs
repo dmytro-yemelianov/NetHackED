@@ -253,16 +253,18 @@ const EXPECTED_RUNS: [u64; 4] = [
 // move none.
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
+// M7b A1: six move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
+// (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
 const EXPECTED_LOGS: [u64; 9] = [
-    9_949_225_318_503_062_439,
-    14_057_165_875_814_901_454,
+    2_022_621_225_781_383_263,
+    17_556_427_583_023_126_770,
     5_439_145_815_663_882_110,
     5_087_278_956_627_497_500,
     12_949_382_488_596_931_054,
-    12_608_433_078_545_254_295,
-    5_509_719_703_259_927_543,
-    3_544_023_993_206_437_386,
-    15_589_567_759_924_691_020,
+    3_258_779_927_631_401_023,
+    1_141_989_596_526_568_911,
+    15_094_075_754_582_282_522,
+    1_649_412_484_734_833_348,
 ];
 
 #[test]
@@ -384,10 +386,12 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M7a C1: the Valkyrie's and the Rogue's move with the genetic engineer, whose touch goes on
 // into `polyself` (mhitm.c:1136); the Rogue's also with the werejackal and the wererat, whose
 // lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
+// M7b A1: all three move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
+// (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
 const EXPECTED_COMBAT: [u64; 3] = [
-    12_031_113_382_750_806_409,
-    11_150_858_912_965_073_409,
-    16_077_776_421_452_521_380,
+    5_299_525_435_532_026_303,
+    3_527_616_777_773_295_213,
+    16_349_727_145_220_223_733,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

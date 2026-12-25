@@ -122,7 +122,7 @@ fn attacking_a_peaceful_asks_first() {
     // the safe_dog swap stands before it on a step or `F`: kicks and
     // polearms ask, which the engine has not
     let mut events = Vec::new();
-    assert!(w.attack_checks(gnome, false, &mut events));
+    assert!(w.attack_checks(gnome, None, false, &mut events));
     let view = w.pending_question().expect("asked");
     assert_eq!(view.text, "Really attack the gnome?");
     let (turn, hp) = (w.scheduler.turn, w.arena.actors[gnome].hp);
@@ -131,7 +131,7 @@ fn attacking_a_peaceful_asks_first() {
     assert_eq!((w.scheduler.turn, w.arena.actors[gnome].hp), (turn, hp));
     assert!(w.arena.actors[gnome].is_peaceful);
     // `F` does not ask
-    assert!(!w.attack_checks(gnome, true, &mut events));
+    assert!(!w.attack_checks(gnome, None, true, &mut events));
     assert!(w.pending_question().is_none());
 }
 

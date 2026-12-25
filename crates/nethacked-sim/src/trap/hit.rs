@@ -83,7 +83,7 @@ impl SimulationWorld {
             if hit.d_override != 0 {
                 dam = hit.d_override;
             } else if let Some(wobj) = obj.and_then(|o| self.weapon_obj(o)) {
-                let target = self.weapon_target(&self.arena.actors[mon]);
+                let target = self.weapon_target(mon);
                 dam = self.dmgval(&wobj, &target).max(1);
             }
             if harmless {

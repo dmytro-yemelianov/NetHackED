@@ -146,6 +146,35 @@ impl Messages {
         }
     }
 
+    /// `do_oname` of an artifact's name that she may not give.
+    // C: do_name.c do_oname
+    pub fn hand_slips_engraving(hand: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("While engraving, your {hand} slips."),
+            Locale::Uk => "Під час гравіювання ваша рука зісковзує.".into(),
+        }
+    }
+
+    /// `do_oname`: what came of it.
+    // C: do_name.c do_oname
+    pub fn you_engrave_name(name: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You engrave: \"{name}\"."),
+            Locale::Uk => format!("Ви гравіюєте: «{name}»."),
+        }
+    }
+
+    /// `readobjnam`: an artifact that is denied her; `hands`, "hands".
+    // C: objnam.c readobjnam
+    pub fn wish_disappears(hands: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                format!("For a moment, you feel something in your {hands}, but it disappears!")
+            }
+            Locale::Uk => "На мить ви щось відчуваєте в руках, але воно зникає!".into(),
+        }
+    }
+
     /// `do_oname` of an artifact (do_name.c:322).
     pub fn resists_the_attempt(who: Option<&str>, locale: Locale) -> String {
         match (locale, who) {

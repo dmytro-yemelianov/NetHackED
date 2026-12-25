@@ -136,7 +136,7 @@ impl SimulationWorld {
             if sickness
                 && (immune(DamageType::Disease)
                     || immune(DamageType::Pestilence)
-                    || self.mon_resists_elem(mon, Prop::PoisonRes))
+                    || self.resists_elem(mon, Prop::PoisonRes))
             {
                 self.say_if_seen(mon, PotionOnMon::Unharmed, events);
             } else if self.arena.actors[mon].hp > 2 {
@@ -264,7 +264,7 @@ impl SimulationWorld {
         your_fault: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        if self.mon_resists_elem(mon, Prop::AcidRes) || self.resists_potion(mon, events) {
+        if self.resists_elem(mon, Prop::AcidRes) || self.resists_potion(mon, events) {
             return;
         }
         self.mon_in_pain(mon, events);

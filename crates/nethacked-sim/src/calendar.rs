@@ -143,6 +143,13 @@ impl SimulationWorld {
         events
     }
 
+    /// C `ld()`: 29 February, by the host's date now.
+    // C: mhitu.c ld
+    pub(crate) fn leap_day(&self) -> bool {
+        let date = self.clock.now.map(|now| civil(now.div_euclid(DAY)));
+        date.is_some_and(|(_, month, mday)| (month, mday) == (2, 29))
+    }
+
     /// C `night()`: from 22:00 to 05:59.
     // C: calendar.c night
     pub fn night(&self) -> bool {

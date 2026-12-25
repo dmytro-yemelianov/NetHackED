@@ -63,7 +63,7 @@ impl SimulationWorld {
                     .canwearobj(obj, &mut events)
                     .ok_or("that armor cannot be worn now")?;
                 let slot = self.armcat(obj).ok_or("not armor")?;
-                self.setworn(Some(obj), mask);
+                self.setworn_said(Some(obj), mask, &mut events);
                 self.slot_on(slot, &mut events);
             }
             Kind::Ring => {
@@ -71,7 +71,7 @@ impl SimulationWorld {
                 let mask = self
                     .ring_on_checks(hand, &mut events)
                     .map_err(|_| "no free ring finger")?;
-                self.setworn(Some(obj), mask);
+                self.setworn_said(Some(obj), mask, &mut events);
                 self.ring_on(obj, &mut events);
             }
             Kind::Amulet if self.worn.uamul.is_none() => self.amulet_on(obj, &mut events),
@@ -126,11 +126,13 @@ impl SimulationWorld {
                 Err(res) => return res,
             }
         };
-        // not modelled: retouch_object, an artifact that blasts its wearer (M7)
+        if !self.retouch_object(&mut Some(obj), false, events) {
+            return Ecmd::Time; // costs a turn even though it didn't get worn
+        }
         match kind {
             Kind::Armor => self.don_armor(obj, mask, events),
             Kind::Ring => {
-                self.setworn(Some(obj), mask);
+                self.setworn_said(Some(obj), mask, events);
                 self.ring_on(obj, events);
                 if self.worn.owornmask(obj).bits() != 0 {
                     self.on_msg(obj, events);
@@ -150,7 +152,7 @@ impl SimulationWorld {
             self.remove_worn_item(obj, false, events);
         }
         // not modelled: gw.wasinwater, water walking boots put on in water (M7)
-        self.setworn(Some(obj), mask);
+        self.setworn_said(Some(obj), mask, events);
         events.push(GameEvent::DressingStarted {
             item: obj,
             putting_on: true,

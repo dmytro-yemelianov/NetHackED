@@ -1,6 +1,7 @@
 //! The hero's worn slots as the world answers for them.
 
 use super::*;
+use crate::events::GameEvent;
 use nethacked_types::Handedness;
 
 impl SimulationWorld {
@@ -35,29 +36,71 @@ impl SimulationWorld {
         }
     }
 
-    /// C `setworn(obj, mask)`; `setworn(None, ALL_WORN)` empties every slot.
+    /// [`Self::setworn_said`] where nothing is to be said: the start of a game,
+    /// a restored one, the ball and chain, and tests.
     // C: worn.c setworn
     pub fn setworn(&mut self, obj: Option<ItemId>, mask: WornMask) {
+        self.setworn_said(obj, mask, &mut Vec::new());
+    }
+
+    /// C `setworn(obj, mask)`; `setworn(None, ALL_WORN)` empties every slot.
+    /// An artifact may say what its powers change.
+    // C: worn.c setworn
+    pub(crate) fn setworn_said(
+        &mut self,
+        obj: Option<ItemId>,
+        mask: WornMask,
+        events: &mut Vec<GameEvent>,
+    ) {
         for wp in SLOTS.into_iter().filter(|wp| wp.intersects(mask)) {
-            // monstunseesu_prop(p) after the whole removal: only w_blocks and
-            // cancel_doff come between in C, and they change no sight
+            let oobj = self.worn.slot(wp);
+            // monstunseesu_prop(p) after the whole removal: only w_blocks
+            // comes between in C, and it changes no sight
             if let Some(p) = self.worn_parts().unwear_slot(wp, mask) {
                 self.monstunseesu_prop(p);
             }
+            let confers = wp.bits() & !NOT_CONFERRED != 0;
+            if let Some(oobj) = oobj {
+                if confers {
+                    self.set_artifact_intrinsic(oobj, false, mask, events);
+                }
+                self.worn.cancel_doff(oobj, wp);
+            }
             self.worn_parts().wear_slot(obj, wp, mask);
+            if let Some(obj) = obj.filter(|_| confers) {
+                self.set_artifact_intrinsic(obj, true, mask, events);
+            }
         }
         // not modelled: u.uroleplay.nudist (M8); iflags.tux_penalty, a Monk's spell armor (M7)
         // not modelled: disp.botl and update_inventory, frontends draw every step (M3)
-        // not modelled: recalc_telepat_range (M7)
         self.apply_cancel_don();
     }
 
-    /// C `setnotworn(obj)`.
+    /// [`Self::setnotworn_said`] where nothing is to be said.
     // C: worn.c setnotworn
     pub fn setnotworn(&mut self, obj: ItemId) {
-        for p in self.worn_parts().setnotworn(obj) {
-            self.monstunseesu_prop(p);
+        self.setnotworn_said(obj, &mut Vec::new());
+    }
+
+    /// C `setnotworn(obj)`: `obj` leaves every slot it fills, e.g. when it
+    /// is destroyed.
+    // C: worn.c setnotworn
+    pub(crate) fn setnotworn_said(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let both = [self.worn.uwep, self.worn.uswapwep];
+        if self.worn.twoweap && both.contains(&Some(obj)) {
+            self.worn.set_twoweap(false);
         }
+        for wp in SLOTS {
+            if self.worn.slot(wp) != Some(obj) {
+                continue;
+            }
+            if let Some(p) = self.worn_parts().leave_slot(obj, wp) {
+                self.monstunseesu_prop(p);
+            }
+            self.set_artifact_intrinsic(obj, false, wp, events);
+            self.worn_parts().unblock(obj, wp);
+        }
+        // not modelled: iflags.tux_penalty (M7); disp.botl, update_inventory (M3)
         self.apply_cancel_don();
     }
 

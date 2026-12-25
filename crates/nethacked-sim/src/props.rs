@@ -359,17 +359,9 @@ impl SimulationWorld {
         self.uprop(Prop::Lifesaved).extrinsic != 0
     }
 
-    /// C `Half_physical_damage`. `EHalf_physical_damage`'s `W_ART` bit is
-    /// read from the carried artifacts (`set_artifact_intrinsic` of C) until
-    /// artifacts keep it (M7).
+    /// C `Half_physical_damage`.
     // C: youprop.h Half_physical_damage
     pub fn half_physical_damage(&self) -> bool {
-        let carried = self.invent();
         self.h_or_e(Prop::HalfPhdam)
-            || crate::actions::equipment::invent_confers_half_physical_damage(
-                carried
-                    .into_iter()
-                    .filter_map(|id| self.arena.items.get(id)),
-            )
     }
 }

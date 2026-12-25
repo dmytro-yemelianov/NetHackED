@@ -3,12 +3,22 @@
 use std::sync::Arc;
 
 use nethacked_arena::ItemId;
+use nethacked_core::conducts::record_read;
 use nethacked_data::artifacts::{artifact_marks, artifact_role_matches, ArtifactDef};
 use nethacked_data::{item_skill_id, race_hostile, WornMask};
-use nethacked_types::{Alignment, ItemClass, SkillLevel};
+use nethacked_types::{Alignment, ItemClass, SkillLevel, ONAME_VIA_NAMING};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
+
+mod glow;
+mod hit;
+mod intrinsic;
+mod magicbane;
+mod power;
+mod speak;
+mod touch;
+pub(crate) use power::dragon_armor_defends;
 
 impl SimulationWorld {
     /// C `exist_artifact(otyp, artiname(art))`: the artifact is in the game.
@@ -35,21 +45,49 @@ impl SimulationWorld {
         let Some(a) = rules.artifacts.iter().find(|a| a.id == art) else {
             return;
         };
-        let history = &mut self.arena.artiexist;
-        rules.christen_artifact(&mut self.arena.items[obj], a, history);
+        // C's oname changes neither the enchantment nor the erosion, as
+        // mk_artifact does
+        let (item, history) = (&mut self.arena.items[obj], &mut self.arena.artiexist);
+        let kept = (item.enchantment, item.erosion);
+        rules.christen_artifact(item, a, history);
         history.origin(art, flags);
+        (item.enchantment, item.erosion) = kept;
         // can't dual-wield with artifact as secondary weapon
         if self.uswapwep() == Some(obj) {
             self.untwoweapon(events);
         }
         // activate warning if you've just named your weapon "Sting"
         if self.uwep() == Some(obj) {
-            let mut worn = self.worn_parts();
-            worn.wear_artifact_props(obj, true, WornMask::W_WEP);
+            self.set_artifact_intrinsic(obj, true, WornMask::W_WEP, events);
         }
         // if obj is owned by a shop, increase your bill
         if self.arena.items[obj].obj.unpaid {
             self.alter_cost(obj, 0);
+        }
+        // violate illiteracy conduct since successfully wrote arti-name
+        if flags & ONAME_VIA_NAMING != 0 {
+            record_read(&mut self.conducts);
+        }
+    }
+
+    /// C `artiname(artinum)`: the artifact's name, "The Heart of Ahriman".
+    // C: artifact.c artiname
+    pub(crate) fn artiname(&self, a: &ArtifactDef) -> String {
+        let def = self.ruleset.item_by_id(a.item);
+        def.map_or(String::new(), |def| def.name.clone())
+    }
+
+    /// C `find_artifact(otmp)`: she has come by the artifact, or seen it.
+    // not modelled: the livelog, "found Excalibur on the floor" (M8)
+    // C: artifact.c find_artifact, found_artifact
+    pub(crate) fn find_artifact(&mut self, otmp: ItemId) {
+        let art = self
+            .arena
+            .items
+            .get(otmp)
+            .and_then(|o| o.artifact_id.clone());
+        if let Some(art) = art.filter(|art| self.exist_artifact(art)) {
+            self.arena.artiexist.found(&art);
         }
     }
 
@@ -102,9 +140,8 @@ impl SimulationWorld {
             {
                 continue;
             }
-            let Some((_, align, race)) = artifact_marks(&a.id) else {
-                continue;
-            };
+            let race = artifact_marks(&a.id).and_then(|(_, _, race)| race);
+            let align = self.arti_alignment(a);
             // avoid enemies' equipment
             let hostile = race.and_then(|r| self.ruleset.monster(r)?.m2_race);
             if (align != alignment && align != Alignment::Unaligned)

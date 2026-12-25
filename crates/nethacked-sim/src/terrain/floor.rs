@@ -13,7 +13,7 @@ use crate::events::GameEvent;
 use crate::mkobj::kinds::is_pudding;
 use crate::mtravel::is_pit;
 use crate::trap::pits::is_hole;
-use crate::uhitm::Hmon;
+use crate::uhitm::{Blow, Hmon};
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// C `WT_SPLASH_THRESHOLD` (weight.h:11).
@@ -280,9 +280,9 @@ impl SimulationWorld {
         let Some(wobj) = self.weapon_obj(obj) else {
             return;
         };
-        let target = self.weapon_target(&self.arena.actors[mtmp]);
+        let target = self.weapon_target(mtmp);
         if !self.attack.mon_moving {
-            self.hmon_object(mtmp, &wobj, &target, Hmon::Thrown, events);
+            self.hmon(mtmp, Some(&wobj), Blow::of_object(Hmon::Thrown, 1), events);
             return;
         }
         let damage = self.dmgval(&wobj, &target).max(0) as u32;
@@ -297,40 +297,6 @@ impl SimulationWorld {
                 say(events, &Messages::explosion_kills(&who, how, self.locale));
             }
             self.mondied(mtmp, events);
-        }
-    }
-
-    /// C `hmon(mtmp, obj, thrown, dieroll)` of an object that no hand
-    /// strikes with: a boulder into a pit, the iron ball she drags.
-    // C: uhitm.c hmon
-    pub(crate) fn hmon_object(
-        &mut self,
-        mon: nethacked_arena::ActorId,
-        wobj: &crate::weapon::WeaponObj,
-        target: &crate::weapon::Target,
-        hmode: Hmon,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let anger_guards = self.anger_guards(mon);
-        let (damage, _) = self.hmon_hitmon(Some(wobj), target, hmode, 0, events);
-        let m = &mut self.arena.actors[mon];
-        m.hp = m.hp.saturating_sub(damage);
-        let lethal = m.hp == 0;
-        m.is_dead = lethal;
-        self.hmon_hitmon_pet(mon, damage, lethal, events);
-        if lethal {
-            self.hero_blow_kills(mon, Some(wobj.id), events);
-        } else {
-            let name = self.obj_name_observe(wobj.id);
-            let who = self.hit_target(mon);
-            let it = who == Messages::ray_it(self.locale);
-            let force = if damage <= 4 || it { "." } else { "!" };
-            let line = Messages::missile_hits(name.obj(), None, &who, force, self.locale);
-            say(events, &line);
-            self.wakeup(mon, true, events);
-        }
-        if self.arena.actors.contains_key(mon) {
-            self.hmon_after(mon, anger_guards, events);
         }
     }
 

@@ -30,7 +30,6 @@ impl SimulationWorld {
     /// C `dogfood(mon, obj)`: the quality of `obj` as food for `mon`, the
     /// lower the better. It draws `rn2(100)` through `obj_resists` for every
     /// object that is not poison to it, so a caller asks once.
-    // not modelled: the quest artifact, which is always APPORT or TABU (M7)
     // C: dog.c dogfood
     pub fn dogfood(&mut self, mon: ActorId, obj: ItemId) -> DogFood {
         let rules = Arc::clone(&self.ruleset);
@@ -42,7 +41,7 @@ impl SimulationWorld {
         if item.poisoned && !self.resists_elem(mon, Prop::PoisonRes) {
             return DogFood::Poison;
         }
-        if self.obj_resists(obj, 0, 95) {
+        if self.is_quest_artifact(obj) || self.obj_resists(obj, 0, 95) {
             return if cursed {
                 DogFood::Tabu
             } else {

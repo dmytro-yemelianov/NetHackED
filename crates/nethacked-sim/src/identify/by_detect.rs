@@ -53,8 +53,11 @@ impl SimulationWorld {
             // C monster_detect: the engulfer is there; its map is display
             say(events, Messages::sense_presence_of_monsters(self.locale));
             self.exercise(Attr::Wis, true, events);
-        } else if !someone {
-            say(events, Messages::you_feel_lonely(self.locale));
+        } else {
+            self.see_monsters(events);
+            if !someone {
+                say(events, Messages::you_feel_lonely(self.locale));
+            }
         }
         match (already, someone) {
             (true, _) => Quaffed::Nothing,

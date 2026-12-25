@@ -52,7 +52,7 @@ fn every_key_differs_between_locales() {
 
 #[test]
 fn messages_translate_embedded_names() {
-    let s = Messages::attack_hit("Hero", "jackal", 3, Locale::Uk);
+    let s = Messages::attack_miss("Hero", "jackal", Locale::Uk);
     assert!(!s.contains("jackal"), "{s}");
     assert!(s.contains(&t_monster("jackal", Locale::Uk)));
     assert_ne!(

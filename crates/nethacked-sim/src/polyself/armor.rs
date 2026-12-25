@@ -167,7 +167,7 @@ impl SimulationWorld {
                 Line::TooSmallForShirt
             };
             self.form_line(line, events);
-            self.setworn(None, nethacked_data::WornMask::W_ARMU);
+            self.setworn_said(None, nethacked_data::WornMask::W_ARMU, events);
             self.dropp(uarmu, events);
         }
     }
@@ -281,7 +281,7 @@ impl SimulationWorld {
         };
         let was_arti_light = self.arena.items[uarm].obj.lamplit && self.artifact_light(uarm);
         self.worn.takeoff.mask &= !nethacked_data::WornMask::W_ARM.bits();
-        self.setnotworn(uarm);
+        self.setnotworn_said(uarm, events);
         self.worn.takeoff.cancelled_don = false;
         if was_arti_light && !self.artifact_light(uarm) {
             self.end_artifact_light(uarm);

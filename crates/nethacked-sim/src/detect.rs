@@ -106,7 +106,7 @@ impl SimulationWorld {
 
     /// C `do_vicinity_map(sobj)`, clairvoyance: the hero senses what is around
     /// her. `sobj` is the book of the spell, `None` when it comes by itself.
-    // not modelled: show_glyph, see_monsters and docrt, the map is drawn every
+    // not modelled: show_glyph and docrt, the map is drawn every
     // step; the option quick_farsight (M8)
     // C: detect.c do_vicinity_map
     pub(crate) fn do_vicinity_map(&mut self, sobj: Option<ItemId>, events: &mut Vec<GameEvent>) {
@@ -135,6 +135,7 @@ impl SimulationWorld {
                 self.map_invisible(self.arena.actors[id].coord);
             }
         }
+        self.see_monsters(events);
     }
 
     /// The monsters but the hero within reach of a clairvoyant at `u`.

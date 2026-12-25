@@ -128,7 +128,7 @@ impl SimulationWorld {
         }
         // food that was no stack would only leave its place and take it again
         if stack {
-            self.freeinv(piece);
+            self.freeinv(piece, events);
             if self.inv_cnt(false) >= INVLET_BASIC {
                 self.sellobj_state(crate::shk::SELL_DONTSELL);
                 self.dropy(piece, events);

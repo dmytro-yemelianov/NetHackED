@@ -205,6 +205,8 @@ pub struct ObjView {
     pub bound: Option<Bound>,
     /// C `obj == uarmg && Glib`: the gloves of slippery fingers.
     pub slippery: bool,
+    /// How a wielded or worn artifact shines, unless she is blind.
+    pub shine: Option<Shine>,
     /// How many stacks a container or statue holds (C `count_contents`).
     pub contents: u32,
     /// C `program_state.gameover`: the disclosure shows more.
@@ -226,6 +228,15 @@ pub struct ObjView {
     /// `unpaid_cost(obj, COST_CONTENTS)` with its `currency()` word (which
     /// the caller draws); `None` when nothing in it is.
     pub unpaid: Option<(bool, i64, String)>,
+}
+
+/// What `doname` adds to "(weapon in right hand)" of an artifact that shines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Shine {
+    /// It warns of monsters: C `glow_strength` and its colour's name.
+    Warns(usize, String),
+    /// C `artifact_light` that is lit.
+    Lit(crate::ArtiLight),
 }
 
 impl Default for TypeView {
@@ -290,6 +301,7 @@ impl Default for ObjView {
             worn: WornPhrase::None,
             bound: None,
             slippery: false,
+            shine: None,
             contents: 0,
             gameover: false,
             o_id: 0,

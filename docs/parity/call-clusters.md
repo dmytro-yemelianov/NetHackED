@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1354 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 300 unported functions remain, with 164 calls among them.
+- **Graph.** 1664 mechanics functions. 1358 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 296 unported functions remain, with 163 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A and M7B plans (below): at most 15 functions and 870 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -180,12 +180,12 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 1 | 2 | 93 | 0 | 3 | 0 | 0 | 1 |
-| M7 Content breadth | 12 | 76 | 5101 | 118 | 272 | 6 | 4 | 2 |
+| M7 Content breadth | 12 | 74 | 4865 | 109 | 265 | 6 | 4 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 38 | 167 | 10322 | 86 | 376 | 0 | 0 | 0 |
-| all | 62 | 300 | 18979 | 213 | 698 | | | |
+| unassigned, first called from no milestone | 38 | 165 | 10258 | 83 | 373 | 0 | 0 | 0 |
+| all | 62 | 296 | 18679 | 201 | 688 | | | |
 
 ## Calls against the milestone order
 
@@ -194,7 +194,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | From | Into | Calls | Calling clusters | Called clusters |
 |---|---|---:|---:|---:|
 | M7 | M8 | 1 | 1 | 1 |
-| M7 | unassigned | 8 | 4 | 1 |
+| M7 | unassigned | 7 | 3 | 1 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
@@ -207,12 +207,12 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-12 clusters, 76 functions, 5101 C lines, 118 draws, 272 messages.
+12 clusters, 74 functions, 4865 C lines, 109 draws, 265 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
-| M7-01 | artifact.c: spec_applies, Mb_hit, doinvoke, nothing_special, invoke_healing, invoke_energy_boost, invoke_create_ammo, invoke_banish, invoke_fling_poison, invoke_blinding_ray, arti_invoke_cost | 453 | 17 | 18 | rows | hero: Magicbane special effects; hero: #invoke; flow-ui: #invoke (M-i); hero: Artifact damage bonus (spec_dbon) | U-01 |
-| M7-02 | eat.c: choke, temp_givit, eye_of_newt_buzz, violated_vegetarian, rottenfood, eatcorpse, bounded_increase, accessory_has_effect, eataccessory, eatspecial, doeat_nonfood | 611 | 31 | 39 | rows | hero: Choking when satiated; hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); objects-dungeon: Corpse aging/rotting | - |
+| M7-01 | eat.c: choke, temp_givit, eye_of_newt_buzz, violated_vegetarian, rottenfood, eatcorpse, bounded_increase, accessory_has_effect, eataccessory, eatspecial, doeat_nonfood | 611 | 31 | 39 | rows | hero: Choking when satiated; hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); objects-dungeon: Corpse aging/rotting | - |
+| M7-02 | artifact.c: doinvoke, nothing_special, invoke_healing, invoke_energy_boost, invoke_create_ammo, invoke_banish, invoke_fling_poison, invoke_blinding_ray, arti_invoke_cost | 217 | 8 | 11 | rows | hero: #invoke; flow-ui: #invoke (M-i) | - |
 | M7-03 | uhitm.c: mon_maybe_unparalyze, demonpet, damageum, explum, start_engulf, gulpum, hmonas; weapon.c: silver_sears | 824 | 15 | 39 | file | monsters-combat: Polymorphed-hero attacks (hmonas) | U-01 |
 | M7-04 | steed.c: use_saddle, landing_spot, dismount_steed, maybewakesteed, poly_steed | 503 | 7 | 23 | rows | hero: Dismount and landing spot; hero: Saddling | - |
 | M7-05 | apply.c: m_unleash, check_leash, use_whip; steed.c: kick_steed | 441 | 13 | 38 | rows | hero: Riding skill, kick steed, steed exercise, falls | U-01 |
@@ -242,13 +242,13 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-40 clusters, 171 functions, 10536 C lines, 86 draws, 381 messages.
+40 clusters, 169 functions, 10472 C lines, 83 draws, 378 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
 | # | Functions | Lines | Draws | Msgs | First called from | Callers | Parity rows |
 |---|---|---:|---:|---:|---|---|---|
-| U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M7 | M7-01, M7-03, M7-05, M7-06 | - |
+| U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M7 | M7-03, M7-05, M7-06 | - |
 | U-02 | coloratt.c: query_attr, query_color | 119 | 0 | 0 | M8 | M8-07 | - |
 | U-03 | do_wear.c: already_wearing2, glibr, better_not_take_that_off | 122 | 0 | 4 | - | - | - |
 | U-04 | getpos.c: auto_describe, getpos_menu | 82 | 0 | 2 | - | - | - |
@@ -273,7 +273,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-23 | apply.c: use_pole, use_grapple, flip_through_book | 332 | 9 | 34 | - | - | - |
 | U-24 | end.c: fuzzer_savelife | 71 | 6 | 0 | - | - | - |
 | U-25 | windows.c: genl_message_menu, genl_putmsghistory | 32 | 0 | 2 | - | - | - |
-| U-26 | uhitm.c: hitum_cleave, hmon_hitmon_misc_obj, hmon_hitmon_poison, hmon_hitmon_jousting, hmon_hitmon_stagger, hmon_hitmon_msg_silver, shade_miss, joust, steal_it | 619 | 16 | 24 | - | - | - |
+| U-26 | uhitm.c: hitum_cleave, hmon_hitmon_misc_obj, hmon_hitmon_jousting, hmon_hitmon_stagger, shade_miss, joust, steal_it | 555 | 13 | 21 | - | - | - |
 | U-27 | restore.c: inven_inuse, restore_msghistory, restore_menu | 120 | 0 | 2 | - | - | - |
 | U-28 | iactions.c: itemactions | 436 | 0 | 0 | - | - | - |
 | U-29 | wizcmds.c: list_migrating_mons, wiz_migrate_mons, wiz_custom | 211 | 0 | 5 | - | - | - |

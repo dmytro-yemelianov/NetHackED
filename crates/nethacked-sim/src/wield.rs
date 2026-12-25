@@ -82,7 +82,7 @@ impl SimulationWorld {
     /// letter.
     // C: wield.c finish_splitting
     fn finish_splitting(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.freeinv(obj);
+        self.freeinv(obj, events);
         self.addinv_nomerge(obj, events);
     }
 
@@ -136,8 +136,7 @@ impl SimulationWorld {
     }
 
     /// Wield `wep` (`None`: empty the hands), with C's checks and lines.
-    /// Returns whether time passes. Not modelled: `retouch_object` (an
-    /// artifact's blast), `arti_speak` and `artifact_light` (M7).
+    /// Returns whether time passes.
     // C: wield.c ready_weapon
     fn ready_weapon(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         let was_twoweap = self.worn().twoweap();
@@ -159,16 +158,10 @@ impl SimulationWorld {
         };
         if obj.otyp == Some(K::CORPSE) && self.cant_wield_corpse(wep, events) {
             return true;
-        } else if self.worn_in(ArmorSlot::Shield).is_some() && obj.bimanual {
-            let kind = if is_sword(&obj) {
-                "sword"
-            } else if obj.otyp == Some(K::BATTLE_AXE) {
-                "axe"
-            } else {
-                "weapon"
-            };
-            say(events, &Messages::two_hander_with_shield(kind, self.locale));
+        } else if self.shield_bars(&obj, events) {
             return false;
+        } else if !self.retouch_object(&mut Some(wep), false, events) {
+            return true; // takes a turn even though it doesn't get wielded
         }
         if self.will_weld(wep) {
             let name = self.obj_name_observe(wep);
@@ -193,9 +186,42 @@ impl SimulationWorld {
                 say(events, Messages::no_longer_twoweap(can, self.locale));
             }
         }
+        self.arti_speak(wep, events);
+        self.start_shining(wep, events);
         self.keeper_minds_weapon(wep, events);
         // not modelled: disp.botl, the status line is drawn every step
         true
+    }
+
+    /// `ready_weapon`'s two-hander that a shield keeps her from wielding.
+    // C: wield.c ready_weapon
+    fn shield_bars(&self, obj: &WeaponObj, events: &mut Vec<GameEvent>) -> bool {
+        if self.worn_in(ArmorSlot::Shield).is_none() || !obj.bimanual {
+            return false;
+        }
+        let kind = if is_sword(obj) {
+            "sword"
+        } else if obj.otyp == Some(K::BATTLE_AXE) {
+            "axe"
+        } else {
+            "weapon"
+        };
+        say(events, &Messages::two_hander_with_shield(kind, self.locale));
+        true
+    }
+
+    /// `ready_weapon`'s artifact light, which shines when it is wielded.
+    // C: wield.c ready_weapon
+    fn start_shining(&mut self, wep: ItemId, events: &mut Vec<GameEvent>) {
+        if !self.artifact_light(wep) || self.arena.items[wep].obj.lamplit {
+            return;
+        }
+        self.begin_artifact_light(wep);
+        if !self.blind() {
+            let tobj = self.tobjnam_observe(wep, Some(Messages::begin_verb(self.locale)));
+            let how = self.arti_light_description(wep);
+            say(events, &Messages::begins_to_shine(&tobj, how, self.locale));
+        }
     }
 
     /// The end of `ready_weapon` (wield.c:260): the keeper of the shop the
@@ -229,7 +255,7 @@ impl SimulationWorld {
         if obj == olduwep {
             return;
         }
-        self.set_uwep(obj);
+        self.setworn_said(obj, WornMask::W_WEP, events);
         if let Some(old) = olduwep {
             self.stop_shining(old, events);
         }
@@ -329,7 +355,7 @@ impl SimulationWorld {
     pub fn uwepgone(&mut self, events: &mut Vec<GameEvent>) {
         if let Some(uwep) = self.uwep() {
             self.stop_shining(uwep, events);
-            self.setworn(None, WornMask::W_WEP);
+            self.setworn_said(None, WornMask::W_WEP, events);
         }
     }
 

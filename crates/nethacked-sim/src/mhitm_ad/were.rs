@@ -7,7 +7,7 @@ use crate::mhitm_ad::MhitmData;
 use crate::world::{say, SimulationWorld};
 use nethacked_arena::ActorId;
 use nethacked_i18n::Messages;
-use nethacked_types::Attack;
+use nethacked_types::{Attack, DamageType};
 
 impl SimulationWorld {
     /// C `mhitm_ad_were(magr, mattk, mdef, mhm)`: a plain hit between
@@ -30,19 +30,17 @@ impl SimulationWorld {
         }
         // mhitu
         self.handler_hitmsg(magr, mattk, events);
-        // not modelled: defends(AD_WERE, uwep), an artifact that wards
-        // lycanthropy off (M7)
         if self.rn2(4) == 0
             && self.plight.ulycn.is_none()
             && !self.protection_from_shape_changers()
+            && !(self.uwep()).is_some_and(|w| self.defends(DamageType::Lycanthropy, w))
             && !self.mhitm_mgc_atk_negated(magr, mdef, true, events)
         {
             say(events, Messages::feel_feverish(self.locale)); // C urgent_pline
             self.exercise(Attr::Con, false, events);
             let pa = self.monsndx(magr);
             self.set_ulycn(pa);
-            // not modelled: retouch_equipment(2), silver burning a
-            // lycanthrope (M7)
+            self.retouch_equipment(2, events);
         }
     }
 }

@@ -174,7 +174,12 @@ impl SimulationWorld {
             self.set_corpsenm(otmp, o.corpsenm, place);
         }
         if let Some(name) = &o.name {
-            self.oname_level_def(otmp, name);
+            self.oname_as(
+                otmp,
+                name,
+                nethacked_types::ONAME_LEVEL_DEF,
+                &mut Vec::new(),
+            );
             // not modelled: novelidx, which of the novels a novel is (M8)
         }
     }

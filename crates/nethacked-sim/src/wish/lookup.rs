@@ -117,10 +117,15 @@ impl SimulationWorld {
         if d.fruit(&fruitname(false)) {
             return d.found(K::SLIME_MOLD);
         }
-        if d.oclass.is_none() && d.actualn.is_some() {
-            // not modelled: artifact_name, an artifact by its name alone (M7);
-            // without one it gives null, and the wish's own name is lost
-            d.name = None;
+        if let (None, Some(actualn)) = (d.oclass, d.actualn) {
+            // Perhaps it's an artifact specified by name, not type; without
+            // one the wish's own name is lost
+            let name = String::from_utf8_lossy(d.text.at(actualn)).into_owned();
+            let artifact = self.artifact_name(&name);
+            d.name = artifact.is_some().then_some(actualn);
+            if let Some(a) = artifact {
+                return d.found(a.base);
+            }
         }
         if let Some(class) = d.oclass {
             let same = |(sp, otyp): &&(&str, K)| {

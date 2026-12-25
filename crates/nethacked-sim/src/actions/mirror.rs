@@ -291,8 +291,8 @@ impl SimulationWorld {
         } else {
             say(events, &Messages::steals_your_mirror(mirror, loc));
         }
-        self.setnotworn(obj); // in case mirror was wielded
-        self.freeinv(obj);
+        self.setnotworn_said(obj, events); // in case mirror was wielded
+        self.freeinv(obj, events);
         self.mpickobj(mon, obj, events);
         if !self.tele_restrict(mon, events) {
             self.rloc(mon, RLOC_MSG, events);

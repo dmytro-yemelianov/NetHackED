@@ -596,8 +596,10 @@ fn an_artifacts_name_is_not_given() {
     let sword = carry(&mut w, K::LONG_SWORD);
     for given in ["Excalibur", "the excalibur", "EXCALI-BUR"] {
         let said = name(&mut w, sword, given);
-        assert_eq!(said, [Messages::not_yet(Locale::En)], "{given}");
-        assert_eq!(w.arena.items[sword].obj.oname, None);
+        assert_eq!(said[0], "While engraving, your hand slips.", "{given}");
+        let slip = w.arena.items[sword].obj.oname.clone().unwrap();
+        assert_eq!(said[1], format!("You engrave: \"{slip}\"."));
+        assert_ne!(slip, given);
         assert_eq!(w.arena.items[sword].artifact_id, None);
     }
     // another object may have the name (C restrict_name)

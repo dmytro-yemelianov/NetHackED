@@ -195,10 +195,7 @@ impl SimulationWorld {
         match &q.ask {
             MagicAsk::BreakWand { wand } => self.answer_break_wand(*wand, &reply, &mut events),
             MagicAsk::MirrorDirection { mirror } => {
-                if let Some(dir) = self.getdir_reply(reply, &mut events) {
-                    self.mirror_towards(*mirror, dir, &mut events);
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                }
+                self.answer_mirror(*mirror, reply, &mut events);
             }
             MagicAsk::CastDirection { .. }
             | MagicAsk::CastWhere { .. }
@@ -236,6 +233,18 @@ impl SimulationWorld {
             self.scheduler.hero_act(q.spent);
         }
         events
+    }
+
+    /// The answer to where she looks with the mirror, which she may not hold
+    /// after all.
+    fn answer_mirror(&mut self, mirror: ItemId, reply: Reply, events: &mut Vec<GameEvent>) {
+        let dir = self.getdir_reply(reply, events);
+        if let Some(dir) = dir {
+            self.mirror_towards(mirror, dir, events);
+        }
+        if self.applied(mirror, dir.is_some(), events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
     }
 
     /// The answer to where a spell, or a jump, goes.
