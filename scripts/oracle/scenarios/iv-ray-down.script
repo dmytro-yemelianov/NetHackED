@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align lawful
-@want (?i)floor|light|flash|bright|ray
+@want \A(?=.*^msg [^\n]*Sunsword begins to shine brightly!)(?=.*^msg [^\n]*A lit field surrounds you!)
 @retry 2
 yn-default n
 setup

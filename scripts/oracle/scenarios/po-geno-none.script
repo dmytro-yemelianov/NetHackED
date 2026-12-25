@@ -1,7 +1,7 @@
 ; po-geno-none: she declines
 @turns
 @magic
-@want (?i)wiped|nothing|none|no
+@want \A(?=.*"otyp":\d+,[^{}]*"invlet":97)(?=.*^msg As you read the scroll, it disappears\.)(?!.*^msg Wiped).*?^cmd line none
 yn-default n
 setup
 identify

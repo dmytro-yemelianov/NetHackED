@@ -1,7 +1,7 @@
 ; marker-sp-empty: writing " " (dowrite)
 @turns
 @magic
-@want .
+@want ^ask What type of scroll do you want to write\?\ncmd line *\n
 @role Wizard
 yn-default n
 setup

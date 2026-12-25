@@ -1,7 +1,7 @@
 ; unt-open-falling: the hero zaps opening at a bat over a trap door
 @turns
 @nowizard
-@want (?i)bat|zap
+@want ^msg [^\n]*A trap door opens, but the bat doesn't fall through\.
 yn-default y
 setup
 probe

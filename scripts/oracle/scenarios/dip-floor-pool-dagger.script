@@ -1,7 +1,7 @@
 ; dip-floor-pool-dagger: dagger into the water she walks on
 @turns
 @magic
-@want water|wash|rust|moat|pool
+@want ^ask [^\n]*(?:water|moat|pool)[^\n]*\ncmd yn y\n(?:(?!^cmd ).)*?^msg Your dagger rusts!
 @runs 3
 yn-default n
 setup

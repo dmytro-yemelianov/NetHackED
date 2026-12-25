@@ -1,7 +1,7 @@
 ; engrave-wand-create-monster: a wand of create monster (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want ^msg [^\n]*You write in the dust with a wand of create monster\.
 yn-default n
 setup
 probe

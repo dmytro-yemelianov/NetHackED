@@ -1,7 +1,7 @@
 ; mirror-self-down: aimed at the floor
 @turns
 @magic
-@want reflect|floor|mirror|see
+@want ^msg [^\n]*You reflect the floor\.
 yn-default n
 setup
 probe

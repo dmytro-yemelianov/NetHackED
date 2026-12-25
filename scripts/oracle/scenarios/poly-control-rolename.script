@@ -1,7 +1,7 @@
 ; poly-control-rolename: controlled polymorph, typed valkyrie (polyself)
 @turns
 @magic
-@want new|feel
+@want ^cmd line valkyrie\n(?:(?!^cmd ).)*?^msg You feel like a new woman!
 yn-default n
 setup
 identify

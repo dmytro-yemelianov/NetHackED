@@ -1,7 +1,7 @@
 ; af-retouch-ring: a silver ring sears her
 @turns
 @magic
-@want (?i)sear|burn|silver
+@want ^msg [^\n]*You can't handle your ring of polymorph control anymore!
 @retry 5
 yn-default n
 setup

@@ -1,6 +1,6 @@
 ; mu-horn-fire-self: the hero improvises on uncursed fire horn (0:5)
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*You've set yourself afire!
 yn-default n
 setup
 probe

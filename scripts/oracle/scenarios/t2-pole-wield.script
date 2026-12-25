@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (weapon|swing|hit)
+@want ^msg You now wield a \+0 halberd\.
 @retry 2
 yn-default n
 setup

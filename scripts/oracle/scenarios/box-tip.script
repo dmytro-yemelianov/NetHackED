@@ -1,7 +1,7 @@
 ; box-tip: the hero tips a chest out
 @turns
 @nowizard
-@want (tumble|spill|fall|drop)
+@want ^msg [^\n]*Objects spill out:
 yn-default y
 setup
 probe

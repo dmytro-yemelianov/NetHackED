@@ -3,7 +3,7 @@
 @magic
 @forms
 @nowizard
-@want (killed|destroyed|fall off|dismount)
+@want usteed=[1-9].*?^msg The saddled pony is killed!
 @retry 20
 yn-default n
 setup

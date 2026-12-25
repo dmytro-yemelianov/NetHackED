@@ -1,6 +1,6 @@
 ; mu-deaf-harp: a deaf hero plays a wooden harp
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*You feel soothing vibrations\.
 yn-default n
 setup
 set deaf 40

@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (tastes|eat)
+@want ^msg This lizard corpse tastes okay\.
 @retry 10
 yn-default n
 setup

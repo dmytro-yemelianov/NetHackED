@@ -1,7 +1,7 @@
 ; po-geno-class-self: she genocides her own class and dies
 @turns
 @magic
-@want (?i)die
+@want \A(?=.*^msg [^\n]*Wiped out all humans\.)(?=.*^msg [^\n]*Wiped out all Woodland-elves\.)
 yn-default n
 setup
 identify

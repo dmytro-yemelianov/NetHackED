@@ -1,7 +1,7 @@
 ; zd-door-locked: a ray destroys a locked door
 @turns
 @magic
-@want door
+@want \A(?=.*^level row 5 [^\n]*flags=0O0800\{10\}0800)(?=.*^msg The door is razed!)
 yn-default n
 setup
 identify

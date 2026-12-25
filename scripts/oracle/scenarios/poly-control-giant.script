@@ -1,7 +1,7 @@
 ; poly-control-giant: controlled polymorph, typed giant (polyself)
 @turns
 @magic
-@want turn|new
+@want ^msg [^\n]*You turn into a male stone giant!
 yn-default n
 setup
 identify

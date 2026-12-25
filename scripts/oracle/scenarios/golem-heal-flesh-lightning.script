@@ -1,7 +1,7 @@
 ; golem-heal-flesh-lightning: a flesh golem zaps itself with lightning (ugolemeffects)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":434,)(?=.*^msg [^\n]*You zap yourself, but seem unharmed\.)(?=.*^msg [^\n]*Strangely, you feel better than before\.).*?^ask In what direction\?\ncmd yn \.
 @runs 3
 yn-default n
 setup

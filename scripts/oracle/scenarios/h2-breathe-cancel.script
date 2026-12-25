@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want cmd yn
+@want ^cmd ext monster\nask In what direction\?\ncmd yn \x1b\nhero uen=
 @retry 6
 yn-default n
 setup

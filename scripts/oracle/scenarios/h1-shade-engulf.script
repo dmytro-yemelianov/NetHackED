@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (harmlessly|fail|cannot|You )
+@want ^msg Your attempt to surround the shade is harmless\.
 @retry 6
 yn-default n
 setup

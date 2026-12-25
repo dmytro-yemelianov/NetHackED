@@ -1,7 +1,7 @@
 ; poly-genocided-u: the same after an uncursed scroll of genocide
 @turns
 @magic
-@want rather|cannot|feel
+@want ^msg [^\n]*You feel rather 
 @runs 2
 yn-default n
 setup

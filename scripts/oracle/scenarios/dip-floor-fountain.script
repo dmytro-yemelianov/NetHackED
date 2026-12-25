@@ -1,7 +1,7 @@
 ; dip-floor-fountain: a dagger into the fountain (dodip)
 @turns
 @magic
-@want fountain
+@want ^ask [^\n]*fountain[^\n]*\ncmd yn y\n(?:(?!^cmd ).)*?^msg Your dagger rusts!
 @runs 3
 yn-default n
 setup

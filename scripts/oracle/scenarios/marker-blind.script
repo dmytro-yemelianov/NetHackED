@@ -1,7 +1,7 @@
 ; marker-blind: blind
 @turns
 @magic
-@want blank|write|blind|see
+@want ^msg [^\n]*You fail to write the scroll correctly and it disappears\.
 @role Wizard
 yn-default n
 setup

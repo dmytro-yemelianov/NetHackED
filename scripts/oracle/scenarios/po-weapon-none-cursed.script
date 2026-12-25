@@ -1,7 +1,7 @@
 ; po-weapon-none-cursed: a cursed enchant weapon with empty hands
 @turns
 @magic
-@want (?i)strange|hands|twitch|itch|exercise
+@want \A(?=.*"otyp":328,(?=[^{}]*"cursed":1))(?=.*^msg [^\n]*You have a strange feeling for a moment, then it passes\.)
 @retry 2
 yn-default n
 setup

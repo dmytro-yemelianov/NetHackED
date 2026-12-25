@@ -1,6 +1,6 @@
 ; gas-walk-in: a hill orc walks into a vapor
 @turns
-@want (?i)orc
+@want ^msg [^\n]*The hill orc wields a scimitar!
 yn-default y
 setup
 probe

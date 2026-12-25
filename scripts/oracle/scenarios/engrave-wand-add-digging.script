@@ -1,7 +1,7 @@
 ; engrave-wand-add-digging: a wand of digging adds to a like engraving
 @turns
 @magic
-@want add|burn|engrave|wipe
+@want ^msg [^\n]*You add to the engraving in the floor with a wand of digging
 yn-default n
 setup
 probe

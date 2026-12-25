@@ -3,7 +3,7 @@
 @magic
 @forms
 @nowizard
-@want (@zap_steed|@|msg )
+@want usteed=[1-9].*?^cmd yn >\n(?:(?!^cmd ).)*?^msg The saddled pony is suddenly moving faster\.
 @retry 4
 yn-default n
 setup

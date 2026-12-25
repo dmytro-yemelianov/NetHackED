@@ -1,7 +1,7 @@
 ; engrave-fountain: a fountain
 @turns
 @magic
-@want fountain|write|can't
+@want ^msg [^\n]*You can't write on the fountain!
 yn-default n
 setup
 probe

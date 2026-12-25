@@ -1,6 +1,6 @@
 ; mu-drum-quake-empty: the hero improvises on uncursed drum of earthquake (0:0)
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*You pull off a stepper\.
 yn-default n
 setup
 probe

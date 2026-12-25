@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want ^cmd key l\n
+@want uhunger=1600 .*?@gulpum uhitm\.c:4962\n
 @retry 6
 yn-default n
 setup

@@ -1,7 +1,7 @@
 ; ea-coins: a xorn eats her gold
 @turns
 @magic
-@want gold|meal
+@want ^msg [^\n]*This gold is delicious!
 yn-default n
 setup
 key #

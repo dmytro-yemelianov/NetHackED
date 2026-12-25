@@ -1,7 +1,7 @@
 ; dx-food-nothing-blessed: a blessed scroll of food detection on an empty level
 @turns
 @magic
-@want (?i)strange|hungry|nose|gold|feel|food|materially
+@want ^msg [^\n]*Your nose twitches then starts to tingle\.
 @retry 2
 yn-default n
 setup

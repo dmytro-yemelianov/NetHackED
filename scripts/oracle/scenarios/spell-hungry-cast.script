@@ -1,7 +1,7 @@
 ; spell-hungry-cast: a cast when little food is left: the hunger it costs is cut to uhunger - 3 (spelleffects_check)
 @turns
 @magic
-@want spell|magic|You
+@want ^msg [^\n]*You are too hungry to cast that spell\.
 @role Healer
 yn-default n
 setup

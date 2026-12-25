@@ -1,7 +1,7 @@
 ; iv-storm-fire: Fire Brand calls a storm
 @turns
 @magic
-@want (?i)ball|storm|blizzard|fire|cold|target|Where
+@want \A(?=.*^msg [^\n]*Fire Brand \(weapon)(?=.*^msg [^\n]*Where do you want to cast the spell\?)
 @retry 3
 yn-default n
 setup

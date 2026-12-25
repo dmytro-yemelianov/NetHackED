@@ -3,7 +3,7 @@
 @endgame
 @seed 1001
 @retry 1
-@want ^cmd yn a
+@want \A(?=.*^msg [^\n]*You ring the silver bell\.)(?=.*^msg [^\n]*You reveal a trap!)
 @cap 900
 yn-default n
 setup

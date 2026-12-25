@@ -1,7 +1,7 @@
 ; dip-floor-sink: a dagger into the sink (dodip)
 @turns
 @magic
-@want sink
+@want \A(?=.*^msg [^\n]*You hold the dagger under the tap\.)(?=.*^msg [^\n]*Your dagger rusts!)
 @runs 3
 yn-default n
 setup

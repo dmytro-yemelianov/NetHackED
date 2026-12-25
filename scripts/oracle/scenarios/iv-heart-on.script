@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align neutral
-@want (?i)float|ground|air
+@want ^msg [^\n]*You start to float in the air!
 @retry 5
 yn-default n
 setup

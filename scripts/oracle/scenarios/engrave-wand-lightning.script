@@ -1,7 +1,7 @@
 ; engrave-wand-lightning: a wand of lightning (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want ^msg [^\n]*You burn into the floor with a wand of lightning\.
 yn-default n
 setup
 probe

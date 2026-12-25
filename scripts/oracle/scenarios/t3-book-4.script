@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (blank|pages|ink)
+@want ^msg This spellbook has nothing written in it\.
 @retry 10
 yn-default n
 setup

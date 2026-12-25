@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want ^cmd yn <\n.*?^msg The blast of fire hits you!
 @retry 6
 yn-default n
 setup

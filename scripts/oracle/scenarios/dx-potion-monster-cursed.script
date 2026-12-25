@@ -1,7 +1,7 @@
 ; dx-potion-monster-cursed: a cursed potion of monster detection
 @turns
 @magic
-@want (?i)monster|threaten|lonely
+@want \A(?=.*"otyp":311,(?=[^{}]*"cursed":1))(?=.*^msg [^\n]*Monsters sense the presence of you\.)
 @retry 3
 yn-default n
 setup

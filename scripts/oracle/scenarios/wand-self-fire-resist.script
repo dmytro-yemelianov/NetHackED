@@ -1,7 +1,7 @@
 ; wand-self-fire-resist: fire against resistance
 @turns
 @magic
-@want feel|ignite|fire
+@want \A(?=.*"otyp":430,)(?=.*^msg [^\n]*You feel rather warm\.)(?=.*^msg [^\n]*Your dark potion catches light!).*?^ask In what direction\?\ncmd yn \.
 yn-default n
 setup
 key #

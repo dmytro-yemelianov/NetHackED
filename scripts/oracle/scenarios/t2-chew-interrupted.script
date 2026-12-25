@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want chew
+@want ^cmd key \.\n(?:(?!^msg ).)*?^cmd key l\n(?:(?!^msg ).)*?^msg You chew a hole in the wall\.
 @retry 10
 yn-default n
 setup

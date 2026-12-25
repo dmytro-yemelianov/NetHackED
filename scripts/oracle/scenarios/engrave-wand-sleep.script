@@ -1,7 +1,7 @@
 ; engrave-wand-sleep: a wand of sleep (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":432,)(?=.*^msg [^\n]*The bugs on the floor stop moving!)
 yn-default n
 setup
 probe

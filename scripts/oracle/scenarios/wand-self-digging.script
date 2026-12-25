@@ -1,7 +1,7 @@
 ; wand-self-digging: a wand of digging zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":428,).*?^ask In what direction\?\ncmd yn \.\n
 @runs 2
 yn-default n
 setup

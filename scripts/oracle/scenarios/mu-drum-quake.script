@@ -1,6 +1,6 @@
 ; mu-drum-quake: the hero improvises on uncursed drum of earthquake (0:5)
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*The entire dungeon is shaking around you!
 yn-default n
 setup
 probe

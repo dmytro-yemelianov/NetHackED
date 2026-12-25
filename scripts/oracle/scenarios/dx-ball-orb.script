@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align lawful
-@want peer into|comprehend|you|vision|mind|explodes
+@want ^msg [^\n]*You peer into the Orb of Detection\.\.\.
 @retry 5
 yn-default n
 setup

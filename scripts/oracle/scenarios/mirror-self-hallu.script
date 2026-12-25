@@ -1,7 +1,7 @@
 ; mirror-self-hallu: hallucinating
 @turns
 @magic
-@want look|yourself|groovy|far out|wow
+@want ^msg You look (?!peaked|like |as )[\w-]+\.(?![^\n])
 @runs 3
 yn-default n
 setup

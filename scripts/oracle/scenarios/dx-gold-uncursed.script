@@ -1,7 +1,7 @@
 ; dx-gold-uncursed: a uncursed scroll of gold detection
 @turns
 @magic
-@want (?i)gold|coin|trap|feel|materials
+@want \A(?=.*"otyp":334,)(?=.*^msg [^\n]*You feel very greedy, and sense gold!)
 @retry 2
 yn-default n
 setup

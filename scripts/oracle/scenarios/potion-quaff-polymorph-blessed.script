@@ -1,7 +1,7 @@
 ; potion-quaff-polymorph-blessed: drinking a blessed potion of polymorph (peffect_polymorph)
 @turns
 @magic
-@want strange|feel|turn|body|change
+@want \A(?=.*"otyp":316,(?=[^{}]*"blessed":1))(?=.*^msg [^\n]*You feel a little strange\.)
 @nowizard
 @endgame
 @runs 4

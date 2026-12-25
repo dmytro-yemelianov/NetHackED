@@ -1,7 +1,7 @@
 ; end-offer-low-other: the Amulet offered on another god's low altar
 @turns
 @endgame
-@want ^cmd yn a
+@want ^msg [^\n]*You feel ashamed\.
 yn-default n
 setup
 line nothing

@@ -1,7 +1,7 @@
 ; dx-food-conf-uncursed: a confused uncursed scroll of food detection
 @turns
 @magic
-@want (?i)trap|feel|gold|food|smell|water|nose
+@want \A(?=.*^msg [^\n]*Being confused, you mispronounce)(?=.*^msg [^\n]*Your nose tingles and you smell something\.)
 @retry 3
 yn-default n
 setup

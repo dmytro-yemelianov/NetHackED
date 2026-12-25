@@ -1,7 +1,7 @@
 ; mirror-blind: blind hero
 @turns
 @magic
-@want see|reflect
+@want ^msg [^\n]*You feel an unseen monster!
 yn-default n
 setup
 key #

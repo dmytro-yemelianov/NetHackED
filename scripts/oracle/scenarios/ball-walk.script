@@ -1,7 +1,7 @@
 ; ball-walk: she walks with her ball behind her, picks it up, walks and drops it
 @turns
 @magic
-@want cmd key l
+@want \A(?=.*^msg [^\n]*You are being punished)(?=.*^msg [^\n]*You see here a heavy iron ball \(chained to you\)\.)(?=.*^msg [^\n]*b - a heavy iron ball)
 yn-default n
 setup
 identify

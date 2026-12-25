@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want cmd key a
+@want ^ask What do you want to grease\? [^\n]*\ncmd yn \x1b
 @retry 10
 yn-default n
 setup

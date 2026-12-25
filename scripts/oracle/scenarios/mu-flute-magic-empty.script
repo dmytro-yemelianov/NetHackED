@@ -1,6 +1,6 @@
 ; mu-flute-magic-empty: the hero improvises on uncursed magic flute (0:0)
 @turns
-@want ^cmd key a
+@want \A(?=.*"otyp":248,)(?=.*^msg [^\n]*You start playing your flute\.)(?=.*^msg [^\n]*The flute toots\.)
 yn-default n
 setup
 probe

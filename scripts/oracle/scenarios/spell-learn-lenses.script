@@ -1,7 +1,7 @@
 ; spell-learn-lenses: a slow level 5 book read with lenses (learn: the rn2(2) of lenses)
 @turns
 @magic
-@want learn|add
+@want ^msg [^\n]*You learn the "finger of death" spell\.
 @role Wizard
 yn-default n
 setup

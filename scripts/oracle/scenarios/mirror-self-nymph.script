@@ -1,7 +1,7 @@
 ; mirror-self-nymph: as a water nymph
 @turns
 @magic
-@want mirror|look|stiffen|yourself|reflect|freeze|confus|beautiful
+@want ^msg [^\n]*You look like a water nymph\.
 @retry 30
 @runs 2
 yn-default n

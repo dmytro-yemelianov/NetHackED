@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (vibration|whistle)
+@want ^msg You produce a strange, sharp vibration\.
 @retry 8
 yn-default n
 setup

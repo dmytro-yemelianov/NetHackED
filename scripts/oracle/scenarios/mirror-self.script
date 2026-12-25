@@ -1,7 +1,7 @@
 ; mirror-self: looking at oneself (use_mirror, self)
 @turns
 @magic
-@want look|beautiful|ugly|yourself
+@want ^msg You look as \w+ as ever\.
 @runs 3
 yn-default n
 setup

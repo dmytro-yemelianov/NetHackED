@@ -1,6 +1,6 @@
 ; mu-horn-tooled: the hero improvises on uncursed tooled horn
 @turns
-@want ^cmd key a
+@want \A(?=.*"otyp":249,)(?=.*^msg [^\n]*You start playing your horn\.)(?=.*^msg [^\n]*You produce a frightful, grave sound\.)
 yn-default n
 setup
 probe

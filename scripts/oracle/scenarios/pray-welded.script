@@ -1,7 +1,7 @@
 ; pray-welded: a welded two-handed sword (TROUBLE_UNUSEABLE_HANDS, fix_curse_trouble)
 @turns
 @magic
-@want glow|feel
+@want \A(?=.*two-handed sword)(?=.*^msg You are surrounded by a shimmering light\.).*?^msg You feel that Odin is satisfied\.
 @nowizard
 @endgame
 yn-default n

@@ -1,7 +1,7 @@
 ; wand-self-lightning: a wand of lightning zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":434,)(?=.*^msg [^\n]*You shock yourself!).*?^ask In what direction\?\ncmd yn \.
 @runs 2
 yn-default n
 setup

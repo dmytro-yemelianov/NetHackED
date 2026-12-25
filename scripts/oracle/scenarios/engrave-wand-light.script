@@ -1,7 +1,7 @@
 ; engrave-wand-light: a wand of light (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want ^msg [^\n]*You write in the dust with a wand of light\.
 yn-default n
 setup
 probe

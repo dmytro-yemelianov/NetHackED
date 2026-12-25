@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align neutral
-@want (?i)unseen|feel|trap|secret
+@want \A(?=.*^menu detect unseen ).*?^msg You don't find anything\.
 @retry 30
 yn-default n
 setup

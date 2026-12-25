@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @use_towel|wipe off
+@want \A(?=.*"otyp":234,"quan":1,"spe":[3-5],)(?=.*^msg You wipe off your hands\.)
 @retry 10
 yn-default n
 setup

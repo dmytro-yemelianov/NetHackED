@@ -1,7 +1,7 @@
 ; jump-steed: mounted on a sleeping steed: it will not move (jump: stucksteed)
 @turns
 @magic
-@want won't move|steed
+@want ^msg [^\n]*Your pony won't move!
 @role Knight
 @retry 30
 yn-default n

@@ -1,8 +1,8 @@
-; h1-decay: a form with no attack of its own, the yellow mold
+; h1-mold-passive: a yellow mold has no speed; its passive stun answers the giant
 @turns
 @magic
 @forms
-@want ^cmd key l\n
+@want @passiveum mhitu\.c:2462\n(?:rng [^\n]*\n)*msg It staggers\.
 @retry 6
 yn-default n
 setup

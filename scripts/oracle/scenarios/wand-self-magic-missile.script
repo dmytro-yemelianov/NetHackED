@@ -1,7 +1,7 @@
 ; wand-self-magic-missile: a wand of magic missile zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":429,)(?=.*^msg [^\n]*Idiot!  You've shot yourself!).*?^ask In what direction\?\ncmd yn \.
 @runs 2
 yn-default n
 setup

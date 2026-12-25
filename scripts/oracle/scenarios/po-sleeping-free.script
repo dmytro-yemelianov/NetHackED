@@ -1,7 +1,7 @@
 ; po-sleeping-free: free action keeps her awake
 @turns
 @magic
-@want yawn|You
+@want \A(?=.*^msg [^\n]*uncursed ring of free action)(?=.*^msg [^\n]*You yawn\.)
 @retry 2
 yn-default n
 setup

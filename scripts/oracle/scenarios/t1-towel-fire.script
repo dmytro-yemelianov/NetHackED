@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (dries|flame|fire)
+@want ^msg Your wet towel \(\d\) dries\.
 @retry 10
 yn-default n
 setup

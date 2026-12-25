@@ -1,7 +1,7 @@
 ; detect-wiz: wizard detection (wiz_detect)
 @turns
 @magic
-@want reveal|detect|secret|hidden
+@want ^cmd key \^E\n(?:(?!^cmd ).)*?^msg You reveal 2 secret doors
 yn-default n
 setup
 probe

@@ -1,7 +1,7 @@
 ; dip-misc-oil-rusty: oil cleans a rusty dagger
 @turns
 @magic
-@want less|good|rust|gleam|squeak
+@want ^msg [^\n]*Your dagger is less rusty\.
 yn-default n
 setup
 identify

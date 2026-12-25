@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want  x=8 y=5 .*?halberd \(weapon in hands\)\..*?^msg Too close!
 @retry 4
 yn-default n
 setup

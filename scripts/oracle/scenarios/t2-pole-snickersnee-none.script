@@ -3,7 +3,7 @@
 @magic
 @forms
 @role Samurai
-@want (reach|Shkinng|there|msg )
+@want Snickersnee \(weapon in right hand\)\..*?^msg You miss; there is no one there to hit\.
 @retry 10
 yn-default n
 setup

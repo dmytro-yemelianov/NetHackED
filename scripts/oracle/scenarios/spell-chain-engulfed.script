@@ -1,7 +1,7 @@
 ; spell-chain-engulfed: chain lightning inside an engulfer (cast_chain_lightning: uswallow)
 @turns
 @magic
-@want engulf|swallow
+@want ^msg [^\n]*You shock the purple worm!
 @role Wizard
 @retry 30
 yn-default n

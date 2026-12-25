@@ -1,7 +1,7 @@
 ; dig-door: the hero breaks a closed door with a pick-axe
 @turns
 @nowizard
-@want door|succeed
+@want ^msg [^\n]*You break through the door with your pick-axe\.
 yn-default y
 setup
 probe

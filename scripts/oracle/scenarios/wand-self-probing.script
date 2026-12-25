@@ -1,7 +1,7 @@
 ; wand-self-probing: a wand of probing zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":427,)(?=.*^msg [^\n]*Status of wizard).*?^ask In what direction\?\ncmd yn \.
 @runs 2
 yn-default n
 setup

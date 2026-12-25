@@ -1,7 +1,7 @@
 ; dip-water-diluted: a diluted potion becomes water
 @turns
 @magic
-@want dilute|water|clear
+@want ^msg [^\n]*Your diluted potion of healing dilutes further\.
 yn-default n
 setup
 identify

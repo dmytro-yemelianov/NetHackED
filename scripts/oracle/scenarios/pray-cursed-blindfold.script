@@ -1,7 +1,7 @@
 ; pray-cursed-blindfold: a cursed blindfold (TROUBLE_CURSED_BLINDFOLD)
 @turns
 @magic
-@want glow|feel
+@want ^msg [^\n]*Your blindfold softly glows amber\.
 @nowizard
 @endgame
 yn-default n

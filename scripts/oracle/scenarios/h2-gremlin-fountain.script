@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want multipl|fountain
+@want ^msg You multiply!
 @retry 10
 yn-default n
 setup

@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want ^cmd key l\n
+@want \A(?!.*msg You (?:steal|charm)).*?^msg You smile at the gnome seductively\.
 @retry 25
 yn-default n
 setup

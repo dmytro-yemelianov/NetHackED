@@ -1,7 +1,7 @@
 ; zd-pit-water: from a pit toward water the pit floods
 @turns
 @magic
-@want (?i)flood|fill|water
+@want ^msg [^\n]*Suddenly water flows in from the adjacent pit!
 @retry 20
 yn-default n
 setup

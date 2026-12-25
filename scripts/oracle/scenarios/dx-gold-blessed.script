@@ -1,7 +1,7 @@
 ; dx-gold-blessed: a blessed scroll of gold detection
 @turns
 @magic
-@want (?i)gold|coin|trap|feel|materials
+@want \A(?=.*"otyp":334,(?=[^{}]*"blessed":1))(?=.*^msg [^\n]*You feel very greedy, and sense gold!)
 @retry 2
 yn-default n
 setup

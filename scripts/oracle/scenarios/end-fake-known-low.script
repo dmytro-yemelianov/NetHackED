@@ -1,7 +1,7 @@
 ; end-fake-known-low: a plastic Amulet, known, offered on a low altar
 @turns
 @endgame
-@want ^cmd yn a
+@want \A(?=.*^msg [^\n]*You hear a nearby thunderclap\.)(?=.*^msg [^\n]*You feel that Odin is displeased\.)
 yn-default n
 setup
 key l

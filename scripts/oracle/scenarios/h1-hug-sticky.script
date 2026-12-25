@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want ^cmd key l\n
+@want \A(?!.*You grab).*?msg You hit the large mimic\.\n(?:rng [^\n]*\n)*msg You hit the large mimic\.
 @retry 6
 yn-default n
 setup

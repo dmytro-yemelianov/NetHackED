@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @
+@want ^cmd key t\n.*?^sq 12 5 pile=\[\{"o_id":\d+,"otyp":96,
 @retry 10
 yn-default n
 setup

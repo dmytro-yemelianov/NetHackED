@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (ink|faded|pages)
+@want ^msg You enjoy the animated initials\.
 @retry 10
 yn-default n
 setup

@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want cmd key a
+@want "otyp":63,.*?^msg Move cursor to the spot to hit:\ncmd key \x1b
 @retry 10
 yn-default n
 setup

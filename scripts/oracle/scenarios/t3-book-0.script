@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (animated initials|interesting to read|ink|pages)
+@want ^msg You flip through the pages of the spellbook of force bolt\.\n(?:rng [^\n]*\n)*msg The magical ink in this spellbook is fresh\.
 @retry 10
 yn-default n
 setup

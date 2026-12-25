@@ -1,7 +1,7 @@
 ; golem-heal-flesh-fire: a flesh golem zaps itself with fire (ugolemeffects)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":430,)(?=.*^msg [^\n]*You feel rather warm\.).*?^ask In what direction\?\ncmd yn \.
 @runs 3
 yn-default n
 setup

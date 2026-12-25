@@ -1,7 +1,7 @@
 ; tn-kit: she tins a jackal
 @turns
 @magic
-@want tin of jackal|tinned|tins? 
+@want ^msg [^\n]*c - a tin of jackal meat\.
 @retry 3
 yn-default n
 setup

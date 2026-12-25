@@ -58,7 +58,7 @@ t1-stone-self	differs Message	0
 t1-stone-silver	differs Draw	0
 t1-stone-wax	differs Draw	0
 t1-stone-wood	differs Draw	0
-t1-towel-blast	whole	9
+t1-towel-blast	differs Message	0
 t1-towel-clean	differs Message	0
 t1-towel-cream	differs Draw	0
 t1-towel-cream-blind	differs Draw	0
@@ -70,12 +70,17 @@ t1-towel-cursed-5	differs Draw	0
 t1-towel-cursed-6	differs Draw	0
 t1-towel-cursed-blindfold	differs Draw	1
 t1-towel-cursed-stuck	differs Draw	1
-t1-towel-fire	whole	1
-t1-towel-gas	whole	9
+t1-towel-dry-blast	whole	9
+t1-towel-dry-fire	whole	1
+t1-towel-dry-gas	whole	9
+t1-towel-dry-poisoned	whole	2
+t1-towel-dry-throw	whole	1
+t1-towel-fire	differs Draw	0
+t1-towel-gas	differs Message	0
 t1-towel-glib	differs Draw	0
 t1-towel-nohand	differs Message	1
-t1-towel-poisoned	whole	2
-t1-towel-throw	whole	1
+t1-towel-poisoned	differs Message	0
+t1-towel-throw	differs Object	0
 t1-towel-wet	differs Draw	0
 t1-towel-wet-clean	differs Message	0
 t1-towel-worn	differs Message	1

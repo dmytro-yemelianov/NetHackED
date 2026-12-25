@@ -1,7 +1,7 @@
 ; af-retouch-artifact: Grayswandir leaves a werewolf's hand
 @turns
 @magic
-@want (?i)sear|burn|evade|can no longer|silver
+@want \A(?=.*^msg [^\n]*Grayswandir \(weapon)(?=.*^msg [^\n]*You find you must drop your sword!)
 @retry 5
 yn-default n
 setup

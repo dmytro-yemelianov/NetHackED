@@ -2,7 +2,7 @@
 @turns
 @magic
 @now 2026-11-24T23:00
-@want amiable|rn2.6
+@want ^msg [^\n]*The little dog seems more amiable\.
 yn-default n
 setup
 probe

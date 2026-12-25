@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want uhunger=100 .*?^msg You spin a web\.
 @retry 6
 yn-default n
 setup

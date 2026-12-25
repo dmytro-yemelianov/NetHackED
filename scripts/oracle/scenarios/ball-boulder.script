@@ -1,7 +1,7 @@
 ; ball-boulder: her thrown ball meets a boulder and a wall
 @turns
 @magic
-@want cmd
+@want ^msg [^\n]*The heavy iron ball hits a boulder\.
 yn-default n
 setup
 identify
