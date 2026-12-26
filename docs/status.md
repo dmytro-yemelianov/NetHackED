@@ -25,7 +25,7 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | F1 | surface | Sonnet | done | `39643dc9` | three gaps closed; `#terrain` in first person still draws what C hides |
 | Y4 | form | Opus | running | | GR33-1..9 of the final review |
 | F2 | surface | Sonnet | running | | GR33-10..13 of the final review |
-| Z1 | sim | Sonnet | running | | |
+| Z1 | sim | Sonnet | done | `65039fdf` | version 0.16.0; two doubled functions made one; wasm +4.7%, a save after 28 levels +0.2% |
 
 ## Open, for later milestones
 
