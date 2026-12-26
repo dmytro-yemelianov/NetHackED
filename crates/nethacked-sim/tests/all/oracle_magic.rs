@@ -1,9 +1,11 @@
 //! M7a's and M7b's traces (those with the `@magic` fields), each replayed by
 //! `replay_turns_from`: how far it goes and what stops it, against
 //! `tests/oracle/magic/<card>.tsv` (the choice of a hero by `replay_choice`), a file a card so that the lanes of wave 1
-//! change their own. A row is the trace, then `whole`, `stub <C function>`
-//! (a stub it entered, or a command the engine does not have) or
-//! `differs <kind>` (before any stub: a finding), then the command, from 0.
+//! change their own. A row is the trace, then `whole`, `dies` (agrees up to
+//! the death C's debug hero outlives, and the trace goes on: the rest is not
+//! played), `stub <C function>` (a stub it entered, or a command the engine
+//! does not have) or `differs <kind>` (before any stub: a finding), then the
+//! number of commands (`whole`, `dies`) or the command, from 0.
 //!
 //! A port that changes a row writes the tables anew:
 //! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`.
@@ -69,6 +71,7 @@ fn outcome(r: &TurnReport) -> String {
     match (r.not_ported, &r.stopped) {
         (Some(function), _) => format!("stub {function}\t{}", r.commands - 1),
         (None, Some(why)) => format!("unplayed {why}"),
+        (None, None) if r.outlived.is_some() => format!("dies\t{}", r.commands),
         (None, None) => format!("whole\t{}", r.commands),
     }
 }
@@ -337,4 +340,14 @@ fn every_magic_trace_replays_up_to_the_stub_its_table_names() {
         "{count} rows differ:\n{}",
         wrong.join("\n")
     );
+}
+
+/// A replay that ends at a death C's debug hero outlives, with commands of the trace
+/// left, has not played the whole of it.
+// C: end.c done
+#[test]
+fn a_replay_that_ends_at_die_is_not_whole() {
+    assert_eq!(replay("ea-cockatrice-die"), "dies\t1");
+    // her apply comes before the death: the trace ends there
+    assert_eq!(replay("t2-pole-swallowed"), "whole\t4");
 }

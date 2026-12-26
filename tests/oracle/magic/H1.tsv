@@ -45,12 +45,12 @@ h1-gulp-juiblex	whole	6
 h1-gulp-leprechaun	whole	6
 h1-gulp-lit	whole	5
 h1-gulp-lizard	whole	6
-h1-gulp-medusa	whole	1
+h1-gulp-medusa	dies	1
 h1-gulp-mummy	whole	8
 h1-gulp-newt	whole	6
 h1-gulp-nurse	whole	6
-h1-gulp-rider	whole	1
-h1-gulp-slime	whole	3
+h1-gulp-rider	dies	1
+h1-gulp-slime	dies	3
 h1-gulp-steam	whole	6
 h1-gulp-tengu	whole	6
 h1-gulp-wrap	whole	6
@@ -92,7 +92,7 @@ h1-stagger-big	whole	14
 h1-stagger-thick	whole	14
 h1-stagger-valk	whole	14
 h1-steal-armor	whole	8
-h1-steal-cockatrice	whole	2
+h1-steal-cockatrice	dies	2
 h1-steal-cursed	whole	8
 h1-steal-gold	whole	8
 h1-steal-item	whole	8

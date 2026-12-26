@@ -101,6 +101,19 @@ class SubjectTests(unittest.TestCase):
             trace.write_text(f"# scenario: {name}\nmsg Thou art the chosen.\n")
             record.check_subject(trace)
 
+    def test_a_magic_trace_shows_its_subject_before_the_death_she_outlives(self):
+        name = "l1-swallowed"
+        hero = "hero spells=[]\n"
+        died = "msg OK, so you don't die.\n"
+        wanted = "msg You can't leash the purple worm from inside.\n"
+        with tempfile.TemporaryDirectory(prefix="f2-") as tmp:
+            trace = Path(tmp) / f"{name}.trace"
+            trace.write_text(hero + died + wanted)
+            with self.assertRaises(record.RecordError):
+                record.check_subject(trace)
+            trace.write_text(hero + wanted + died)
+            record.check_subject(trace)
+
 
 class RetryTests(unittest.TestCase):
     """Q1 (GR5-21): only a missed `@want` takes the next seed."""

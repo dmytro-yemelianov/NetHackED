@@ -80,6 +80,9 @@ pub struct TurnReport {
     /// Why the replay stopped without a difference: a key the table has no
     /// action for.
     pub stopped: Option<String>,
+    /// The command, from 0, in which C's debug hero outlived her death: the
+    /// trace has commands after it, which are not played.
+    pub outlived: Option<usize>,
     /// The C function of the command it stopped at, when the engine does not
     /// have it yet (`magic_keys`).
     pub not_ported: Option<&'static str>,
@@ -167,6 +170,17 @@ impl Turns {
         if !browses {
             self.msgs.push(m.to_string());
         }
+    }
+
+    /// [`Self::close`] with a command of the trace still to come: a replay
+    /// that stops with nothing against it stopped at a death she outlived.
+    fn close_before_more(&mut self) -> bool {
+        let goes_on = self.close();
+        let r = &mut self.report;
+        if !goes_on && r.difference.is_none() && r.stopped.is_none() {
+            r.outlived = Some(r.commands - 1);
+        }
+        goes_on
     }
 
     /// The group is over: play it and compare.
@@ -429,7 +443,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
             let last_key = s.group.last().and_then(|g| g.strip_prefix("key "));
             let last_is_prefix = last_key.is_some_and(is_prefix);
             let picking = travel_picking(&s.group) || s.cursor_moves();
-            if !is_answer(c) && !last_is_prefix && !picking && !s.close() {
+            if !is_answer(c) && !last_is_prefix && !picking && !s.close_before_more() {
                 break;
             }
             if s.group.is_empty() {

@@ -13,10 +13,10 @@ t1-figurine-mimic	whole	1
 t1-figurine-occupied	whole	1
 t1-figurine-pit	whole	1
 t1-figurine-self	whole	1
-t1-figurine-swallowed	whole	5
+t1-figurine-swallowed	whole	3
 t1-figurine-timer	whole	6
 t1-figurine-timer-blind	whole	6
-t1-figurine-timer-swallowed	whole	7
+t1-figurine-timer-swallowed	dies	7
 t1-figurine-timer-uncursed	whole	6
 t1-figurine-uncursed-giant-eel	whole	1
 t1-figurine-uncursed-gnome	whole	1
