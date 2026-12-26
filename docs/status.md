@@ -24,7 +24,7 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | Y3 | ride | Opus | done | `eb1a0ef5` | 195 markers: 78 ported, 76 given to M8, 41 stale; the three combat goldens moved, proven |
 | F1 | surface | Sonnet | done | `39643dc9` | three gaps closed; `#terrain` in first person still draws what C hides |
 | Y4 | form | Opus | running | | GR33-1..9 of the final review |
-| F2 | surface | Sonnet | running | | GR33-10..13 of the final review |
+| F2 | surface | Sonnet | done | `a475e052` | GR33-10..13 fixed; 16 replays that end at a death are `dies`, not `whole` |
 | Z1 | sim | Sonnet | done | `65039fdf` | version 0.16.0; two doubled functions made one; wasm +4.7%, a save after 28 levels +0.2% |
 
 ## Open, for later milestones
