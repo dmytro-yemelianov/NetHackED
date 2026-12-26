@@ -1,7 +1,7 @@
 # Status
 
 **M7c — forms, riding and tools** (v0.16.0): [design of M7](superpowers/specs/2026-12-24-m7-content-design.md) and [plan](superpowers/plans/2026-12-25-m7c-forms.md).
-Latest release: [v0.15.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.15.0) (M7b, [PR #84](https://github.com/dmytro-yemelianov/NetHackED/pull/84)).
+Latest release: [v0.16.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.16.0) (M7c, [PR #92](https://github.com/dmytro-yemelianov/NetHackED/pull/92)).
 The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cache/nethacked-m7b/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |

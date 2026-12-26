@@ -43,7 +43,9 @@ try {
     if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') { const text = d.params.args.map((x) => x.value ?? x.description).join(' '); errors.push(text); console.log('FAIL', 'console.error:', text); }
     if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(`${d.params.entry.text} ${d.params.entry.url || ''}`);
   };
-  const send = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  const send = (method, params = {}) => new Promise((r, no) => {
+    const n = ++id, late = setTimeout(() => { wait.delete(n); no(new Error(`no answer to ${method} in 30 s`)); }, 30000);
+    wait.set(n, (d) => { clearTimeout(late); r(d); }); ws.send(JSON.stringify({ id, method, params })); });
   const js = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails.exception?.description));
