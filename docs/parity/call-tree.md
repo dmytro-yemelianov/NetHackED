@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1827 | 401 | 11,657 | 72 | 507 |
+| done | 2228 | 1827 | 401 | 11,657 | 71 | 503 |
 | M6b | 338 | 320 | 18 | 541 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 884 | 106 | 2,713 | 101 | 251 |
 | M8 | 262 | 73 | 189 | 8,410 | 22 | 51 |
-| ui | 1185 | 196 | 989 | 28,505 | 16 | 87 |
-| **all** | 5075 | 3369 | 1706 | 51,905 | 212 | 983 |
+| ui | 1185 | 197 | 988 | 28,500 | 16 | 87 |
+| **all** | 5075 | 3370 | 1705 | 51,900 | 211 | 979 |
 
 ## The plan's tree (M7c)
 
@@ -528,9 +528,8 @@ Silent calls are in italics.
 | mkmaze.c `setup_waterlevel` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | mkobj.c `add_to_migration` | *`simpleonames`* |
 | mkobj.c `bill_dummy_object` | *`free_omid`* |
-| mkobj.c `bless` | *`weight`* |
 | mkobj.c `corpse_revive_type` | *`get_mtraits`* |
-| mkobj.c `curse` | `book_cursed`, `drop_uswapwep` |
+| mkobj.c `curse` | `book_cursed` |
 | mkobj.c `hornoplenty` | *`on_level`* |
 | mkobj.c `item_on_ice` | *`get_obj_location`* |
 | mkobj.c `mkbox_cnts` | *`stop_timer`* |
@@ -544,8 +543,6 @@ Silent calls are in italics.
 | mkobj.c `shrink_glob` | *`get_obj_location`*, *`simpleonames`* |
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
 | mkobj.c `start_glob_timeout` | *`simpleonames`* |
-| mkobj.c `unbless` | *`weight`* |
-| mkobj.c `uncurse` | *`weight`* |
 | mkobj.c `weight` | *`simpleonames`* |
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
@@ -600,7 +597,7 @@ Silent calls are in italics.
 | monmove.c `m_balks_at_approaching` | *`is_art`* |
 | monmove.c `m_break_boulder` | *`sobj_at`* |
 | monmove.c `m_digweapon_check` | *`on_level`* |
-| monmove.c `m_move` | *`noteleport_level`*, *`on_level`*, *`place_monster`* |
+| monmove.c `m_move` | *`on_level`*, *`place_monster`* |
 | monmove.c `postmov` | *`place_monster`* |
 | monmove.c `set_apparxy` | *`money_cnt`* |
 | mplayer.c `create_mplayers` | *`set_mon_data`* |

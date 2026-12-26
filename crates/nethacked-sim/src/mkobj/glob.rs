@@ -16,7 +16,7 @@ impl SimulationWorld {
     // C: mkobj.c obj_nexto
     pub(crate) fn obj_nexto(&mut self, obj: ItemId) -> Option<ItemId> {
         let ItemLocation::Floor(at) = self.arena.items.get(obj)?.location else {
-            return None; // C reads ox, oy, which only a floor object keeps
+            return None; // C asks it of a glob on the floor alone
         };
         self.obj_nexto_xy(obj, at, true)
     }
@@ -147,9 +147,13 @@ impl SimulationWorld {
         otmp2: ItemId,
         events: &mut Vec<GameEvent>,
     ) {
-        let hero = self.hero_coord();
-        let (p1, p2) = (self.glob_spot(otmp), self.glob_spot(otmp2));
-        let visible = [p1, p2].iter().flatten().any(|&c| self.cansee(c));
+        // where each lay last, which a glob in a pack or a sack keeps
+        let [p1, p2] = [otmp, otmp2].map(|id| {
+            let o = &self.arena.items[id].obj;
+            (i32::from(o.ox), i32::from(o.oy))
+        });
+        let seen = |(x, y)| isok(x, y).is_some_and(|c| self.cansee(c));
+        let visible = seen(p1) || seen(p2);
         let floor = |id: ItemId| matches!(self.arena.items[id].location, ItemLocation::Floor(_));
         let onfloor = floor(otmp) || floor(otmp2);
         let mine =
@@ -171,7 +175,9 @@ impl SimulationWorld {
                 say(events, Messages::pack_grabs_something(self.locale));
             }
         } else if onfloor || inpack {
-            let adj = p1 != Some(hero) && p2 != Some(hero);
+            let u = self.hero_coord();
+            let hero = (u.x as i32, u.y as i32);
+            let adj = p1 != hero && p2 != hero;
             let globs = self
                 .obj_idx(otmp)
                 .map(|i| makeplural(&self.obj_typename(i)));
@@ -182,17 +188,6 @@ impl SimulationWorld {
                 self.locale,
             );
             say(events, &line);
-        }
-    }
-
-    /// C's `obj->ox, obj->oy` of a glob: its square on the floor, the
-    /// hero's when she carries it.
-    // C: mkobj.c pudding_merge_message
-    fn glob_spot(&self, obj: ItemId) -> Option<Coord> {
-        match self.arena.items[obj].location {
-            ItemLocation::Floor(c) => Some(c),
-            ItemLocation::CarriedBy(who) if who == self.player_id => Some(self.hero_coord()),
-            _ => None,
         }
     }
 }

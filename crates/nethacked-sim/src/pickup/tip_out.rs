@@ -35,7 +35,7 @@ fn told(events: &[GameEvent]) -> usize {
 }
 
 impl SimulationWorld {
-    fn carries(&self, obj: ItemId) -> bool {
+    pub(super) fn carries(&self, obj: ItemId) -> bool {
         self.arena.items[obj].location == ItemLocation::CarriedBy(self.player_id)
     }
 
@@ -88,12 +88,15 @@ impl SimulationWorld {
         let held = self.carries(bx);
         let record = &self.arena.items[bx];
         let cursed_mbag = record.is_bag_of_holding && record.buc.is_cursed();
+        // where the box is: at her feet, or in her pack
+        let at = self.hero_coord();
         let mut things = self.arena.items_in_container(bx).into_iter().peekable();
         while let Some(otmp) = things.next() {
             if self.ending.game.is_some() {
                 break;
             }
             self.extract_self(otmp); // and removed_from_icebox
+            self.arena.items[otmp].obj.lay_at(at);
             if cursed_mbag && self.rn2(13) == 0 {
                 loss += self.mbag_item_gone(held, otmp, events);
                 // the short list is no longer appropriate

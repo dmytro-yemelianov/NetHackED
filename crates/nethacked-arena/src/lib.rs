@@ -262,13 +262,22 @@ impl From<ArenaWire> for EntityArena {
     }
 }
 
+/// C `place_object` writes `ox`, `oy`, which no other list of objects clears.
+// C: mkobj.c place_object
+fn keep_square(item: &mut ItemRecord) {
+    if let ItemLocation::Floor(c) | ItemLocation::Buried(c) = item.location {
+        item.obj.lay_at(c);
+    }
+}
+
 impl EntityArena {
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Insert an item into the arena.
-    pub fn spawn_item(&mut self, item: ItemRecord) -> ItemId {
+    pub fn spawn_item(&mut self, mut item: ItemRecord) -> ItemId {
+        keep_square(&mut item);
         self.register_artifact(&item);
         let id = self.items.insert(item);
         self.relink(id);
@@ -286,6 +295,7 @@ impl EntityArena {
                 item.obj.owornmask = 0; // it leaves the monster's pack
             }
             item.location = location;
+            keep_square(item);
             self.relink(id);
         }
     }

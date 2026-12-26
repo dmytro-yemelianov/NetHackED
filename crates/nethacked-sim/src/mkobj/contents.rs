@@ -116,17 +116,28 @@ impl SimulationWorld {
         ) {
             self.obj_no_longer_held(obj, events);
         }
-        self.add_to_container(container, obj)
+        self.merge_into_container(container, obj, events)
     }
 
     /// C `add_to_container(container, obj)`: into the container, or into a
     /// stack there; returns the object that holds it. What leaves a hand goes
-    /// by [`Self::put_in_container`].
+    /// by [`Self::put_in_container`], which tells of the globs that merge:
+    /// here a level or a statue is made, or the object may not merge.
     // C: mkobj.c add_to_container
     pub fn add_to_container(&mut self, container: ItemId, obj: ItemId) -> ItemId {
+        self.merge_into_container(container, obj, &mut Vec::new())
+    }
+
+    /// `add_to_container` past what a hand lets go of.
+    // C: mkobj.c add_to_container
+    fn merge_into_container(
+        &mut self,
+        container: ItemId,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> ItemId {
         for otmp in self.arena.items_in_container(container) {
-            // only a merger in the pack has a line to say
-            if self.merged(otmp, obj, &mut Vec::new()) {
+            if self.merged(otmp, obj, events) {
                 return otmp;
             }
         }
