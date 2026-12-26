@@ -1,7 +1,7 @@
 ; poly-control-star: controlled polymorph, typed * (polyself)
 @turns
 @magic
-@want turn|feel|new
+@want ^cmd line \*\n(?:(?!^cmd ).)*?^msg You (?:turn into|feel like)
 @runs 3
 yn-default n
 setup

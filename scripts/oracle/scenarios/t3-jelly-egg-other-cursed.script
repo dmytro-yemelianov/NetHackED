@@ -1,0 +1,16 @@
+; t3-jelly-egg-other-cursed: royal jelly on uncursed newt egg
+@turns
+@magic
+@forms
+@want (feebly|seems to happen)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

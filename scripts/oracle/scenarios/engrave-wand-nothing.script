@@ -1,7 +1,7 @@
 ; engrave-wand-nothing: a wand of nothing (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":416,)(?=.*^msg [^\n]*You write in the dust with a curved wand\.)
 yn-default n
 setup
 probe

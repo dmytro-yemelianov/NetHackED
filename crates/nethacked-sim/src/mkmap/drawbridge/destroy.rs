@@ -66,7 +66,7 @@ impl SimulationWorld {
     ) {
         let into = match under {
             DbUnder::Moat => Some("moat".to_string()),
-            DbUnder::Lava => Some("lava".to_string()), // not modelled: hliquid (M7),
+            DbUnder::Lava => Some("lava".to_string()), // not modelled: hliquid (M8),
             DbUnder::Ice | DbUnder::Floor => None,
         };
         // the portcullis of a raised bridge is what falls into the moat

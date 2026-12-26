@@ -96,7 +96,8 @@ impl SimulationWorld {
             return false;
         };
         let artifact = self.arena.items[id].artifact_id.is_some();
-        (artifact || is_near(self.hero_coord(), at)) && self.compute_perception().0.contains(&at)
+        let near = is_near(self.hero_coord(), at, self.plight.xray_range);
+        (artifact || near) && self.compute_perception().0.contains(&at)
     }
 
     /// C `get_obj_location(obj, &x, &y, 0)`: on the floor or carried, not in

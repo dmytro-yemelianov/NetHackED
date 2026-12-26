@@ -164,7 +164,7 @@ impl SimulationWorld {
                         let line = Messages::mysterious_force_on_stairs(&view, him, self.locale);
                         say(events, &line);
                     }
-                    self.migrate_to_level(mon, (b, depth + 1), MIGR_RANDOM, None);
+                    self.migrate_to_level(mon, (b, depth + 1), (MIGR_RANDOM, None), events);
                     return 2;
                 }
                 (line(Escape::Upstairs), migr::STAIRS_DOWN)
@@ -177,7 +177,7 @@ impl SimulationWorld {
         if u.vismon {
             say(events, &line);
         }
-        self.migrate_to_level(mon, to, xyloc, None);
+        self.migrate_to_level(mon, to, (xyloc, None), events);
         2
     }
 

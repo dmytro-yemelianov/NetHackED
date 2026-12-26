@@ -1,0 +1,2 @@
+-- a cave spider chooses to hide
+--@include mgroom

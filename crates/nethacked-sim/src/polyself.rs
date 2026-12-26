@@ -15,4 +15,6 @@ mod transform;
 mod uasmon;
 
 pub(crate) use golem::{AD_COLD, AD_ELEC, AD_FIRE};
-pub(crate) use transform::{POLY_CONTROLLED, POLY_LOW_CTRL, POLY_NOFLAGS, POLY_REVERT};
+pub(crate) use transform::{
+    POLY_CONTROLLED, POLY_LOW_CTRL, POLY_MONSTER, POLY_NOFLAGS, POLY_REVERT,
+};

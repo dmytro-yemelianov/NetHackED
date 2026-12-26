@@ -19,7 +19,7 @@ impl SimulationWorld {
         let mut oldprop = self.oc_oprop(obj).map_or(0, |p| self.uprop(p).extrinsic);
         // can't use remove_worn_item(): it is already worn on a hand
         if self.worn.uwep == Some(obj) {
-            self.setworn_said(None, WornMask::W_WEP, events);
+            self.setuwep(None, events);
         } else if self.worn.uswapwep == Some(obj) {
             self.set_uswapwep(None);
         } else if self.worn.uquiver == Some(obj) {

@@ -1,6 +1,6 @@
 //! Vapors that are inhaled or get in the hero's eyes (C `potionbreathe`).
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as M, Prop, RoleId};
 use nethacked_i18n::{Messages, PotionLine};
 use nethacked_types::Buc;
@@ -230,7 +230,7 @@ impl SimulationWorld {
     fn breathe_water(&mut self, buc: Buc, events: &mut Vec<GameEvent>) {
         let form = self.youmonst_data().and_then(|d| d.id);
         if form == Some(M::GREMLIN) {
-            self.split_hero(events);
+            self.split_hero(None, events);
         } else if let Some(were) = self.plight.ulycn {
             let as_beast = self.form_of(self.player_id) == Some(were);
             if buc == Buc::Blessed && as_beast {
@@ -241,22 +241,27 @@ impl SimulationWorld {
         }
     }
 
-    /// C `split_mon(&youmonst, NULL)`: the hero in a gremlin's form divides;
-    /// the clone takes half of her maximum.
+    /// C `split_mon(&youmonst, mtmp)`: the hero in a gremlin's form divides,
+    /// or in a mold's that the heat of `heater` fed; the clone, if any, takes
+    /// half of her maximum.
     // C: potion.c split_mon
-    fn split_hero(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn split_hero(
+        &mut self,
+        heater: Option<ActorId>,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ActorId> {
         let (mh, mhmax) = self.form_hp();
         self.set_form_hp(mh.min(mhmax), mhmax); // sanity precaution
         if mh.min(mhmax) <= 1 {
-            return;
+            return None;
         }
-        let Some(clone) = self.cloneu(events) else {
-            return;
-        };
+        let clone = self.cloneu(events)?;
         let (mh, mhmax) = self.form_hp(); // cloneu took half of u.mh
         let half = mhmax / 2;
         self.arena.actors[clone].max_hp = half as u32;
         self.set_form_hp(mh, mhmax - half);
-        say(events, Messages::you_multiply(self.locale));
+        let by = heater.map(|m| self.monster_view(m));
+        say(events, &Messages::you_multiply(by.as_ref(), self.locale));
+        Some(clone)
     }
 }

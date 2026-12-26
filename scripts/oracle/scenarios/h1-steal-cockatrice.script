@@ -1,0 +1,23 @@
+; h1-steal-cockatrice: a cockatrice corpse petrifies the thief
+@turns
+@magic
+@forms
+@want stone|petrif|Stoned|steal
+@retry 25
+yn-default n
+setup
+identify
+monset gnome hp 400
+set form water_nymph
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l

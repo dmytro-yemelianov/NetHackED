@@ -121,6 +121,8 @@ fn magic_action(name: &str, args: &ActionArgs) -> Option<Result<ActionAst, Strin
         "cast_ask" => index().map(ActionAst::CastAsk),
         "turn" => Ok(ActionAst::TurnUndead),
         "jump" => Ok(ActionAst::Jump),
+        "monster" => Ok(ActionAst::Monster),
+        "ride" => (args.direction.as_deref().map(dir_arg).transpose()).map(ActionAst::Ride),
         "invoke" => index().map(ActionAst::Invoke),
         "eat_here" => Ok(ActionAst::EatHere),
         "tin_here" => Ok(ActionAst::TinHere),

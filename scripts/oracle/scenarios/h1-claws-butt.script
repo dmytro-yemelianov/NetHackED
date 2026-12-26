@@ -1,0 +1,26 @@
+; h1-claws-butt: the attacks of a minotaur
+@turns
+@magic
+@forms
+@want You head butt the hill giant\.
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form minotaur
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

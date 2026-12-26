@@ -1,7 +1,7 @@
 ; wand-self-locking: a wand of locking zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":426,).*?^ask In what direction\?\ncmd yn \.\n
 @runs 2
 yn-default n
 setup

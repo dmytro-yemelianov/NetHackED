@@ -1,0 +1,125 @@
+# scenario: t2-grapple-monster-giant_ant
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 13
+# Co: 18
+# In: 9
+# Wi: 10
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: t2-grapple-monster-giant_ant.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2385251577
+# now: 1797163200
+# script-hash: e7f2091afa62f52f
+# end-St: 17
+# end-Dx: 13
+# end-Co: 18
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 896
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 99:97 100:99 146:149 147:146 148:147 149:148 159:162 161:159 162:161 166:168 167:172 168:166 169:167 171:169 172:171 173:180 174:186 175:178 176:190 177:183 178:181 179:192 180:193 181:176 182:189 183:179 184:196 185:198 186:174 187:194 189:191 190:187 191:185 192:197 193:177 194:199 195:175 196:200 197:182 198:184 199:195 200:173 201:210 202:203 203:208 204:209 205:204 206:211 207:206 208:202 209:201 210:207 211:205 297:299 298:310 299:308 300:311 301:307 302:320 303:309 306:302 307:298 308:297 309:303 310:317 311:301 312:315 313:300 314:306 315:314 317:321 318:312 319:313 320:318 321:319 323:352 324:343 325:333 326:341 327:331 328:339 329:330 330:354 331:332 332:347 333:338 334:350 335:358 336:359 337:348 338:326 339:357 340:355 341:329 342:328 343:356 344:346 345:360 346:323 347:327 348:336 349:345 350:361 351:363 352:349 353:351 354:353 355:344 356:334 357:335 358:324 359:362 360:342 361:337 362:340 363:325 366:387 367:377 368:391 369:382 370:386 371:383 372:388 373:394 374:398 375:369 376:366 377:381 378:404 379:389 381:392 382:378 383:367 384:375 386:406 387:403 388:368 389:397 391:374 392:395 393:396 394:376 395:393 396:379 397:401 398:405 399:370 400:384 401:371 402:373 403:399 404:402 405:372 406:400 410:418 411:430 412:427 413:436 414:431 415:435 416:415 417:413 418:411 419:421 420:429 421:437 422:420 423:416 424:426 425:422 426:425 427:433 428:424 429:434 430:410 431:417 433:414 434:423 435:428 436:419 437:412 448:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 50 mnum=0 species=0 cham=-1 x=12 y=5 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=53 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=50 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=10 dex=13 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[17,9,10,13,18,8] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":51,"otyp":260,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+vitals 0 born=1 died=0 flags=0
+cmd key w
+ask What do you want to wield? [- a or ?*]
+cmd yn a
+msg a - a +0 grappling hook (weapon in right hand).
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=43 @moveloop_core allmain.c:360
+mon 50 movement=24
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} hero_seq=17 pack=[{"o_id":51,"otyp":260,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+msg Where do you want to hit?
+menu Tip: Farlooking or selecting a map location
+menu
+menu You are now in a "farlook" mode - the movement keys move the cursor,
+menu not your character.  Game time does not advance.  This mode is used
+menu to look around the map, or to select a location on it.
+menu
+menu When in this mode, you can press ESC to return to normal game mode,
+menu and pressing ? will show the key help.
+msg (For instructions type a '?')
+msg Move cursor to the spot to hit:
+cmd key l
+msg floor of a room
+cmd key l
+msg giant ant
+cmd key .
+rng rn2(5)=3 @use_grapple apply.c:3776
+rng rn2(2)=1 @use_grapple apply.c:3809
+msg You are yanked toward the floor!
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The giant ant bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The giant ant bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(79)=11 @moveloop_core allmain.c:360
+mon 50 mux=11 muy=5
+hero x=11 hp=896 moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[11,5]]} hero_seq=25

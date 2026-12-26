@@ -5,7 +5,6 @@
 use nethacked_types::Locale;
 
 use crate::grammar::{cap_the, the};
-use crate::hero::ceiling_uk;
 use crate::{capitalize_first, Messages};
 
 /// Why the hero cannot loot what lies here.
@@ -90,86 +89,6 @@ impl Messages {
             ),
         };
         if en { english } else { ukrainian }.into()
-    }
-
-    /// C `doloot_core`: `getdir`'s question, and what it says off the map.
-    pub fn loot_direction(locale: Locale) -> (&'static str, &'static str) {
-        match locale {
-            Locale::En => ("Loot in what direction?", "Invalid loot location"),
-            Locale::Uk => ("У якому напрямку шукати поживу?", "Там нічого не взяти."),
-        }
-    }
-
-    /// C `doloot_core`: `You("%s to loot on the %s.", dont_find_anything,
-    /// ceiling(x, y))`.
-    pub fn no_loot_above(ceiling: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You don't find anything to loot on the {ceiling}."),
-            Locale::Uk => format!("Ви оглядаєте {}: там нічого взяти.", ceiling_uk(ceiling)),
-        }
-    }
-
-    /// C `doloot_core`: `You("%s %s%shere to loot.")`; `other`: a saddle was
-    /// asked about.
-    pub fn no_loot_there(other: bool, here: bool, locale: Locale) -> &'static str {
-        match (locale, other, here) {
-            (Locale::En, false, true) => "You don't find anything here to loot.",
-            (Locale::En, false, false) => "You don't find anything there to loot.",
-            (Locale::En, true, true) => "You don't find anything else here to loot.",
-            (Locale::En, true, false) => "You don't find anything else there to loot.",
-            (Locale::Uk, false, true) => "Тут нічого взяти.",
-            (Locale::Uk, false, false) => "Там нічого взяти.",
-            (Locale::Uk, true, true) => "Більше тут нічого взяти.",
-            (Locale::Uk, true, false) => "Більше там нічого взяти.",
-        }
-    }
-
-    /// C `doloot_core`: a container lies under the monster `mon_nam`, or, for
-    /// `None`, one square off.
-    pub fn loot_out_of_reach(mon_nam: Option<&str>, other: bool, locale: Locale) -> String {
-        match (locale, mon_nam, other) {
-            (Locale::En, Some(mon), false) => {
-                format!("You can't loot anything there with {mon} in the way.")
-            }
-            (Locale::En, Some(mon), true) => {
-                format!("You can't loot anything else there with {mon} in the way.")
-            }
-            (Locale::En, None, _) => "You have to be at a container to loot it.".into(),
-            (Locale::Uk, Some(mon), _) => format!("Там не дістатися: заважає {mon}."),
-            (Locale::Uk, None, _) => "Щоб щось дістати, треба стояти над скринею чи мішком.".into(),
-        }
-    }
-
-    /// C `loot_mon`: `Do you want to remove the saddle from %s?`.
-    pub fn remove_saddle(mon: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("Do you want to remove the saddle from {mon}?"),
-            Locale::Uk => format!("Зняти сідло ({mon})?"),
-        }
-    }
-
-    /// C `loot_mon`: `You_cant("do that without limbs.")`.
-    pub fn no_limbs_for_saddle(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You can't do that without limbs.",
-            Locale::Uk => "Без кінцівок цього не зробити.",
-        }
-    }
-
-    /// C `loot_mon`: `You("can't.  The saddle seems to be stuck to %s.")`.
-    pub fn saddle_is_stuck(mon: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You can't.  The saddle seems to be stuck to {mon}."),
-            Locale::Uk => format!("Не виходить. Сідло наче прилипло ({mon})."),
-        }
-    }
-
-    /// C `loot_mon`: `You("take %s off of %s.")`.
-    pub fn takes_saddle(saddle: &str, mon: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You take {saddle} off of {mon}."),
-            Locale::Uk => format!("Ви знімаєте: {saddle} ({mon})."),
-        }
     }
 
     /// C `doloot_core`: the title of the menu of containers.
@@ -350,6 +269,47 @@ impl Messages {
         match locale {
             Locale::En => format!("Contents of {}:", the(xname)),
             Locale::Uk => format!("{}, усередині:", capitalize_first(xname)),
+        }
+    }
+}
+
+/// What the hero notices of Schroedinger's cat (pickup.c
+/// `observe_quantum_cat`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuantumCat<'a> {
+    /// It lives, unseen; `foot` is `body_part(FOOT)`.
+    Brushed { foot: &'a str },
+    /// It lives; `who` is `Monnam`.
+    Alive { who: &'a str },
+    /// It is dead.
+    Dead,
+}
+
+impl Messages {
+    /// C `observe_quantum_cat` (pickup.c:2856): the box with the cat is open.
+    pub fn quantum_cat(what: QuantumCat, locale: Locale) -> String {
+        match (locale, what) {
+            (Locale::En, QuantumCat::Brushed { foot }) => {
+                format!("You think something brushed your {foot}.")
+            }
+            (Locale::En, QuantumCat::Alive { who }) => {
+                format!("{who} inside the box is still alive!")
+            }
+            (Locale::En, QuantumCat::Dead) => "The housecat inside the box is dead!".into(),
+            (Locale::Uk, QuantumCat::Brushed { .. }) => {
+                "Здається, щось торкнулося вашої ноги.".into()
+            }
+            (Locale::Uk, QuantumCat::Alive { who }) => format!("{who} у скрині досі живе!"),
+            (Locale::Uk, QuantumCat::Dead) => "Кішка у скрині мертва!".into(),
+        }
+    }
+
+    /// C `tipcontainer_checks` (pickup.c:4041): the cat came out alive;
+    /// `your` is `Shk_Your`.
+    pub fn box_now_empty(your: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{your}box is now empty."),
+            Locale::Uk => "Скриня тепер порожня.".into(),
         }
     }
 }

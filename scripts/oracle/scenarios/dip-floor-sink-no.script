@@ -1,7 +1,7 @@
 ; dip-floor-sink-no: the sink declined, then a potion
 @turns
 @magic
-@want sink
+@want ^ask Dip a dagger into the sink\?\ncmd yn n\n
 yn-default n
 setup
 key l

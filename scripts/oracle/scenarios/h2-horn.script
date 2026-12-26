@@ -1,0 +1,21 @@
+; h2-horn: a unicorn uses her own horn
+@turns
+@magic
+@forms
+@want You feel a bit steadier
+@retry 6
+yn-default n
+setup
+identify
+set form white_unicorn
+set mh 600
+set mtimedone 900
+set sick 60
+set stunned 40
+set confused 40
+probe
+log on
+key #
+ext monster
+log off
+probe

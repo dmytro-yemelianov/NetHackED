@@ -49,7 +49,13 @@ impl SimulationWorld {
         if id.is_none() {
             self.poly_crocodile(obj, otmp);
         }
-        // not modelled: leashmon, the pet on a leash that changes (M8)
+        // a leash stays tied if it is still a leash
+        if self.leash_in_use(obj) && self.otyp(otmp) != Some(K::LEASH) {
+            self.o_unleash(obj);
+        } else if self.leash_in_use(obj) {
+            let leashmon = std::mem::take(&mut self.arena.items[obj].obj.leashmon);
+            self.arena.items[otmp].obj.leashmon = leashmon;
+        }
         if self.has_contents(otmp) {
             self.delete_contents(otmp); // no box contents --KAA
         }
@@ -70,7 +76,7 @@ impl SimulationWorld {
             }
             ItemLocation::Floor(at) => {
                 self.replace_object(obj, otmp);
-                self.poly_boulder(obj, otmp, at);
+                self.poly_boulder(obj, otmp, at, events);
                 otmp
             }
             _ => {
@@ -90,8 +96,10 @@ impl SimulationWorld {
     // C: zap.c poly_obj
     fn poly_random(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         let magic = |w: &Self, id: ItemId| w.otyp(id).is_some_and(|k| w.oc_magic(k));
-        // not modelled: degraded_horn, a horn that polymorph made (M8)
-        let magic_obj = magic(self, obj);
+        // C degraded_horn: the horn of a revived unicorn becomes no magic
+        let degraded_horn =
+            self.otyp(obj) == Some(K::UNICORN_HORN) && self.arena.items[obj].obj.obroken;
+        let magic_obj = magic(self, obj) && !degraded_horn;
         let oclass = self.arena.items[obj].class;
         for _ in 0..2 {
             let otmp = self.mkobj(Some(oclass), false);
@@ -365,14 +373,14 @@ impl SimulationWorld {
 
     /// A boulder that came or went on the floor at `at`.
     // C: zap.c poly_obj
-    fn poly_boulder(&mut self, obj: ItemId, otmp: ItemId, at: Coord) {
+    fn poly_boulder(&mut self, obj: ItemId, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
         let boulder = |w: &Self, id| w.otyp(id) == Some(K::BOULDER);
         match (boulder(self, obj), boulder(self, otmp)) {
             (true, false) if !self.does_block(at) => self.unblock_point(at),
             (false, true) => {
                 // a boulder does not lie in liquid
                 if self.is_pool_or_lava(at) {
-                    self.fracture_rock(otmp);
+                    self.fracture_rock(otmp, events);
                 }
                 if self.does_block(at) {
                     self.block_point(at);

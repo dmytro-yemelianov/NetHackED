@@ -1,0 +1,16 @@
+; l1-steth-nothing: an empty square
+@turns
+@magic
+@forms
+@want nothing special
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

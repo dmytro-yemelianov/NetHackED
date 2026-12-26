@@ -1,0 +1,17 @@
+; t3-jelly-rub-egg-blessed: rubbing royal jelly on uncursed killer bee egg
+@turns
+@magic
+@forms
+@want quivers? briefly
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext rub
+yn a
+yn b
+log off
+probe

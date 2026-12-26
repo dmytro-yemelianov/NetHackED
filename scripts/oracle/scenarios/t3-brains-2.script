@@ -1,0 +1,26 @@
+; t3-brains-2: a mind flayer eats the brains of her kind
+@turns
+@magic
+@forms
+@want You cannibal
+@retry 60
+yn-default n
+setup
+identify
+set form mind_flayer
+probe
+log on
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

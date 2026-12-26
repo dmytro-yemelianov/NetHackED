@@ -1,0 +1,21 @@
+; s1-rust: a rust trap
+@turns
+@magic
+@forms
+@nowizard
+@want usteed=[1-9].*?^msg A gush of water hits your right arm!
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

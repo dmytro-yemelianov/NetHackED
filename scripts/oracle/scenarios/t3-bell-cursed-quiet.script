@@ -1,0 +1,15 @@
+; t3-bell-cursed-quiet: a cursed bell that does nothing
+@turns
+@magic
+@forms
+@want You ring the bell
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

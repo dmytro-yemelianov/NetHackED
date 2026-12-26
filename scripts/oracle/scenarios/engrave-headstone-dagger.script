@@ -1,7 +1,7 @@
 ; engrave-headstone-dagger: a blade on a headstone disturbs the grave
 @turns
 @magic
-@want disturb|engrave|grave
+@want ^msg [^\n]*You disturb the undead!
 @runs 4
 yn-default n
 setup

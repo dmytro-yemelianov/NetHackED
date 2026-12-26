@@ -1,0 +1,19 @@
+; s1-mount-confused: confused, she slips
+@turns
+@magic
+@forms
+@nowizard
+@want slip while
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set confused 100
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

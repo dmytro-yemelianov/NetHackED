@@ -212,7 +212,7 @@ impl SimulationWorld {
     }
 
     /// C `Role_if(PM_x)` of an engine role: the id the character was made with.
-    pub(crate) fn role_is(&self, role: nethacked_data::RoleId) -> bool {
+    pub fn role_is(&self, role: nethacked_data::RoleId) -> bool {
         self.role_id == Some(role)
     }
 

@@ -54,7 +54,6 @@ impl SimulationWorld {
     /// `mdef`; the `M_ATTK_*` bits say what happened. The caller sets
     /// `bhitpos` to the square aimed at: a slot after the first is skipped
     /// when `mdef` is no longer there.
-    // not modelled: a steed as the defender (u.usteed, M7)
     // C: mhitm.c mattackm
     pub fn mattackm(&mut self, magr: ActorId, mdef: ActorId, events: &mut Vec<GameEvent>) -> MAttk {
         if self.arena.actors.get(magr).is_none() || self.arena.actors.get(mdef).is_none() {
@@ -375,8 +374,8 @@ impl SimulationWorld {
 
     /// C mattackm: a black or brown pudding hit with iron or metal divides.
     // C: mhitm.c mattackm
-    // not modelled: a pudding this blow knocked off the level divides too, there and in
-    // the hero's own blow (mhitm.c:463, uhitm.c:1625) (M7)
+    // not modelled: a pudding this blow knocked off the level: C's `clone_mon` then looks for
+    // a square next to (0,0) (mhitm.c:463) (M8)
     fn mattackm_divides(
         &mut self,
         magr: ActorId,

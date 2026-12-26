@@ -1,0 +1,35 @@
+; s1-engulf: an engulfer takes her from the saddle
+@turns
+@magic
+@forms
+@nowizard
+@want ^msg The purple worm lunges forward and plucks you off the saddled pony!
+@retry 30
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

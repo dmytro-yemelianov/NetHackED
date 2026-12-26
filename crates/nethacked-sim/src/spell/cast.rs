@@ -166,7 +166,7 @@ impl SimulationWorld {
             K::SPE_CURE_BLINDNESS => self.healup(0, 0, false, true, events),
             K::SPE_CURE_SICKNESS => self.cure_sickness(events),
             K::SPE_CREATE_FAMILIAR => {
-                self.make_familiar(self.hero_coord(), false, events);
+                self.make_familiar(None, self.hero_coord(), false, events);
             }
             K::SPE_CLAIRVOYANCE => self.clairvoyance(book, skilled, events),
             K::SPE_PROTECTION => self.cast_protection(events),

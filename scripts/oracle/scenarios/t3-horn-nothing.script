@@ -1,0 +1,15 @@
+; t3-horn-nothing: nothing to cure
+@turns
+@magic
+@forms
+@want (Nothing|nothing) (happens|seems)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -60,8 +60,7 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
-    /// the hero is inside. Not modelled: a steed's potion and
-    /// shade_miss (M7c).
+    /// the hero is inside.
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -76,13 +75,12 @@ impl SimulationWorld {
         };
         let mut impaired = self.throw_impaired();
         let tethered = wobj.otyp == Some(K::AKLYS) && wep_mask.intersects(WornMask::W_WEP);
-        let item = self.arena.items.get(obj);
-        let greased = item.is_some_and(|i| i.obj.greased);
-        let cursed = item.is_some_and(|i| i.buc == nethacked_types::Buc::Cursed);
+        let (greased, cursed) = (self.arena.items[obj].obj.greased, self.is_cursed(obj));
         if (cursed || greased) && (shot.dx != 0 || shot.dy != 0) && self.rn2(7) == 0 {
             impaired |= self.throw_slips(&wobj, greased, shot, events);
         }
         self.little_stamina(&wobj, shot, events);
+        self.way_of_shot(shot);
         self.mark_thrown(obj, shot);
         shot.returning = self.auto_return(obj, wep_mask);
         let mut mon = None;
@@ -334,8 +332,9 @@ impl SimulationWorld {
             }
             let mon = self.actor_at(next).filter(|m| *m != self.player_id);
             let mon = self.skip_rock(&mut skip, (obj, next, range), mon, events);
-            if let Some(m) = mon {
-                return Some(m);
+            let mon = mon.filter(|&m| !self.flies_past(m, obj, next, events));
+            if mon.is_some() {
+                return mon;
             }
             let tile = self.level.get_tile(next);
             let sink = matches!(tile, Tile::Sink { .. });
@@ -398,11 +397,18 @@ impl SimulationWorld {
         }
         let at = shot.bhitpos;
         let soft = is_soft(self.level.get_tile(at));
-        if !soft && self.breaktest(obj) {
+        // venom breaks even where the ground is soft
+        let venom = self.arena.items[obj].class == ItemClass::Venom;
+        if (!soft && self.breaktest(obj)) || venom {
             // not modelled: tmp_at of the square it breaks on, where its flight ended (M8)
-            self.breakmsg(obj, true, events);
-            self.breakobj(obj, at, true, true, events);
-            return;
+            self.breakmsg(obj, self.cansee(at), events);
+            // where C's erode_obj looks for armor that cracks
+            let bhitpos = self.attack.bhitpos.replace(at);
+            let gone = self.breakobj(obj, at, true, true, events);
+            self.attack.bhitpos = bhitpos;
+            if gone {
+                return;
+            }
         }
         self.splash_of_landing(obj, at, events);
         if self.flooreffects(obj, at, "fall", events) {

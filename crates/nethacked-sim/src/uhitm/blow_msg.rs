@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_i18n::{monnam::unseen_monster, BlowVerb, Messages};
-use nethacked_types::Skill;
+use nethacked_types::{Attack, Skill};
 
 use super::{Blow, HitData, Hmon};
 use crate::events::GameEvent;
@@ -14,15 +14,24 @@ use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `missum(mdef, mattk, wouldhavehit)`: the hero's line of a miss,
-    /// then the target wakes unless it is helpless. `mattk` is `hitum`'s
-    /// `uattk`, the first attack of her form.
+    /// C `missum(mdef, mattk, wouldhavehit)`: the hero's line of a miss (a
+    /// Monk may blame the suit), then the target wakes unless it is helpless.
     // C: uhitm.c missum
-    pub(crate) fn missum(&mut self, mdef: ActorId, events: &mut Vec<GameEvent>) {
-        let uattk = self
-            .youmonst_data()
-            .and_then(|d| d.attacks.first().copied());
-        let seduce = self.could_seduce(self.player_id, mdef, uattk.as_ref()) != 0;
+    pub(crate) fn missum(
+        &mut self,
+        mdef: ActorId,
+        mattk: &Attack,
+        wouldhavehit: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        events.push(GameEvent::AttackMissed {
+            attacker: self.player_id,
+            target: mdef,
+        });
+        if wouldhavehit {
+            say(events, Messages::armor_is_cumbersome(self.locale));
+        }
+        let seduce = self.could_seduce(self.player_id, mdef, Some(mattk)) != 0;
         let m = &self.arena.actors[mdef];
         let line = if seduce {
             Messages::you_pretend_friendly(&self.mon_nam(m), self.locale)

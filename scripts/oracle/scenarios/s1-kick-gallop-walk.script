@@ -1,0 +1,42 @@
+; s1-kick-gallop-walk: she gallops
+@turns
+@magic
+@forms
+@nowizard
+@want gallops
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+set level 14
+probe
+log on
+key ^D
+yn y
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+log off
+probe

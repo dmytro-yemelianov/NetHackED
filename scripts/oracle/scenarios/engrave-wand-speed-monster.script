@@ -1,7 +1,7 @@
 ; engrave-wand-speed-monster: a wand of speed monster (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":420,)(?=.*^msg [^\n]*The bugs on the floor speed up!)
 yn-default n
 setup
 probe

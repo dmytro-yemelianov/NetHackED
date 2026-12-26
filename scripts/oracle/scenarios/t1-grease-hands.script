@@ -1,0 +1,16 @@
+; t1-grease-hands: greasing her hands
+@turns
+@magic
+@forms
+@want You coat your
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn -
+log off
+probe

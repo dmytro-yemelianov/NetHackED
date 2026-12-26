@@ -19,13 +19,16 @@ mod engrave; // engraving (M7a G1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
+mod forms; // the hero's form on her way (M7c Y2)
 mod fountain; // fountains (M6a F1)
 mod gas; // gas clouds (M6a R1)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
+mod leash; // the leash and the whistles
 mod left; // the lines the last card of the shops found missing (Q4)
 mod level; // the words a new level is made with (L3)
+mod listen; // the stethoscope and the tipped hat
 mod lock; // locks and boxes: picking, forcing, doors (M6a L1)
 mod lock_doors; // doors held shut or blocked (M6a L1)
 mod marker; // writing with a marker (M7a G1)
@@ -42,11 +45,17 @@ mod planes; // the Planes of Air, Fire and Water (M6c W1)
 mod potion; // potions that hit, are breathed and dipped into (M7a Q1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
+mod reach; // the whip, the pole-weapons and the hook
+mod rider; // what happens to a rider
 mod ritual; // the invocation (M6c R1)
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
 mod sink; // sinks, and what she may drink from or dip into (M6a F1)
 mod sit; // sitting, thrones and eggs (M6a F2)
+mod speech; // a gremlin in the light, a freed prisoner (M7c Y3)
+pub use speech::Wail;
+mod status; // the one line about a monster or the hero
+mod steed; // riding
 mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
@@ -71,18 +80,23 @@ pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub(crate) use dig::dig_killer_uk;
 pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
-pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use dig::{
+    AdjPit, ChewDone, ChewTarget, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing,
+};
 pub use dip::{LessWorn, PotionDipLine};
 pub use ending::{AngelVoice, SmokeColor, TooSoon};
 pub use engrave::{EngraveLine, Script, WandWrites};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
-pub use fix::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use fix::{ArmorDust, Bumped, Lapidify, RiderRise, SafeCmd};
 pub(crate) use fountain::below_uk;
+pub(crate) use fountain::fingers_uk;
 pub use fountain::{DipLine, FountainLine};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
+pub use leash::{HeldByPet, LeashLine, LeashedTo, MagicSound, NoLeash, WhistleLine, Whistled};
+pub use listen::{DeadJim, FoundOut, StatueHealth, SteSound, SteWords, TipLine};
 pub use lock::{BoxVerb, Forcing, LockAct, LockWork, NoForce, NoLock, NoLonger};
 pub use lock_doors::DoorHands;
 pub use marker::{MarkerLine, Paper};
@@ -100,15 +114,22 @@ pub use pit::{
 pub use potion::{CrashOn, DipGlow, PotionLine, PotionOnMon};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
+pub(crate) use reach::whip_killer_uk;
+pub use reach::{HookEnd, LeaderLine, ReachLine, WhipBlow, WhipWrap, Yank};
+pub(crate) use rider::riding_killer_uk;
+pub use rider::{Plucks, RiderLine, SaddleGlow};
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use sink::{BackUp, DipInto, DrinkFrom, SinkLine, Tap};
 pub use sit::{SitLine, ThroneLine};
+pub use status::{BodySize, StatusFigures, StatusNote};
+pub use steed::{DismountLine, KickSteed, MountLine, SaddleLine};
 pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch, Squeeze};
 pub use trapfx::burn::{Gush, Homesick, Lethargy};
 pub use trapfx::BearMisses;
 pub use turn::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
+pub(crate) use untrap::parts_uk;
 pub use untrap::{CantUntrap, Disarmed, UntrapLine, WebCut};
 pub use untrap_help::LetGoBy;
 pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};

@@ -42,6 +42,13 @@ struct Before {
 }
 
 impl SimulationWorld {
+    /// Whether the hero's form holds what it touches: whoever is stuck to her
+    /// is held, and does not hold her.
+    // C: botl.c bot_via_windowport; mondata.c sticks
+    pub fn hero_sticks(&self) -> bool {
+        self.youmonst_data().is_some_and(sticks)
+    }
+
     /// C `newcham(mon, mdat, ncflags)`: `mon` changes shape, to `to` or at
     /// random (20 tries); its sex may change, its points keep their share,
     /// then light, invisibility, hiding, the armor that bursts, falls off
@@ -85,7 +92,7 @@ impl SimulationWorld {
             return false; // still the same monster
         }
         self.mgender_from_permonst(mon, mdat);
-        // not modelled: an endgame player monster's title (M7)
+        // not modelled: an endgame player monster's title (M8)
         if self.arena.actors[mon].mon.wormno != 0 {
             self.wormgone(mon); // throw tail away; the head stays on its square
         }
@@ -205,7 +212,9 @@ impl SimulationWorld {
         let olddata = before.olddata;
         let rules = std::sync::Arc::clone(&self.ruleset);
         let (old, new) = (&rules.monsters[olddata], &rules.monsters[mdat]);
-        // not modelled: the leash (M7)
+        if self.arena.actors[mon].mon.mleashed && !self.leashable(mon) {
+            self.m_unleash(mon, true, events);
+        }
         if mondata::emits_light(old) != mondata::emits_light(new) {
             self.vision.full_recalc = true; // C del_light_source, new_light_source
         }
@@ -297,8 +306,10 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: poly_steed (M7)
-        let _ = before.olddata;
+        if self.is_usteed(mon) {
+            let oldshape = rules.monsters[before.olddata].id;
+            self.poly_steed(mon, oldshape, events);
+        }
     }
 
     /// C `decide_to_shapeshift(mon)`: a shapeshifter changes on `rn2(6)` and
@@ -381,8 +392,7 @@ impl SimulationWorld {
         if let Some(mcham) = self.cham_of(mon) {
             let mcan = self.arena.actors[mon].is_cancelled;
             // rescham and restore_cham are the hero's (her protection, her
-            // arrival); not modelled: a monster's cancellation, cancel_monst()
-            // of the hero's wand (M7)
+            // arrival)
             self.newcham(mon, Some(mcham), NC_SHOW_MSG, false, events);
             self.arena.actors[mon].mon.cham = None;
             // newcham() may uncancel a polymorphing monster; override that

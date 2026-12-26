@@ -1,0 +1,26 @@
+; h1-couatl-poison: a couatl has no disintegration; its poisonous bite
+@turns
+@magic
+@forms
+@want Your bite was poisoned!
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form couatl
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

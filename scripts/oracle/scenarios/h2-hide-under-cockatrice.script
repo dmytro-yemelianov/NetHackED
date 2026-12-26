@@ -1,0 +1,16 @@
+; h2-hide-under-cockatrice: hiding under a cockatrice corpse
+@turns
+@magic
+@forms
+@want fatal mistake
+@retry 4
+yn-default n
+setup
+identify
+set form garter_snake
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster

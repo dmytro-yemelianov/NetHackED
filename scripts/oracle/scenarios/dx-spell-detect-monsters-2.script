@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align neutral
-@want (?i)monster|threaten|lonely|presence
+@want \A(?=.*^menu detect monsters ).*?^msg You sense the presence of monsters\.
 @retry 30
 yn-default n
 setup

@@ -1,0 +1,16 @@
+; t3-horn-cursed-deaf: already deaf
+@turns
+@magic
+@forms
+@want nothing seems to happen|Nothing seems to happen
+@retry 200
+yn-default n
+setup
+identify
+set deaf 100
+probe
+log on
+key a
+yn a
+log off
+probe

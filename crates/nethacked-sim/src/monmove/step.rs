@@ -6,7 +6,7 @@ use nethacked_arena::ActorId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_types::Coord;
 
 use super::apparxy::isok;
@@ -246,8 +246,7 @@ impl SimulationWorld {
     }
 
     /// Whether it goes nowhere in particular: it is blind, does not see the
-    /// invisible or hidden hero, is peaceful, or flutters.
-    // not modelled: a hero who mimics an object (M7)
+    /// invisible, hidden or mimicking hero, is peaceful, or flutters.
     // C: monmove.c m_move
     fn wanders(&mut self, mon: ActorId, ptr: &MonsterDef, should_see: bool) -> bool {
         let m = &self.arena.actors[mon];
@@ -256,7 +255,9 @@ impl SimulationWorld {
         let flutters = ptr.id == Some(M::STALKER) || ptr.glyph == 'B' || ptr.glyph == 'y';
         blind
             || (should_see && self.invis() && !perceives(ptr) && self.rn2(11) != 0)
+            || self.hero_poses_as(None) // STRANGE_OBJECT
             || self.plight.uundetected
+            || (self.hero_poses_as(Some(K::GOLD_PIECE)) && !likes_gold(ptr))
             || peaceful
             || (flutters && self.rn2(3) == 0)
     }
@@ -271,8 +272,10 @@ impl SimulationWorld {
         if self.is_rogue_level() {
             return false;
         }
-        // not modelled: a hero who throws boulders, whose range is 20 (M7)
-        let range = self.acurrstr() / 2 + 1;
+        let range = match self.youmonst_data().is_some_and(throws_rocks) {
+            true => 20,
+            false => self.acurrstr() / 2 + 1,
+        };
         let m_at = self.arena.actors[mon].coord;
         let in_line = self.lined_up(mon) && m_at.chebyshev_distance(self.mux(mon)) as i32 <= range;
         aim.appr != 1 || !in_line
@@ -342,8 +345,9 @@ impl SimulationWorld {
         }
         // on a level without teleport a unicorn may not be able to keep off
         // the hero's lines (C's `avoid` is set when it can)
-        let avoid =
-            is_unicorn(ptr) && self.level.no_teleport && data.iter().any(|s| s.info & NOTONL == 0);
+        let avoid = is_unicorn(ptr)
+            && self.noteleport_level(mon)
+            && data.iter().any(|s| s.info & NOTONL == 0);
         let better_with_displacing = self.should_displace(mon, data, aim.goal);
         let track = self.arena.actors[mon].mon.mtrack;
         let (mut chosen, mut chcnt) = (None, 0);
@@ -394,7 +398,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Option<MMove> {
         let (mon, u) = (step.mon, self.hero_coord());
-        if to.at != u && self.itsstuck(mon) {
+        if to.at != u && self.itsstuck(mon, events) {
             return Some(MMove::Done);
         }
         if self.m_digweapon_check(mon, to.at, events) {

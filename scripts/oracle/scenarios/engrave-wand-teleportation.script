@@ -1,7 +1,7 @@
 ; engrave-wand-teleportation: a wand of teleportation (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":424,)(?=.*^msg [^\n]*You write in the dust with a pine wand\.)
 yn-default n
 setup
 probe

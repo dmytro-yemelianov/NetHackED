@@ -13,6 +13,7 @@ use crate::peace::alignment_type;
 use crate::props::effects::dist2;
 use crate::question::{PayDamageQuestion, PendingQuestion};
 use crate::shk::keeper::Pronoun;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 /// What the walk of the damage list finds: the shopkeeper who asks, where he appears and
@@ -194,6 +195,7 @@ impl SimulationWorld {
             shkp,
             cost,
             spent: 0,
+            zap: None,
         }));
     }
 
@@ -215,6 +217,9 @@ impl SimulationWorld {
             self.pays_for_damage(q.shkp, q.cost, &mut events);
         } else {
             self.refuses_to_pay_damage(q.shkp, &mut events);
+        }
+        if let Some(rest) = q.zap {
+            self.zap_after_payment(rest, &mut events);
         }
         self.scheduler.hero_act(q.spent);
         events
@@ -251,7 +256,7 @@ impl SimulationWorld {
     }
 
     /// She will not pay: the shopkeeper pursues her.
-    // not modelled: SetVoice (M8); body_part(NECK) of a hero in another form (M7)
+    // not modelled: SetVoice (M8)
     // C: shk.c pay_for_damage
     fn refuses_to_pay_damage(&mut self, shkp: ActorId, events: &mut Vec<GameEvent>) {
         if self.shk_is_animal(shkp) {
@@ -261,7 +266,11 @@ impl SimulationWorld {
         } else {
             let his = self.noit_pronoun(shkp, Pronoun::His);
             let (shk, hand) = (self.shknam_cap(shkp), self.mon_hand(shkp));
-            say(events, &Messages::shk_lunges(&shk, his, hand, self.locale));
+            let neck = self.body_part(self.player_id, Part::Neck);
+            say(
+                events,
+                &Messages::shk_lunges(&shk, his, hand, neck, self.locale),
+            );
         }
         self.hot_pursuit(shkp, events);
         self.adjalign_now(-alignment_type(self.hero_alignment()).signum());

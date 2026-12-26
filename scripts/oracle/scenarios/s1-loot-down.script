@@ -1,0 +1,17 @@
+; s1-loot-down: looting the floor
+@turns
+@magic
+@forms
+@nowizard
+@want (nothing|loot)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext loot
+yn .
+log off
+probe

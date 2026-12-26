@@ -1,7 +1,7 @@
 ; wand-self-speed-monster: a wand of speed monster zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":420,)(?=.*^msg [^\n]*You are suddenly moving much faster\.).*?^ask In what direction\?\ncmd yn \.
 @runs 2
 yn-default n
 setup

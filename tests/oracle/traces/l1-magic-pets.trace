@@ -1,0 +1,229 @@
+# scenario: l1-magic-pets
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 11
+# Co: 18
+# In: 10
+# Wi: 8
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: l1-magic-pets.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2599888059
+# now: 1797163200
+# script-hash: 2a857daa721a9799
+# end-St: 18/02
+# end-Dx: 11
+# end-Co: 18
+# end-In: 10
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:99 99:100 100:97 146:148 147:149 148:147 149:146 159:160 160:159 166:172 167:170 169:166 170:167 172:169 173:174 174:177 175:200 176:193 177:180 178:175 179:196 180:189 181:192 182:187 183:199 184:197 185:194 187:185 188:183 189:176 190:198 191:178 192:195 193:179 194:182 195:173 196:188 197:191 198:184 199:190 200:181 201:204 202:201 203:209 204:211 205:202 207:208 208:203 209:205 210:207 211:210 297:303 298:297 299:304 301:321 302:298 303:312 304:317 305:309 306:299 307:306 308:316 309:310 310:320 312:319 313:301 314:308 315:305 316:302 317:318 318:314 319:313 320:315 321:307 323:341 324:327 325:334 326:360 327:324 328:354 329:343 330:338 331:339 332:333 333:355 334:330 335:336 336:349 337:353 338:362 339:352 340:347 341:325 342:344 343:358 344:337 345:350 346:331 347:346 348:363 349:329 350:345 351:323 352:328 353:342 354:340 355:326 356:332 357:361 358:357 359:335 360:359 361:348 362:351 363:356 366:376 367:383 368:387 369:388 370:389 371:368 372:378 373:366 374:397 375:384 376:396 377:405 378:406 379:370 380:372 381:369 382:400 383:373 384:390 385:394 386:379 387:395 388:391 389:375 390:404 391:392 392:402 393:401 394:386 395:382 396:380 397:377 398:367 399:374 400:381 401:403 402:399 403:393 404:398 405:385 406:371 410:418 411:415 412:435 413:420 414:427 415:429 416:428 417:425 418:431 419:414 420:421 421:416 422:437 423:411 424:430 425:434 426:413 427:419 428:417 429:412 430:424 431:422 432:423 434:432 435:426 436:410 437:436 448:443 457:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 43 mnum=100 species=100 cham=-1 x=24 y=8 mux=0 muy=0 mhp=10 mhpmax=10 m_lev=2 movement=0 mtame=10 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 42 mnum=32 species=32 cham=-1 x=22 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=10 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 41 mnum=16 species=16 cham=-1 x=20 y=5 mux=0 muy=0 mhp=8 mhpmax=8 m_lev=1 movement=0 mtame=10 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=46 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=68 uy0=12 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=10 wis=8 dex=11 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,10,8,11,18,8] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":45,"otyp":246,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+vitals 16 born=1 died=0 flags=0
+vitals 32 born=1 died=0 flags=0
+vitals 100 born=1 died=0 flags=0
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+msg You produce a strange whistling sound.
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=7 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=10 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=2 @collect_coords teleport.c:700
+rng rn2(23)=4 @collect_coords teleport.c:700
+rng rn2(22)=2 @collect_coords teleport.c:700
+rng rn2(21)=2 @collect_coords teleport.c:700
+rng rn2(20)=3 @collect_coords teleport.c:700
+rng rn2(19)=15 @collect_coords teleport.c:700
+rng rn2(18)=11 @collect_coords teleport.c:700
+rng rn2(17)=15 @collect_coords teleport.c:700
+rng rn2(16)=4 @collect_coords teleport.c:700
+rng rn2(15)=8 @collect_coords teleport.c:700
+rng rn2(14)=2 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=1 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=16 @collect_coords teleport.c:700
+rng rn2(23)=21 @collect_coords teleport.c:700
+rng rn2(22)=6 @collect_coords teleport.c:700
+rng rn2(21)=5 @collect_coords teleport.c:700
+rng rn2(20)=5 @collect_coords teleport.c:700
+rng rn2(19)=16 @collect_coords teleport.c:700
+rng rn2(18)=12 @collect_coords teleport.c:700
+rng rn2(17)=10 @collect_coords teleport.c:700
+rng rn2(16)=14 @collect_coords teleport.c:700
+rng rn2(15)=2 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=1 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=12 @collect_coords teleport.c:700
+rng rn2(15)=2 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=11 @collect_coords teleport.c:700
+rng rn2(23)=21 @collect_coords teleport.c:700
+rng rn2(22)=1 @collect_coords teleport.c:700
+rng rn2(21)=12 @collect_coords teleport.c:700
+rng rn2(20)=11 @collect_coords teleport.c:700
+rng rn2(19)=3 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=12 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=9 @collect_coords teleport.c:700
+rng rn2(14)=2 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+msg Three creatures shift locations.
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=71 @moveloop_core allmain.c:360
+mon 43 x=9 y=4 mux=10 muy=5 movement=24
+mon 42 x=9 y=6 mux=10 muy=5 movement=12
+mon 41 x=11 y=6 mux=10 muy=5 movement=24
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} hero_seq=17

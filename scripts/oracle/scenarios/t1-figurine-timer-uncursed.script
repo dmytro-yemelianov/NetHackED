@@ -1,0 +1,20 @@
+; t1-figurine-timer-uncursed: the curse brings it to life in her pack
+@turns
+@magic
+@forms
+@want (You see|out of)
+@retry 20
+yn-default n
+setup
+identify
+set figtimer 3
+probe
+log on
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

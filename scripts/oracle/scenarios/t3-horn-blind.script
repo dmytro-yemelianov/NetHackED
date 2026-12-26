@@ -1,0 +1,16 @@
+; t3-horn-blind: a horn applied while blind
+@turns
+@magic
+@forms
+@want @use_unicorn_horn
+@retry 20
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key a
+yn a
+log off
+probe

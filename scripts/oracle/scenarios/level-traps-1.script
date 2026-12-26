@@ -1,5 +1,5 @@
 ; level-traps-1: an ordinary level 1 of the Dungeons of Doom with its rooms filled
-@want ^level begin dnum=0 dlevel=1 [^\n]*"rogue":0[^\n]*"medusa":0,"oracle":0[^\n]*"bigroom":0[^\n]*
+@want \A(?=.*^level begin dnum=0 dlevel=1 [^\n]*"rogu)(?=.*@somex mkroom\.c)
 @retry 60
 @log start
 @lua -

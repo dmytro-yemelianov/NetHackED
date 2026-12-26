@@ -1,7 +1,7 @@
 ; po-fire-resist: fire resistance, confused
 @turns
 @magic
-@want (?i)pretty|fire
+@want ^msg [^\n]*Oh, look, what a pretty fire in your hands\.
 yn-default n
 setup
 set confused 100

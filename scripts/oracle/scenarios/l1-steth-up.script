@@ -1,0 +1,16 @@
+; l1-steth-up: the ceiling
+@turns
+@magic
+@forms
+@want (can't reach|ceiling)
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn <
+log off
+probe

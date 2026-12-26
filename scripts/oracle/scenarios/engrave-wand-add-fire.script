@@ -1,7 +1,7 @@
 ; engrave-wand-add-fire: a wand of fire adds to a like engraving
 @turns
 @magic
-@want add|burn|engrave|wipe
+@want ^msg [^\n]*You add to the text burned into the floor with a wand of fire
 yn-default n
 setup
 probe

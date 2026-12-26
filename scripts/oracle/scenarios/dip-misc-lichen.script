@@ -1,7 +1,7 @@
 ; dip-misc-lichen: acid on a lichen corpse
 @turns
 @magic
-@want corpse|turns|nothing|acid
+@want ^msg [^\n]*The lichen corpse turns red around the edges\.
 @runs 3
 yn-default n
 setup

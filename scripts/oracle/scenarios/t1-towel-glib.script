@@ -1,0 +1,16 @@
+; t1-towel-glib: wiping slippery hands
+@turns
+@magic
+@forms
+@want wipe off your
+@retry 10
+yn-default n
+setup
+identify
+set glib 30
+probe
+log on
+key a
+yn a
+log off
+probe

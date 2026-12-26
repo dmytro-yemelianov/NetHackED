@@ -1,0 +1,16 @@
+; l1-steth-both: a corpse on a statue
+@turns
+@magic
+@forms
+@want (statue|unfortunate)
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

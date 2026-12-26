@@ -3,7 +3,6 @@
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
 use nethacked_core::mines::clamp_luck;
 use nethacked_core::peace::{alignlim, A_NONE};
-use nethacked_core::QuestProgress;
 use nethacked_data::items::ITEM_BIG;
 use nethacked_data::monsters::MonsterSound;
 use nethacked_data::props::intrinsic::INTRINSIC;
@@ -289,7 +288,7 @@ impl SimulationWorld {
 
     /// C `xkilled`'s alignment: the quest leader, the nemesis, a guardian, a
     /// priest, a pet or a peaceful one, then the monster's own `malign`. The
-    /// engine knows the leader by name (C by `m_id`).
+    /// leader is known by his number.
     // C: part of xkilled (mon.c)
     fn kill_alignment(&mut self, mon: &ActorRecord, events: &mut Vec<GameEvent>) {
         let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
@@ -297,7 +296,7 @@ impl SimulationWorld {
         let mdat = rules.monster_for_actor(mon);
         let sound = |s| mdat.is_some_and(|m| m.msound == s);
         let lim = alignlim(self.scheduler.turn);
-        if mon.name.eq_ignore_ascii_case(quest.leader_name) {
+        if self.is_quest_leader(mon.mon.m_id) {
             self.killed_the_leader(lim, events); // REAL BAD!
         } else if sound(MonsterSound::Nemesis) {
             // Real good!
@@ -349,8 +348,7 @@ impl SimulationWorld {
         self.adjalign_with(-(self.alignment_record + lim / 2), lim);
         self.gods.ugangr += 7;
         self.player_luck = clamp_luck(self.player_luck - 20);
-        self.quest_state.killed_leader = true; // C leaddead, in m_detach
-        let probably = self.quest_state.progress == QuestProgress::Completed;
+        let probably = self.quest_state.qcompleted;
         say(events, Messages::bad_idea(probably, self.locale));
         // not modelled: context.mon_moving, the hero kills in her own move
         self.anger_quest_guardians(events);

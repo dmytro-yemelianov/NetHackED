@@ -1,7 +1,7 @@
 ; engrave-levitating: levitating
 @turns
 @magic
-@want reach|floor
+@want ^msg [^\n]*You can't reach the floor\.
 yn-default n
 setup
 key #

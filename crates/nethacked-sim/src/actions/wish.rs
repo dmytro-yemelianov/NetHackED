@@ -3,9 +3,11 @@
 //! middle of the command; here the question waits in
 //! [`PendingQuestion::Wish`], and the answer goes on from there.
 
+use crate::weapon::is_pole;
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
+use nethacked_data::mondata::nohands;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::{grammar::makeplural, Messages};
 use nethacked_types::{Buc, Direction, ItemClass};
@@ -16,6 +18,7 @@ use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
 use crate::trap::parts::Part;
+use crate::u_init::is_graystone;
 use crate::wish::{mungspaces, Wished};
 use crate::world::{say, SimulationWorld};
 
@@ -104,7 +107,7 @@ impl SimulationWorld {
     /// C's `levl[u.ux][u.uy].typ < IRONBARS || >= ICE`: rock, water, lava,
     /// ice or a drawbridge, where what falls does not stay with the hero.
     // C: zap.c makewish
-    fn no_floor_here(&self) -> bool {
+    pub(crate) fn no_floor_here(&self) -> bool {
         let tile = self.level.get_tile(self.hero_coord());
         // IRONBARS is 22, ICE 33
         tile.typ() < 22 || tile.typ() >= 33
@@ -165,7 +168,7 @@ impl SimulationWorld {
         events
     }
 
-    /// The rub, or the pick or the axe she applies, that waits for the wield before it, once the hero can act: her next command.
+    /// The rub, or what she applies (a pick, an axe, a whip, a polearm, a grapple), that waits for the wield before it, once the hero can act: her next command.
     // C: cmd.c rhack, cmdq_pop; invent.c getobj, the object from the queue
     pub(super) fn run_canned(&mut self, events: &mut Vec<GameEvent>) {
         if !self.hero_in_play() || self.hero_helpless() || self.pending.is_some() {
@@ -175,7 +178,7 @@ impl SimulationWorld {
             return;
         };
         if let Some(idx) = self.invent().iter().position(|&id| id == obj) {
-            let action = if self.is_pick(obj) || self.is_axe(obj) {
+            let action = if self.applies_after_wield(obj) {
                 ActionAst::Apply(idx)
             } else {
                 ActionAst::Rub(idx)
@@ -184,10 +187,22 @@ impl SimulationWorld {
         }
     }
 
+    /// Whether the command that waits for the wield of `obj` is `#apply`.
+    fn applies_after_wield(&self, obj: ItemId) -> bool {
+        self.is_pick(obj)
+            || self.is_axe(obj)
+            || matches!(self.otyp(obj), Some(K::BULLWHIP | K::GRAPPLING_HOOK))
+            || self.weapon_obj(obj).is_some_and(|w| is_pole(&w))
+    }
+
     /// `#rub` of the object at `item_index` of the pack.
     // C: apply.c dorub
     pub fn handle_rub(&mut self, item_index: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
+        if self.youmonst_data().is_some_and(nohands) {
+            say(&mut events, Messages::cant_rub_without_hands(self.locale));
+            return events; // ECMD_OK
+        }
         let Some(&obj) = self.invent().get(item_index) else {
             events.push(GameEvent::LogMessage {
                 text: "You don't have that item to rub.".into(),
@@ -196,7 +211,13 @@ impl SimulationWorld {
         };
         let class = self.arena.items[obj].class;
         if matches!(class, ItemClass::Gem | ItemClass::Food) {
-            self.rub_in_vain(obj, &mut events);
+            if is_graystone(self.otyp(obj)) {
+                self.use_stone(obj); // the answer takes the move
+            } else if self.otyp(obj) == Some(K::LUMP_OF_ROYAL_JELLY) {
+                self.use_royal_jelly(obj, &mut events); // so here
+            } else {
+                self.rub_in_vain(obj, &mut events);
+            }
             return events;
         }
         if self.uwep() != Some(obj) {
@@ -251,7 +272,7 @@ impl SimulationWorld {
     /// C `djinni_from_bottle(obj)`: a djinni comes out of the lamp `obj` and
     /// grants a wish, is peaceful, leaves or attacks, by a draw and by the
     /// lamp's curse. A wish leaves its question pending, for `giver`. Not
-    /// modelled: a hallucinating hero's name for him (`a_monnam`, M7).
+    /// modelled: a hallucinating hero's name for him (`a_monnam`, M8).
     // C: potion.c djinni_from_bottle
     pub(crate) fn djinni_from_bottle(
         &mut self,

@@ -74,13 +74,16 @@ pub(super) enum Command {
     WizCast(ItemKindId),
     /// A command the engine does not have: C's function and the card that
     /// calls it ([`super::magic_keys`]).
+    #[allow(dead_code)] // every command C was given has its action now
     NotPorted(&'static str, &'static str),
 }
 
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 10] = [
+    const TAKES_ONE: [&str; 12] = [
+        "ext ride",
+        "ext rub",
         "ext wizcast",
         "key Z",
         "key d",
@@ -105,6 +108,20 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
         answers || *g == "line" || by_row && g.starts_with("pickrow ")
     });
     answers.skip(object + invoke).cloned().collect()
+}
+
+/// "Kick your steed?": a rider who says no takes no time.
+// C: dokick.c dokick
+fn kick_from_the_saddle(key: &str, answers: &[&str], world: &SimulationWorld) -> Option<Command> {
+    let kick = Command::Act(ActionAst::Kick(world.hero_coord()));
+    let asked = key == "^D" && world.hero.mount.is_some();
+    asked.then(|| {
+        if answers == ["yn y"] {
+            kick
+        } else {
+            Command::Inventory
+        }
+    })
 }
 
 /// The recorded keys of one command as the engine's action; the count (digits) is returned too.
@@ -139,7 +156,8 @@ fn action_of(
     if let Some((dir, _)) = direction(&key.to_lowercase()).filter(|_| key != key.to_lowercase()) {
         return Ok((Command::Act(ActionAst::Run(dir, RunMode::Shift)), count));
     }
-    if let Some(command) = magic_command(key, answers, world) {
+    let steed = kick_from_the_saddle(key, answers, world);
+    if let Some(command) = steed.or_else(|| magic_command(key, answers, world)) {
         return Ok((command, count));
     }
     let action = match key {
@@ -154,6 +172,7 @@ fn action_of(
         // C `doddrop`: her coins alone from its menu are `d` and `$`
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
+        "x" => ActionAst::Swap,
         "^T" => ActionAst::Teleport,
         "#" if !aimed(answers) => extended(answers)?,
         "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,
@@ -266,7 +285,20 @@ pub(super) fn travel_picking(group: &[String]) -> bool {
 pub(super) fn picked(group: &[String]) -> bool {
     group
         .iter()
-        .any(|g| g == "key \\e" || PICK_KEYS.contains(&g.as_str()))
+        .any(|g| escapes(g) || PICK_KEYS.contains(&g.as_str()))
+}
+
+/// Escape, by its name or as itself.
+fn escapes(line: &str) -> bool {
+    line == "key \\e" || line == "key \x1b"
+}
+
+/// The answers of a group whose cursor has picked its square, among its `keys`.
+pub(super) fn answers_after(keys: Vec<String>) -> impl Iterator<Item = String> {
+    let answers = ["yn ", "pick ", "pickrow "];
+    let of_cursor = |k: &String| !(escapes(k) || PICK_KEYS.contains(&k.as_str()));
+    let after = keys.into_iter().skip_while(of_cursor);
+    after.filter(move |k| answers.iter().any(|a| k.starts_with(a)))
 }
 
 /// The square C's cursor picked to teleport to, as an answer: the hero's after the command (the
@@ -283,7 +315,7 @@ pub(super) fn cursor_moved(from: Coord, keys: &[String]) -> Option<String> {
     let (mut x, mut y) = (from.x as i64, from.y as i64);
     for key in keys.iter().filter_map(|g| g.strip_prefix("key ")) {
         let far = if key == key.to_lowercase() { 1 } else { 8 };
-        if key == "\\e" {
+        if key == "\\e" || key == "\x1b" {
             return None;
         }
         if let Some((_, (dx, dy))) = direction(&key.to_lowercase()) {

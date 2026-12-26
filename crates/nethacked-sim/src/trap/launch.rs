@@ -361,7 +361,7 @@ impl SimulationWorld {
         let _ = self.level.remove_engraving(l.at); // del_engr_at
         self.lay_down(l.obj, l.at, events);
         self.arena.items[l.obj].trapped = false;
-        self.fracture_rock(l.obj);
+        self.fracture_rock(l.obj, events);
         let scflags = MAY_DESTROY | MAY_HIT | MAY_FRACTURE | VIS_EFFECTS;
         let _ = self.scatter(l.at, 4, scflags, None, events);
     }

@@ -1,0 +1,15 @@
+; t3-plenty-empty: an empty horn
+@turns
+@magic
+@forms
+@want Nothing happens
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

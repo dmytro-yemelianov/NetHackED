@@ -45,11 +45,14 @@ pub(crate) const COST_BURN: i32 = 9;
 pub(crate) const COST_NUTRLZ: i32 = 10;
 pub(crate) const COST_DSTROY: i32 = 11;
 pub(crate) const COST_BITE: i32 = 13;
+pub(crate) const COST_SPLAT: i32 = 12;
 pub(crate) const COST_OPEN: i32 = 14;
 pub(crate) const COST_BRKLCK: i32 = 15;
 pub(crate) const COST_RUST: i32 = 16;
 pub(crate) const COST_ROT: i32 = 17;
 pub(crate) const COST_CORRODE: i32 = 18;
+/// C `COST_CRACK`: glass armor was cracked.
+pub(crate) const COST_CRACK: i32 = 19;
 /// C `unpaid_cost`'s `cost_type` (hack.h:308-310).
 pub const COST_NOCONTENTS: u8 = 0;
 pub const COST_CONTENTS: u8 = 1;

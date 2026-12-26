@@ -1,0 +1,16 @@
+; l1-cancel: no direction given
+@turns
+@magic
+@forms
+@want "otyp":236,.*?^cmd key a\n(?:(?!^cmd key ).)*?^cmd yn \x1b(?![^\n])
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn 
+log off
+probe

@@ -1,0 +1,16 @@
+; l1-steth-cursed-ok: a cursed stethoscope that works
+@turns
+@magic
+@forms
+@want Status of
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

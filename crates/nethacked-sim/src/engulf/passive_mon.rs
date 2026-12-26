@@ -179,8 +179,10 @@ impl SimulationWorld {
                 if you.max_hp < you.hp {
                     you.max_hp = you.hp;
                 }
-                // not modelled: split_mon(&youmonst, mtmp), the hero who
-                // splits (M7)
+                let level = self.youmonst_data().map_or(0, |d| i64::from(d.level));
+                if i64::from(self.arena.actors[hero].max_hp) > (level + 1) * 8 {
+                    self.split_hero(Some(mon), events);
+                }
                 return Ok(tmp);
             }
             DamageType::Stun => {
@@ -258,7 +260,7 @@ impl SimulationWorld {
     /// C `passivemm(magr, mdef, mhitb, mdead, mwep)`: `mdef`'s passive
     /// attack answers `magr`'s blow; `mdead` is `M_ATTK_DEF_DIED` when the
     /// blow killed it.
-    // not modelled: hliquid, a hallucinating hero's liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's liquid (M8)
     // C: mhitm.c passivemm
     pub fn passivemm(
         &mut self,
@@ -395,7 +397,7 @@ impl SimulationWorld {
                 self.healmon(mdef, tmp / 2, tmp / 2);
                 let m = &self.arena.actors[mdef];
                 if i64::from(m.max_hp) > (i64::from(m.level) + 1) * 8 {
-                    self.split_mon(mdef, true, events);
+                    self.split_mon(mdef, Some(magr), true, events);
                 }
                 return Ok(tmp);
             }

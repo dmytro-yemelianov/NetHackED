@@ -1,0 +1,15 @@
+; l1-whistle-cursed: a cursed tin whistle shrills
+@turns
+@magic
+@forms
+@want shrill whistling
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

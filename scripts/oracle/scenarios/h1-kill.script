@@ -1,0 +1,21 @@
+; h1-kill: a form kills its target
+@turns
+@magic
+@forms
+@want You kill the jackal
+@retry 6
+yn-default n
+setup
+identify
+monset jackal hp 1
+monset jackal hpmax 1
+set form minotaur
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+log off
+probe

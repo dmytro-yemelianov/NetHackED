@@ -1,0 +1,26 @@
+; h1-pest: Pestilence against a fungus: the first touch is disease and harmless, the second stuns (getmattk)
+@turns
+@magic
+@forms
+@want You touch the lichen\..{0,400}?You touch the lichen\..{0,120}?The lichen falters for a moment\.
+@retry 6
+yn-default n
+setup
+identify
+monset lichen hp 400
+monset lichen hpmax 400
+set form Pestilence
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

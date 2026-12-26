@@ -1,0 +1,106 @@
+# scenario: s1-loot-confused-2
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 13
+# Co: 15
+# In: 8
+# Wi: 10
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: s1-loot-confused-2.lua
+# debug_flags: mongen=on hunger=off
+# seed: 39266984
+# now: 1797163200
+# script-hash: 34c693f203bad4f2
+# end-St: 18/01
+# end-Dx: 13
+# end-Co: 15
+# end-In: 8
+# end-Wi: 10
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:97 159:162 160:161 161:160 162:159 166:171 167:172 168:166 169:167 170:168 171:170 172:169 173:188 174:190 175:194 176:196 177:197 178:183 179:176 180:189 181:175 182:184 183:177 184:199 185:192 186:187 187:195 188:198 189:174 190:191 191:182 192:200 193:173 194:193 195:186 196:178 197:185 198:180 199:181 200:179 201:209 202:211 204:210 205:204 206:202 207:205 208:206 209:201 210:207 211:208 297:311 298:308 299:301 300:307 301:302 302:297 303:304 304:305 305:306 306:312 307:298 308:320 309:313 310:300 311:309 312:314 313:316 314:321 315:317 316:299 317:318 318:315 319:310 320:319 321:303 323:343 324:356 325:334 326:346 327:331 328:344 329:362 330:350 331:361 332:328 333:342 334:339 335:345 336:338 337:341 338:326 339:336 340:352 341:347 342:329 343:348 344:330 345:323 346:325 347:360 348:349 349:340 350:357 351:363 352:355 353:333 354:359 355:351 356:324 357:354 359:337 360:353 361:332 362:335 363:327 366:383 367:401 368:392 370:381 371:368 372:403 373:375 374:404 375:390 376:391 377:402 379:374 380:389 381:370 382:400 383:396 384:373 385:394 386:376 387:406 388:399 389:398 390:386 391:388 392:384 393:371 394:385 395:367 396:387 397:382 398:397 399:366 400:395 401:377 402:380 403:379 404:405 405:372 406:393 410:415 411:427 412:417 413:420 414:433 415:426 416:437 417:429 418:416 419:428 420:432 421:419 422:418 423:425 424:423 425:430 426:411 427:413 428:436 429:421 430:435 431:434 432:431 433:422 434:424 435:412 436:410 437:414 457:440
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=48 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=50 ux0=18 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=10 dex=13 con=15 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=47 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536],[14,0,0,100]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[19,8,10,13,15,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":47,"otyp":438,"quan":50,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1,"invlet":36}]
+cmd key #
+cmd ext loot
+rng rn2(6)=4 @doloot_core pickup.c:2203
+rng rn2(3)=0 @reverse_loot pickup.c:2357
+rng rn2(2)=1 @reverse_loot pickup.c:2361
+rng rn2(2)=0 @doloot_core pickup.c:2205
+msg You don't find anything here to loot.
+cmd key #
+cmd ext loot
+rng rn2(6)=1 @doloot_core pickup.c:2203
+rng rn2(3)=0 @reverse_loot pickup.c:2357
+rng rn2(2)=0 @reverse_loot pickup.c:2361
+msg You find old loot: $ - 50 gold pieces.
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=41 @moveloop_core allmain.c:360
+hero moves=2 props=[[2,0,0,352321536],[14,0,0,99]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} hero_seq=17 pack=[{"o_id":47,"otyp":438,"quan":50,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1,"invlet":36}]
+cmd key #
+cmd ext loot
+rng rn2(6)=5 @doloot_core pickup.c:2203
+rng rn2(3)=1 @reverse_loot pickup.c:2357
+rng rnd(5)=2 @reverse_loot pickup.c:2371
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg Ok, now there is loot here.
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=71 @moveloop_core allmain.c:360
+sq 10 5 pile=[{"o_id":48,"otyp":438,"quan":20,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1,"invlet":36}]
+hero moves=3 ident=50 gold=30 props=[[2,0,0,352321536],[14,0,0,98]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} hero_seq=25 pack=[{"o_id":47,"otyp":438,"quan":30,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1,"invlet":36}]
+cmd key #
+cmd ext loot
+rng rn2(6)=0 @doloot_core pickup.c:2203
+rng rn2(2)=0 @doloot_core pickup.c:2205
+msg You don't find anything here to loot.

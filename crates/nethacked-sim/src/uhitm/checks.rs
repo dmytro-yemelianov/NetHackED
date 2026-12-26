@@ -1,7 +1,7 @@
 //! What the hero finds when she attacks (C `uhitm.c` `attack_checks`), and
 //! the 'I' that marks a monster she felt and does not see (C `display.c`
 //! `map_invisible`, `unmap_invisible`, `unmap_object`).
-// not modelled: the steed; a hero who hides or is polymorphed (M7). The
+// The
 // displaced image is the monsters' (mhitu.c `wildmiss`, mhitu/miss.rs).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
@@ -100,8 +100,7 @@ impl SimulationWorld {
     /// before a blow, because she finds what she did not know was there or
     /// is asked first about a peaceful one. `forcefight` is C's
     /// `context.forcefight` (the `F` command). `flags.confirm` is on, C's
-    /// default. A kick, which has no `wep`, calls it too; a polearm is not
-    /// modelled.
+    /// default. A kick, which has no `wep`, calls it too.
     // C: uhitm.c attack_checks
     pub fn attack_checks(
         &mut self,
@@ -256,7 +255,7 @@ impl SimulationWorld {
             prompt,
             target,
             spent: 0,
-            kick: None,
+            asker: Default::default(),
         }));
         true
     }

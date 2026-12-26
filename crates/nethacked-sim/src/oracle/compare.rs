@@ -393,13 +393,19 @@ pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static 
 /// than the `level regions` lines.
 fn level_parts(got: &SimulationWorld, exp: &SimulationWorld, clouds: bool) -> Vec<&'static str> {
     let (g, e) = (&got.level, &exp.level);
+    // the lines tell of no stasis, so that one which is over is as good as none
+    let flags = |w: &SimulationWorld| {
+        let mut f = w.level.flags;
+        f.stasis_until *= i64::from(f.stasis_until >= got.scheduler.turn as i64);
+        f
+    };
     [
         ("rooms", room_lines(got) == room_lines(exp)),
         ("doors", g.doors == e.doors),
         ("stairs_up", g.stairs_up == e.stairs_up),
         ("stairs_down", g.stairs_down == e.stairs_down),
         ("noteleport", g.no_teleport == e.no_teleport),
-        ("flags", g.flags == e.flags),
+        ("flags", flags(got) == flags(exp)),
         ("dest", (g.updest, g.dndest) == (e.updest, e.dndest)),
         ("regions", !clouds || g.regions == e.regions),
     ]

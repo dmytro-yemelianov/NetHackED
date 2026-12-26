@@ -15,7 +15,7 @@ use nethacked_data::symbols::cmap::*;
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{an, t_explain, Messages};
-use nethacked_sim::question::PendingQuestion;
+use nethacked_sim::question::{ItemsAsk, PendingQuestion};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Coord, ItemClass, Locale};
 
@@ -39,13 +39,21 @@ impl AgentSession {
     }
 
     /// Where the cursor of the `getpos` prompt `prompt_id` starts: for travel
-    /// the goal still cached (C `iflags.travelcc`), else the hero.
-    // C: cmd.c dotravel
+    /// the goal still cached (C `iflags.travelcc`), for a polearm or a hook
+    /// the square the engine chose, else the hero.
+    // C: cmd.c dotravel, apply.c use_pole, use_grapple
     pub fn cursor_start(&self, prompt_id: &str) -> Coord {
         if let ("question:answer", Some(PendingQuestion::Position(q))) =
             (prompt_id, &self.world().pending)
         {
             return q.from;
+        }
+        if let ("question:answer", Some(PendingQuestion::Items(q))) =
+            (prompt_id, &self.world().pending)
+        {
+            if let ItemsAsk::PoleWhere { from, .. } | ItemsAsk::GrappleWhere { from, .. } = q.ask {
+                return from;
+            }
         }
         let (x, y) = self.world().move_ctx.travelcc;
         let cached = prompt_id == "getpos:travel" && x > 0; // C isok: x >= 1
@@ -135,7 +143,7 @@ fn screen_description(w: &mut SimulationWorld, c: Coord) -> String {
     let Some(&cell) = screen.rows.get(c.y).and_then(|r| r.get(c.x)) else {
         return Messages::never_heard(w.locale).into();
     };
-    // the map has the true symbols (M7); the look has the glyph she sees
+    // the map has the true symbols (M8); the look has the glyph she sees
     let sees = w.hallucination().then(|| w.object_symbol_at(c)).flatten();
     let found = Explained::of(w, sees.unwrap_or(cell.ch), true);
     let detail = (found.found > 1 || found.need_to_look).then(|| lookat(w, c, cell));

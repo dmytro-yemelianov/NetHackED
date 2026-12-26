@@ -1,0 +1,19 @@
+; h2-gremlin-fountain: a gremlin multiplies at a fountain
+@turns
+@magic
+@forms
+@want ^msg You multiply!
+@retry 10
+yn-default n
+setup
+identify
+set form gremlin
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key #
+ext monster
+log off
+probe

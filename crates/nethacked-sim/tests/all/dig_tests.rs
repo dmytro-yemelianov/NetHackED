@@ -96,8 +96,9 @@ fn has(said: &[String], text: &str) -> bool {
 }
 
 /// The traces C and Rust agree on to the end.
-const TRACES: [&str; 32] = [
+const TRACES: [&str; 33] = [
     "bars-walk",
+    "bars-chew",
     "dig-down",
     "dig-rock",
     "dig-wall",
@@ -131,30 +132,16 @@ const TRACES: [&str; 32] = [
     "bars-zap",
 ];
 
-const CHEW: &str = "still_chewing of a hero in another form (M7)";
-
-/// The other traces: exactly the commands that agree, a word of what ends the
-/// replay there, and who owns it.
-const STOPS: [(&str, usize, &str, &str); 1] = [("bars-chew", 0, "monster_generation.rs", CHEW)];
-
 // C: dig.c use_pick_axe, use_pick_axe2, dig, dighole, digactualhole; mthrowu.c
 // hits_bars, hit_bars; hack.c moverock; explode.c scatter
 #[test]
 fn the_traces_of_the_card() {
     let mut bad = Vec::new();
-    let whole = TRACES.iter().map(|n| (*n, None));
-    let stops = STOPS.iter().map(|s| (s.0, Some(s)));
-    for (name, stop) in whole.chain(stops) {
+    for name in TRACES {
         let r = replay_turns(&oracle::load(name));
         let end = (r.difference.as_ref().map(|d| d.text.clone())).or(r.stopped.clone());
-        let good = match (stop, &end) {
-            (None, None) => r.agreed == r.played,
-            (Some(s), Some(text)) => r.agreed == s.1 && text.contains(s.2),
-            _ => false,
-        };
-        if !good {
-            let owner = stop.map_or("", |s| s.3);
-            bad.push(format!("{name} ({owner}): {} agreed, {end:?}", r.agreed));
+        if end.is_some() || r.agreed != r.played {
+            bad.push(format!("{name}: {} agreed, {end:?}", r.agreed));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));

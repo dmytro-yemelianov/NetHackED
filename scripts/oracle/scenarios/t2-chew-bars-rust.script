@@ -1,0 +1,30 @@
+; t2-chew-bars-rust: a rust monster at the bars
+@turns
+@magic
+@forms
+@want umonnum=212 .*?^msg You eat through the bars\.
+@retry 10
+yn-default n
+setup
+identify
+set form rust_monster
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

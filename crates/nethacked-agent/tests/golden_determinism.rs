@@ -279,6 +279,8 @@ const EXPECTED_RUNS: [u64; 4] = [
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 // M7b A1: six move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
 // (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
+// M7c T2: log 9 moves with dofire (dothrow.c), which applies the wielded bullwhip or polearm when
+// nothing is quivered; with that one branch of `fire` taken out the old value passes.
 const EXPECTED_LOGS: [u64; 9] = [
     17_366_065_504_817_511_739,
     927_220_254_532_349_711,
@@ -288,7 +290,7 @@ const EXPECTED_LOGS: [u64; 9] = [
     13_326_466_896_514_377_009,
     11_472_632_018_158_575_457,
     13_023_278_245_593_762_634,
-    3_136_262_561_173_841_144,
+    18_396_463_494_258_439_607,
 ];
 
 #[test]
@@ -412,10 +414,21 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
 // M7b A1: all three move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
 // (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
+// M7c X1: the Rogue's moves with do_attack's "You begin bashing monsters with your bare hands."
+// (uhitm.c:539, gu.unweapon) after her weapon is taken. Without the line, the old value passes.
+// M7c S1: the Wizard's moves with the steam vortex alone: it kills her inside, and C's `done` does
+// not come back to expel her (mhitu.c gulpmu). Without the guard in `gulp_let_out`, the old value passes.
+// M7c H1: the Valkyrie's and the Rogue's move where the genetic engineer has given her a form: she
+// fights with its attacks (`hmonas`, uhitm.c) and hits at its level (`find_roll_to_hit`; `abon`,
+// weapon.c); the Valkyrie's also with the shade her spear passes through (`shade_miss`, uhitm.c).
+// Without the form's blows and level and the shade's line, the old values pass.
+// M7c Y3: all three move with what a nemesis says who comes to the hero (quest.c nemesis_speaks: the
+// Dark One, Thoth Amon, Ashikaga Takauji, Scorpius). With `nemesis_speaks` left out of `quest_talk`,
+// the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    3_072_585_399_164_221_051,
-    15_479_937_881_685_016_927,
-    16_791_381_320_123_596_810,
+    5_682_106_687_825_192_879,
+    11_370_718_694_653_084_941,
+    4_649_241_732_304_841_183,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

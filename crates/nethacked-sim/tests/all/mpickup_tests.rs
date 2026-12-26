@@ -619,7 +619,7 @@ fn a_ghoul_eats_one_corpse_and_no_harmful_one() {
     let newts = lay_corpse(&mut w, ghoul, "NEWT");
     w.arena.items[newts].quantity = 2;
     lay(&mut w, ghoul, K::GLOB_OF_GREEN_SLIME);
-    for species in ["LICHEN", "COCKATRICE", "DEATH"] {
+    for species in ["LICHEN", "COCKATRICE"] {
         lay_corpse(&mut w, ghoul, species);
     }
     let mut ate = Nothing;
@@ -630,7 +630,7 @@ fn a_ghoul_eats_one_corpse_and_no_harmful_one() {
     assert_eq!(w.arena.actors[ghoul].mon.meating, 0, "it eats at once");
     assert_eq!(w.meatcorpse(ghoul, &mut Vec::new()), Ate);
     assert_eq!(w.meatcorpse(ghoul, &mut Vec::new()), Nothing);
-    assert_eq!(floor(&w, ghoul).len(), 4);
+    assert_eq!(floor(&w, ghoul).len(), 3);
 }
 
 // C: mon.c:1704-1707

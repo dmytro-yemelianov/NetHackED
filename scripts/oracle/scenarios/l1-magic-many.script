@@ -1,0 +1,16 @@
+; l1-magic-many: many pets
+@turns
+@magic
+@forms
+@want creatures
+@retry 8
+yn-default n
+setup
+identify
+monset jackal tame 1
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -94,7 +94,6 @@ impl SimulationWorld {
     }
 
     /// A hit with a weapon used as it should be.
-    // not modelled: `joust` (M7c)
     // C: uhitm.c hmon_hitmon_weapon_melee
     fn hmon_hitmon_weapon_melee(
         &mut self,
@@ -108,7 +107,7 @@ impl SimulationWorld {
         hmd.dmg = self.dmgval(obj, mon);
         // a minimal hit doesn't exercise proficiency
         hmd.train_weapon_skill = hmd.dmg > 1;
-        let hand_to_hand = hmd.thrown == Hmon::Melee;
+        let hand_to_hand = self.hand_to_hand(hmd.thrown);
         // Healer with anatomy knowledge
         let knife = obj.class == ItemClass::Weapon && obj.skill == Some((Skill::Knife, false));
         if self.role_is(RoleId::Healer) && hand_to_hand && knife {
@@ -123,6 +122,7 @@ impl SimulationWorld {
             (hmd.silvermsg, hmd.silverobj) = (true, true);
         }
         hmd.lightobj = obj.lit && self.weapon_target(mon.id).hates_light;
+        self.hmon_jousts(hmd, obj, mon.id);
         let ammo = is_ammo(obj.class, obj.skill);
         if hmd.thrown == Hmon::Thrown && (ammo || is_missile(obj.class, obj.skill)) {
             if let Some(u) = uwep.filter(|u| ammo_and_launcher(obj, Some(u))) {
@@ -192,7 +192,7 @@ impl SimulationWorld {
         mon: &Target,
         events: &mut Vec<GameEvent>,
     ) {
-        let hand_to_hand = hmd.thrown == Hmon::Melee;
+        let hand_to_hand = self.hand_to_hand(hmd.thrown);
         let mid = mon.id;
         // Cleaver can hit up to three targets at once
         let cleaver = hand_to_hand && obj.artifact.as_deref() == Some("ART_CLEAVER");

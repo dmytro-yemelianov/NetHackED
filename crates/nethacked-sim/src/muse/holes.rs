@@ -20,9 +20,9 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// `migrate_to_level(mtmp, ledger_no(&u.uz) + 1, MIGR_RANDOM, 0)`.
     // C: muse.c use_defensive
-    fn falls_to_next_level(&mut self, mon: ActorId) {
+    fn falls_to_next_level(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let to = (self.current_branch, self.depth + 1);
-        self.migrate_to_level(mon, to, MIGR_RANDOM, None);
+        self.migrate_to_level(mon, to, (MIGR_RANDOM, None), events);
     }
 
     /// The line of the pit or the `hole` that `mon` has dug under it.
@@ -44,7 +44,7 @@ impl SimulationWorld {
         }
         self.m_flee(u, events);
         self.jump_to_trap(u, events);
-        self.falls_to_next_level(u.mon);
+        self.falls_to_next_level(u.mon, events);
         2
     }
 
@@ -136,7 +136,7 @@ impl SimulationWorld {
         }
         self.fill_pit(at, events);
         // we made sure that there is a level for mtmp to go to
-        self.falls_to_next_level(mon);
+        self.falls_to_next_level(mon, events);
         2
     }
 

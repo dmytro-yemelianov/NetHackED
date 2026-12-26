@@ -52,8 +52,7 @@ impl SimulationWorld {
     /// `unsplit_stack`: what is left of getobj's split-off part (`split`,
     /// the part and its stack, C `save_osplit`) goes back into the stack.
     /// Returns whether time passes (C `ECMD_TIME`). Gold is the purse's and
-    /// never comes here ([`Self::dothrow_gold`]). Not modelled: a wet
-    /// towel (M7).
+    /// never comes here ([`Self::dothrow_gold`]).
     // C: dothrow.c throw_obj
     pub(crate) fn throw_obj(
         &mut self,
@@ -73,6 +72,13 @@ impl SimulationWorld {
         time
     }
 
+    /// C has the way of the missile in `u.dx`, `u.dy` and `u.dz` itself.
+    // C: dothrow.c throwit
+    pub(super) fn way_of_shot(&mut self, shot: &Shot) {
+        let (dx, dy) = (shot.dx as i32, shot.dy as i32);
+        self.plight.set_udir(dx, dy, shot.dz);
+    }
+
     /// `throw_obj` before its `unsplit_stack` label: whether time passes,
     /// and `obj` unless all of it left the inventory or the game ended.
     fn throw_checked(
@@ -84,7 +90,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> (bool, Option<ItemId>) {
         // C: no direction specified, so cancel the throw (ECMD_CANCEL)
-        let Some(dir) = dir else {
+        let Some(dir) = dir.and_then(|dir| self.getdir(dir, events)) else {
             return (false, Some(obj));
         };
         if !self.canletgo(obj, "throw", events) {
@@ -104,6 +110,9 @@ impl SimulationWorld {
         if self.welded_learn(Some(obj)) {
             self.weldmsg(Some(obj), events);
             return (true, Some(obj));
+        }
+        if self.is_wet_towel(obj) {
+            self.dry_a_towel(obj, -1, false, events);
         }
         let Some(wobj) = self.weapon_obj(obj) else {
             return (false, Some(obj));

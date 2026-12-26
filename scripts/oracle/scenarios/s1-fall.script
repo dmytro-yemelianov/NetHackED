@@ -1,0 +1,18 @@
+; s1-fall: levitation and a ride
+@turns
+@magic
+@forms
+@nowizard
+@want (float|levitat|dismount|no name)
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key P
+yn a
+yn r
+log off
+probe

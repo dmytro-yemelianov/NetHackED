@@ -2,10 +2,12 @@
 //! `back_on_ground`, `rescued_from_terrain`), card H0.
 
 use nethacked_i18n::Messages;
+use nethacked_types::Coord;
 
 use crate::attack_state::PlnMsg;
 use crate::end::EndHow;
 use crate::events::GameEvent;
+use crate::object_timers::ObjectTimerKind;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -15,14 +17,30 @@ impl SimulationWorld {
     pub(crate) fn back_on_ground(&mut self, rescued: bool, events: &mut Vec<GameEvent>) {
         let over = self.levitation() || self.flying();
         let here = self.hero_coord();
-        // not modelled: ice_descr, "thin ice" by the time it has left (M7);
-        // flags.verbose off, "Back" (M8)
+        // not modelled: flags.verbose off, "Back" (M8)
         let surf = match self.level.get_tile(here).is_ice() {
-            true => "ice",
+            true => self.ice_descr(here),
             false => self.surface(here),
         };
         let line = Messages::back_on_ground(rescued, over, surf, self.locale);
         self.say_flagged(events, &line, PlnMsg::BackOnGround);
+    }
+
+    /// C `ice_descr(x, y)` of ice that the hero sees or stands on: how much
+    /// of it has still to melt.
+    // C: pager.c ice_descr
+    fn ice_descr(&self, at: Coord) -> &'static str {
+        if self.levitation() && !self.cansee(at) {
+            return "ice";
+        }
+        match self.spot_time_left(at, ObjectTimerKind::MeltIceAway) {
+            0 => "solid ice", // not melting
+            1..=14 => "slushy ice",
+            15..=50 => "thin ice",
+            51..=100 => "unsteady ice",
+            101..=1000 => "steady ice",
+            _ => "sturdy ice",
+        }
     }
 
     /// C `rescued_from_terrain(how)`: life-saving or divine rescue has
@@ -33,7 +51,7 @@ impl SimulationWorld {
     pub(crate) fn rescued_from_terrain(&mut self, how: EndHow, events: &mut Vec<GameEvent>) {
         let tile = self.level.get_tile(self.hero_coord());
         let l = self.locale;
-        // not modelled: hliquid's hallucinated liquids (M7)
+        // not modelled: hliquid's hallucinated liquids (M8)
         let plane = self.is_waterlevel();
         let line = match how {
             EndHow::Drowning if tile.is_pool() => Some(Messages::find_yourself_of_water(

@@ -1,7 +1,7 @@
 ; mirror-self-vampire: as a vampire
 @turns
 @magic
-@want mirror|look|stiffen|yourself|reflect|freeze|confus|beautiful
+@want ^msg [^\n]*You don't have a reflection\.
 @retry 30
 @runs 2
 yn-default n

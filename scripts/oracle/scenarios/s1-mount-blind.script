@@ -1,0 +1,19 @@
+; s1-mount-blind: blind, sees nobody
+@turns
+@magic
+@forms
+@nowizard
+@want nobody there
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set blind 100
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

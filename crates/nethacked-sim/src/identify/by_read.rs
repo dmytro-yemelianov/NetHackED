@@ -6,13 +6,14 @@ use nethacked_core::conducts::record_read;
 use nethacked_data::{
     mondata, objclass, ItemKindId as K, MonsterDef, MonsterSound, Skill, WornMask,
 };
-use nethacked_i18n::{Messages, Unreadable};
+use nethacked_i18n::{Messages, SaddleGlow, Unreadable};
 use nethacked_types::{Buc, ItemClass};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::question::{PositionPurpose, TeleportAfter};
 use crate::sight::UTrapType;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -53,7 +54,6 @@ impl SimulationWorld {
 
     /// The command `r`: refused under too great a load; what she reads is no
     /// longer just picked up.
-    // not modelled: a cookie's `outrumor`, the caps and the credit card (M7c)
     // C: read.c doread
     pub(crate) fn doread(&mut self, idx: usize, events: &mut Vec<GameEvent>) {
         if self.check_capacity(events) {
@@ -143,6 +143,9 @@ impl SimulationWorld {
             let shop_h2o = water && self.arena.items[obj].obj.unpaid;
             if confused {
                 self.buc_of_lit(obj, |w, obj| w.blessorcurse(obj, 2), events);
+                if !self.arena.items.contains_key(obj) {
+                    continue; // her second weapon, dropped where nothing lasts
+                }
                 // lose knowledge of this object's curse/bless state
                 self.set_bknown(obj, false);
                 // blessorcurse() only affects uncursed items so no need to
@@ -160,13 +163,30 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: the steed's saddle (M7c)
+        self.uncurse_saddle(confused, events);
         if self.punished() && !confused {
             self.unpunish(events);
         }
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_freedom(events);
-            say(events, Messages::clasp_vanishes(self.locale));
+            let leg = self.body_part(self.player_id, Part::Leg);
+            say(events, &Messages::clasp_vanishes(leg, self.locale));
+        }
+    }
+
+    /// A rider's saddle is treated as part of her pack; its glow shows.
+    // C: part of read.c seffect_remove_curse
+    fn uncurse_saddle(&mut self, confused: bool, events: &mut Vec<GameEvent>) {
+        let steed = self.usteed();
+        let Some(saddle) = steed.and_then(|s| self.which_armor(s, WornMask::W_SADDLE)) else {
+            return;
+        };
+        if confused {
+            self.blessorcurse(saddle, 2);
+            self.arena.items[saddle].obj.bknown = false; // skip set_bknown()
+        } else if self.is_cursed(saddle) {
+            self.uncurse(saddle);
+            self.saddle_glows(saddle, SaddleGlow::Amber, events);
         }
     }
 
@@ -193,8 +213,7 @@ impl SimulationWorld {
         } else {
             true
         };
-        // not modelled: a leash in use, obj->leashmon (M7)
-        (worn && counts) || otyp == K::LOADSTONE
+        (worn && counts) || otyp == K::LOADSTONE || self.leash_in_use(obj)
     }
 
     /// C `uslinging()`: a sling is wielded. Gems, flint and rocks have the

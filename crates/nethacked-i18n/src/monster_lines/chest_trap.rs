@@ -27,7 +27,7 @@ pub enum GasLook {
 }
 
 impl GasLook {
-    pub(super) fn text(self) -> (&'static str, &'static str) {
+    pub(crate) fn text(self) -> (&'static str, &'static str) {
         use GasLook::{Color, Felt};
         match self {
             Color(0) => ("black", "чорного"),

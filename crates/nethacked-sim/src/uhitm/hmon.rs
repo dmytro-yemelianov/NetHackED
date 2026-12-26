@@ -2,15 +2,17 @@
 //! `hmon` and `hmon_hitmon`).
 
 use nethacked_arena::ActorId;
+use nethacked_data::mondata::passes_rocks;
+use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
 use super::{HitData, Hmon};
 use crate::events::GameEvent;
 use crate::mdeath::XKILL_NOMSG;
+use crate::missile::hero::stone_missile;
 use crate::throw::Shot;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
-use nethacked_i18n::Messages;
 
 /// How the hero strikes: what C hands to `hmon` besides the target and the
 /// object, and the globals it reads.
@@ -54,9 +56,7 @@ impl SimulationWorld {
     }
 
     /// C `hmon_hitmon`: the guts of `hmon`.
-    // not modelled, all M7c: `shade_miss`'s line; jousting; what
-    // `hmon_hitmon_stagger` does after its draw. `first_weapon_hit`, a
-    // livelog line (M8)
+    // not modelled: `first_weapon_hit`, a livelog line (M8)
     // C: uhitm.c hmon_hitmon
     fn hmon_hitmon(
         &mut self,
@@ -66,7 +66,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let target = self.weapon_target(mon);
+        let m_id = self.arena.actors[mon].mon.m_id;
         let mut hmd = HitData::new(blow);
+        let unarmed = [self.worn.uwep, self.worn.uarm, self.worn.uarms] == [None; 3];
         self.hmon_hitmon_do_hit(&mut hmd, obj, &target, events);
         if let Some(lives) = hmd.doreturn {
             return lives;
@@ -78,34 +80,82 @@ impl SimulationWorld {
             self.hmon_hitmon_poison(&mut hmd, mon, obj, events);
         }
         if hmd.dmg < 1 {
-            hmd.dmg = i32::from(hmd.get_dmg_bonus && !target.shade);
+            // C reads mon->data again: a potion may have changed it
+            let shade = self.weapon_target(mon).shade;
+            hmd.dmg = i32::from(hmd.get_dmg_bonus && !shade);
+            if shade && !hmd.hittxt && !matches!(blow.thrown, Hmon::Thrown | Hmon::Kicked) {
+                // this gives "harmlessly passes through" feedback even when
+                // hero doesn't see it happen; presumably sensed by touch?
+                let who = (self.player_id, mon);
+                hmd.hittxt = self.shade_miss(who, obj.map(|o| o.id), false, true, events);
+            }
         }
-        let melee = blow.thrown == Hmon::Melee;
-        let unarmed = [self.worn.uwep, self.worn.uarm, self.worn.uarms] == [None; 3];
-        if unarmed && hmd.dmg > 1 && melee && obj.is_none() && !self.hero.upolyd() {
-            self.rnd(100); // hmon_hitmon_stagger
-        }
+        let pushes = self.hmon_throws_back(&mut hmd, mon, obj, unarmed, events);
         self.hmon_hurts(&mut hmd, mon, blow, events);
+        if hmd.offmap {
+            self.with_migrant(m_id, |w, mon| {
+                w.hmon_tells(&mut hmd, mon, obj, blow, events);
+            });
+        } else {
+            self.hmon_tells(&mut hmd, mon, obj, blow, events);
+        }
+        if !hmd.destroyed && !hmd.offmap {
+            self.wakeup(mon, true, events);
+            hmd.destroyed = pushes && self.hero_knockback(mon, hmd.dmg as u32, events);
+        }
+        !hmd.destroyed
+    }
+
+    /// `hmon_hitmon` from the pet she hurt to the confusion out of her hands,
+    /// which C does to one knocked off the level too.
+    // C: part of uhitm.c hmon_hitmon
+    fn hmon_tells(
+        &mut self,
+        hmd: &mut HitData,
+        mon: ActorId,
+        obj: Option<&WeaponObj>,
+        blow: Blow<'_>,
+        events: &mut Vec<GameEvent>,
+    ) {
         self.hmon_hitmon_pet(mon, hmd.dmg as u32, hmd.destroyed, events);
-        if melee && self.hmon_hitmon_splitmon(mon, obj, events) {
+        let splits = !hmd.offmap && self.hand_to_hand(blow.thrown);
+        if splits && self.hmon_hitmon_splitmon(mon, obj, events) {
             hmd.hittxt = true;
         }
-        self.hmon_hitmon_msg_hit(&hmd, mon, obj, blow, events);
+        self.hmon_hitmon_msg_hit(hmd, mon, obj, blow, events);
         if let Some(obj) = obj.filter(|_| hmd.dryit) {
             self.dry_a_towel(obj.id, -1, true, events);
         }
         if hmd.silvermsg {
-            self.hmon_hitmon_msg_silver(&hmd, mon, events);
+            self.hmon_hitmon_msg_silver(hmd, mon, events);
         }
         if hmd.lightobj {
-            self.hmon_hitmon_msg_lightobj(&hmd, mon, events);
+            self.hmon_hitmon_msg_lightobj(hmd, mon, events);
         }
-        self.hmon_ends(&mut hmd, mon, obj, events);
-        if !hmd.destroyed {
-            self.wakeup(mon, true, events);
-            hmd.destroyed = melee && self.hero_knockback(mon, hmd.dmg as u32, events);
+        self.hmon_ends(hmd, mon, obj, events);
+    }
+
+    /// A joust or a martial artist's fist may throw the target back before it
+    /// is hurt. Whether a weapon's blow may do so at the end (C
+    /// `maybe_knockback`).
+    // C: part of uhitm.c hmon_hitmon
+    fn hmon_throws_back(
+        &mut self,
+        hmd: &mut HitData,
+        mon: ActorId,
+        obj: Option<&WeaponObj>,
+        unarmed: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let melee = hmd.dmg > 1 && hmd.thrown == Hmon::Melee && !self.hero.upolyd();
+        if let Some(lance) = obj.filter(|_| hmd.jousting != 0) {
+            self.hmon_hitmon_jousting(hmd, mon, lance, events);
+        } else if unarmed && melee && obj.is_none() {
+            self.hmon_hitmon_stagger(hmd, mon, events);
+        } else {
+            return !unarmed && melee; // `hero_knockback` asks for the rest
         }
-        !hmd.destroyed
+        false
     }
 
     /// C `mon->mhp -= hmd.dmg` and what it says of the target.
@@ -117,7 +167,15 @@ impl SimulationWorld {
         blow: Blow<'_>,
         events: &mut Vec<GameEvent>,
     ) {
-        let m = &mut self.arena.actors[mon];
+        if hmd.already_killed {
+            hmd.destroyed = true;
+            return;
+        }
+        // jousting can lead to mintrap() and migrate_to_level()
+        hmd.offmap = self.arena.actors.get(mon).is_none();
+        let Some(m) = self.struck_record(mon) else {
+            return;
+        };
         // a level-draining artifact may have taken more off its max HP
         m.hp = m.hp.saturating_sub(hmd.dmg as u32).min(m.max_hp);
         hmd.destroyed = m.hp == 0;
@@ -151,11 +209,15 @@ impl SimulationWorld {
         }
         if hmd.poiskilled {
             say(events, Messages::ohitmon_poison_deadly(self.locale));
-            self.xkilled(mon, XKILL_NOMSG, events);
+            if !hmd.already_killed {
+                self.xkilled(mon, XKILL_NOMSG, events);
+            }
             hmd.destroyed = true;
         } else if hmd.destroyed {
-            self.hero_blow_kills(mon, obj.map(|o| o.id), events);
-        } else if self.hero.umconf != 0 && hmd.thrown == Hmon::Melee {
+            if !hmd.already_killed {
+                self.hero_blow_kills(mon, obj.map(|o| o.id), events);
+            }
+        } else if self.hero.umconf != 0 && self.hand_to_hand(hmd.thrown) {
             self.hands_confuse(mon, events);
         }
         if hmd.unpoisonmsg {
@@ -166,8 +228,7 @@ impl SimulationWorld {
         }
     }
 
-    // not modelled: a stone missile through a xorn or an earth elemental,
-    // its `hit` with `mshot_xname` and its `wakeup` (M7c)
+    /// C `hmon_hitmon_do_hit`: the damage of what she strikes with.
     // C: uhitm.c hmon_hitmon_do_hit
     fn hmon_hitmon_do_hit(
         &mut self,
@@ -180,6 +241,16 @@ impl SimulationWorld {
             self.hmon_hitmon_barehands(hmd, mon);
             return;
         };
+        // stone missile does not hurt xorn or earth elemental, but doesn't
+        // pass all the way through and continue on to some further target
+        if matches!(hmd.thrown, Hmon::Thrown | Hmon::Kicked)
+            && stone_missile(obj.material, obj.class)
+            && self.mdat(mon.id).is_some_and(passes_rocks)
+        {
+            self.stone_does_no_harm(mon.id, obj, events);
+            hmd.doreturn = Some(true);
+            return;
+        }
         // remember obj's name since it might end up being destroyed and
         // we'll want to use it after that
         hmd.saved_oname = match obj.lit {
@@ -201,6 +272,20 @@ impl SimulationWorld {
         } else {
             self.hmon_hitmon_misc_obj(hmd, obj, mon, events);
         }
+    }
+
+    /// C `hit(mshot_xname(obj), mon, " but does no harm.")` and its `wakeup`.
+    // C: part of uhitm.c hmon_hitmon_do_hit
+    fn stone_does_no_harm(&mut self, mon: ActorId, obj: &WeaponObj, events: &mut Vec<GameEvent>) {
+        let shot = self.mshot_ordinal(obj.id);
+        let name = self.obj_name_observe(obj.id);
+        let (who, l) = (self.hit_target(mon), self.locale);
+        let harm = Messages::stone_does_no_harm(l);
+        say(
+            events,
+            &Messages::missile_hits(name.obj(), shot, &who, harm, l),
+        );
+        self.wakeup(mon, true, events);
     }
 
     /// The ring, Str and skill bonuses of a hit, and its practice: every

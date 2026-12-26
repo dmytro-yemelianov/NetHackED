@@ -1,0 +1,15 @@
+; t3-book-dead: the Book of the Dead rustles
+@turns
+@magic
+@forms
+@want unpleasant
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

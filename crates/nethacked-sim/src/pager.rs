@@ -72,7 +72,7 @@ impl SimulationWorld {
             return self.posed_object(posed);
         }
         // not modelled: an object the map still shows and that is gone: the
-        // memory has its symbol, not its type (M8); buried objects (M7)
+        // memory has its symbol, not its type (M8); buried objects (M8)
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = self.arena.items_at_floor(at).into_iter().find(is_shown)?;
         if self.hallucination() {
@@ -119,7 +119,7 @@ impl SimulationWorld {
     // C: display.h random_obj_to_glyph
     fn random_obj_to_glyph(&self) -> ObjGlyph {
         // not modelled: the map keeps what it showed her. The engine's memory
-        // has the true glyphs (M7), so each look at a square takes a new type,
+        // has the true glyphs (M8), so each look at a square takes a new type,
         // also of an object out of sight or seen before she hallucinated
         let mut display = self.rng.clone(); // C newsym_rn2, as in `namefloorobj`
         let otyp = ObjIdx(display.random_range(0..ObjIdx::COUNT as u16));
@@ -272,7 +272,7 @@ impl SimulationWorld {
     /// What an object at `at` is stuck in.
     // C: part of `look_at_object` (pager.c)
     fn stuck_in(&self, at: Coord) -> Option<StuckIn> {
-        // not modelled: " (buried)" (M7); a tree, which no tile is (M8)
+        // not modelled: " (buried)" (M8); a tree, which no tile is (M8)
         match self.level.get_tile(at) {
             Tile::Stone | Tile::SecretCorr => Some(StuckIn::Stone),
             Tile::Wall { .. } | Tile::DrawbridgeWall | Tile::SecretDoor { .. } => {

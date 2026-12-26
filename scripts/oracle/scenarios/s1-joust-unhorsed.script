@@ -1,0 +1,25 @@
+; s1-joust-unhorsed: a lance on foot
+@turns
+@magic
+@forms
+@nowizard
+@want You (hit|miss)
+@retry 10
+yn-default n
+setup
+identify
+monset hill_giant hp 900
+probe
+log on
+key w
+yn a
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

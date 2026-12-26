@@ -1,0 +1,24 @@
+; h1-gulp-medusa: a purple worm engulfs a medusa
+@turns
+@magic
+@forms
+@want You englut Medusa\.
+@retry 25
+yn-default n
+setup
+identify
+monset medusa hp 400
+monset medusa hpmax 400
+set form purple_worm
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

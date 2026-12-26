@@ -1,0 +1,228 @@
+# scenario: t2-chew-tree
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 15
+# Co: 15
+# In: 8
+# Wi: 8
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: t2-chew-tree.lua
+# debug_flags: mongen=on hunger=off
+# seed: 702302151
+# now: 1797163200
+# script-hash: 36624ad66bee3538
+# end-St: 18
+# end-Dx: 15
+# end-Co: 15
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 918
+# end-moves: 58
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 100:97 146:147 147:146 148:149 149:148 159:160 160:159 161:162 162:161 166:170 167:166 168:169 169:171 170:167 171:168 173:179 174:177 175:195 176:183 177:184 178:196 179:185 181:173 183:176 184:197 185:175 186:200 187:178 188:198 189:188 190:187 192:194 193:181 194:192 195:193 196:189 197:190 198:186 199:174 200:199 201:204 204:209 205:201 206:210 207:205 209:206 210:211 211:207 298:300 299:318 300:315 301:316 302:298 303:299 304:314 305:312 306:311 307:319 308:313 309:307 310:302 311:310 312:317 313:306 314:321 315:309 316:303 317:308 318:301 319:304 320:305 321:320 323:327 324:346 325:335 326:351 327:357 328:330 329:336 330:334 331:342 332:350 333:362 334:340 335:354 336:328 337:347 338:337 339:345 340:332 341:338 342:341 343:325 344:339 345:349 346:333 347:343 348:361 349:326 350:363 351:324 352:356 353:359 354:352 355:344 356:348 357:323 359:353 360:331 361:360 362:329 363:355 366:395 367:384 368:376 369:398 370:381 371:385 372:392 373:402 374:377 375:368 376:404 377:369 378:372 379:389 380:401 381:397 382:383 383:396 384:387 385:375 386:378 387:394 388:371 389:405 390:399 391:386 392:406 394:382 395:367 396:400 397:373 398:366 399:388 400:380 401:379 402:391 403:390 404:374 405:403 406:370 410:416 411:430 412:431 413:433 414:413 415:429 416:421 417:436 418:434 419:412 420:414 421:419 422:428 423:424 424:422 425:432 426:435 427:420 428:423 429:437 430:425 431:427 432:426 433:418 434:411 435:410 436:417 437:415 448:443 457:440
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{9}2D2P{67}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=51 umovement=3 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=92 umonster=342 ac=0 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=30 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=8 dex=15 con=15 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=9 mhmax=9 mtimedone=304 ulevelmax=1 macurr=[20,8,8,15,15,8] mamax=[20,8,8,15,15,8] amax=[18,8,8,15,15,8] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
+cmd key l
+msg You start chewing on a tree.
+hero ux0=10 uy0=5 digging={"effort":60,"level":[0,1],"pos":[11,5],"lastdigtime":0,"down":0,"chew":1,"warned":0,"quiet":0}
+cmd key l
+msg You continue chewing on the tree.
+hero digging={"effort":90,"level":[0,1],"pos":[11,5],"lastdigtime":0,"down":0,"chew":1,"warned":0,"quiet":0}
+cmd key l
+rng rnd(20)=18 @still_chewing hack.c:730
+msg You chew through the tree.
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=35 @moveloop_core allmain.c:360
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=62 @moveloop_core allmain.c:360
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=46 @moveloop_core allmain.c:360
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=16 @moveloop_core allmain.c:360
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=35 @moveloop_core allmain.c:360
+sq 11 5 typ=25
+hero x=11 moves=6 umovement=12 uhunger=918 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} track={"cnt":5,"pnt":5,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5]]} mtimedone=299 hero_seq=49
+cmd key l
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=0 @moveloop_core allmain.c:360
+rng rnd(3)=2 @moveloop_core allmain.c:361
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=74 @moveloop_core allmain.c:360
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=79 @moveloop_core allmain.c:360
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=73 @moveloop_core allmain.c:360
+hero x=12 moves=10 ux0=11 track={"cnt":9,"pnt":9,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5]]} mtimedone=295 hero_seq=81
+cmd key l
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=52 @moveloop_core allmain.c:360
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=71 @moveloop_core allmain.c:360
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=70 @moveloop_core allmain.c:360
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=30 @moveloop_core allmain.c:360
+hero x=13 moves=14 ux0=12 track={"cnt":13,"pnt":13,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5]]} mtimedone=291 hero_seq=113
+cmd key l
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=73 @moveloop_core allmain.c:360
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=12 @moveloop_core allmain.c:360
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=7 @moveloop_core allmain.c:360
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=37 @moveloop_core allmain.c:360
+hero x=14 moves=18 ux0=13 track={"cnt":17,"pnt":17,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5]]} mtimedone=287 hero_seq=145
+cmd key l
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=14 @moveloop_core allmain.c:360
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=10 @moveloop_core allmain.c:360
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=75 @moveloop_core allmain.c:360
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=4 @moveloop_core allmain.c:360
+hero x=15 moves=22 ux0=14 track={"cnt":21,"pnt":21,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5]]} mtimedone=283 hero_seq=177
+cmd key l
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=62 @moveloop_core allmain.c:360
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=54 @moveloop_core allmain.c:360
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=58 @moveloop_core allmain.c:360
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=84 @moveloop_core allmain.c:360
+rng rn2(31)=10 @moveloop_core allmain.c:415
+hero x=16 moves=26 ux0=15 track={"cnt":25,"pnt":25,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5]]} mtimedone=279 hero_seq=209
+cmd key l
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=16 @moveloop_core allmain.c:360
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=52 @moveloop_core allmain.c:360
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=75 @moveloop_core allmain.c:360
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=69 @moveloop_core allmain.c:360
+hero x=17 moves=30 ux0=16 track={"cnt":29,"pnt":29,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5]]} mtimedone=275 hero_seq=241
+cmd key l
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=31 @moveloop_core allmain.c:360
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=56 @moveloop_core allmain.c:360
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=84 @moveloop_core allmain.c:360
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=6 @moveloop_core allmain.c:360
+hero x=18 moves=34 ux0=17 track={"cnt":33,"pnt":33,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5],[18,5],[18,5],[18,5],[18,5]]} mtimedone=271 hero_seq=273
+cmd key l
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=3 @moveloop_core allmain.c:360
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=48 @moveloop_core allmain.c:360
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=2 @moveloop_core allmain.c:360
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=17 @moveloop_core allmain.c:360
+hero x=19 moves=38 ux0=18 track={"cnt":37,"pnt":37,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5],[18,5],[18,5],[18,5],[18,5],[19,5],[19,5],[19,5],[19,5]]} mtimedone=267 hero_seq=305
+cmd key l
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=77 @moveloop_core allmain.c:360
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=23 @moveloop_core allmain.c:360
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=39 @moveloop_core allmain.c:360
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=70 @moveloop_core allmain.c:360
+hero x=20 moves=42 ux0=19 track={"cnt":41,"pnt":41,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5],[18,5],[18,5],[18,5],[18,5],[19,5],[19,5],[19,5],[19,5],[20,5],[20,5],[20,5],[20,5]]} mtimedone=263 hero_seq=337
+cmd key l
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=20 @moveloop_core allmain.c:360
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=30 @moveloop_core allmain.c:360
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=6 @moveloop_core allmain.c:360
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=68 @moveloop_core allmain.c:360
+hero x=21 moves=46 ux0=20 track={"cnt":45,"pnt":45,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5],[18,5],[18,5],[18,5],[18,5],[19,5],[19,5],[19,5],[19,5],[20,5],[20,5],[20,5],[20,5],[21,5],[21,5],[21,5],[21,5]]} mtimedone=259 hero_seq=369
+cmd key l
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=36 @moveloop_core allmain.c:360
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=77 @moveloop_core allmain.c:360
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=29 @moveloop_core allmain.c:360
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=1 @moveloop_core allmain.c:360
+hero x=22 moves=50 ux0=21 track={"cnt":49,"pnt":49,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5],[18,5],[18,5],[18,5],[18,5],[19,5],[19,5],[19,5],[19,5],[20,5],[20,5],[20,5],[20,5],[21,5],[21,5],[21,5],[21,5],[22,5],[22,5],[22,5],[22,5]]} mtimedone=255 hero_seq=401
+cmd key l
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=22 @moveloop_core allmain.c:360
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=70 @moveloop_core allmain.c:360
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=64 @moveloop_core allmain.c:360
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=67 @moveloop_core allmain.c:360
+rng rn2(31)=16 @moveloop_core allmain.c:415
+hero x=23 moves=54 ux0=22 track={"cnt":53,"pnt":53,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5],[18,5],[18,5],[18,5],[18,5],[19,5],[19,5],[19,5],[19,5],[20,5],[20,5],[20,5],[20,5],[21,5],[21,5],[21,5],[21,5],[22,5],[22,5],[22,5],[22,5],[23,5],[23,5],[23,5],[23,5]]} mtimedone=251 hero_seq=433
+cmd key l
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=12 @moveloop_core allmain.c:360
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=75 @moveloop_core allmain.c:360
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=80 @moveloop_core allmain.c:360
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=64 @moveloop_core allmain.c:360
+hero x=24 moves=58 ux0=23 track={"cnt":57,"pnt":57,"sq":[[11,5],[11,5],[11,5],[11,5],[11,5],[12,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[14,5],[14,5],[14,5],[14,5],[15,5],[15,5],[15,5],[15,5],[16,5],[16,5],[16,5],[16,5],[17,5],[17,5],[17,5],[17,5],[18,5],[18,5],[18,5],[18,5],[19,5],[19,5],[19,5],[19,5],[20,5],[20,5],[20,5],[20,5],[21,5],[21,5],[21,5],[21,5],[22,5],[22,5],[22,5],[22,5],[23,5],[23,5],[23,5],[23,5],[24,5],[24,5],[24,5],[24,5]]} mtimedone=247 hero_seq=465

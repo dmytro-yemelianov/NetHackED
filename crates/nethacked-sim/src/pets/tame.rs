@@ -13,6 +13,7 @@ use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
 use crate::mgear::NEED_HTH_WEAPON;
 use crate::mon_types::DogFood;
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -20,7 +21,6 @@ impl SimulationWorld {
     /// fed one (a scroll or a spellbook is the magic, not food). True when it
     /// is tame now, or caught and ate its food; a monster that is not tamed
     /// is still made peaceful and stops fleeing.
-    // not modelled: the quest leader (M8)
     // C: dog.c tamedog
     pub fn tamedog(
         &mut self,
@@ -183,7 +183,9 @@ impl SimulationWorld {
             || is_covetous(ptr)
             || is_human(ptr)
             || (is_demon(ptr) && !demon_hero);
-        refuses || obj.is_some_and(|o| self.dogfood(mon, o) >= DogFood::Manfood)
+        refuses
+            || obj.is_some_and(|o| self.dogfood(mon, o) >= DogFood::Manfood)
+            || self.is_quest_leader(self.arena.actors[mon].mon.m_id) // after dogfood's draws
     }
 
     /// It is a pet now: its extension, the food it was thrown, its weapon.
@@ -232,8 +234,6 @@ impl SimulationWorld {
     /// comes back wild if its master killed it or abused it more than twice,
     /// peaceful on `rn2(abuse + 1)`; any other keeps `rn2(mtame + 1)` of its
     /// tameness.
-    // not modelled: m_unleash and dismount_steed (M7); a polymorphed hero
-    // without eyes (M7)
     // C: dog.c wary_dog
     pub fn wary_dog(&mut self, mon: ActorId, was_dead: bool, events: &mut Vec<GameEvent>) {
         let quietly = was_dead;
@@ -273,6 +273,13 @@ impl SimulationWorld {
                     events,
                     &Messages::mon_no_longer_tame(&view, peaceful, self.locale),
                 );
+            }
+            // a life-saved monster might be leashed
+            if self.arena.actors[mon].mon.mleashed {
+                self.m_unleash(mon, true, events);
+            }
+            if self.is_usteed(mon) {
+                self.dismount_steed(Dismount::Thrown, events);
             }
         } else if has_edog {
             self.clean_pet_slate(mon, was_dead);
@@ -318,7 +325,6 @@ impl SimulationWorld {
     /// C `abuse_dog(mtmp)`: a pet is mistreated: one less tame, half with
     /// aggravation or conflict. It yelps on `rn2(mtame)`, else growls; one
     /// that is leaving the level is silent.
-    // not modelled: m_unleash (M7)
     // C: dog.c abuse_dog
     pub fn abuse_dog(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let tame = self.arena.actors[mon].tameness;
@@ -337,8 +343,11 @@ impl SimulationWorld {
                 edog.abuse += 1;
             }
         }
+        if tame == 0 && m.mon.mleashed {
+            self.m_unleash(mon, true, events);
+        }
         // no sound from a pet in the middle of leaving the level
-        if m.coord.x != 0 {
+        if self.arena.actors[mon].coord.x != 0 {
             if tame > 0 && self.rn2(tame) != 0 {
                 self.yelp(mon, events);
             } else {

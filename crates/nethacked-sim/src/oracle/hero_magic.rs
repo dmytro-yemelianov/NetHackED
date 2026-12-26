@@ -267,12 +267,21 @@ pub(super) fn fields(w: &SimulationWorld, f: &mut Fields) {
     );
     f.insert("uhpinc".into(), json!(hp));
     f.insert("ueninc".into(), json!(en));
+    super::hero_forms::fields(w, f);
+}
+
+/// Whether an older trace lacks the number `field`, which a later one has.
+pub(super) fn added(field: &str) -> bool {
+    let mut late = NUMS4.iter().chain(super::hero_forms::NUMS5.iter());
+    late.any(|n| n.0 == field)
 }
 
 /// The names of the lists that differ, of those `want` has.
 pub(super) fn compare(got: &Fields, want: &Fields) -> Vec<String> {
-    (LISTS.iter().chain([&ADVANCED]))
-        .filter(|k| want.contains_key(**k) && got.get(**k) != want.get(**k))
-        .map(|k| (*k).to_string())
-        .collect()
+    (LISTS
+        .iter()
+        .chain([&ADVANCED, &super::hero_forms::TRAPINFO]))
+    .filter(|k| want.contains_key(**k) && got.get(**k) != want.get(**k))
+    .map(|k| (*k).to_string())
+    .collect()
 }

@@ -94,7 +94,8 @@ impl SimulationWorld {
     /// C `same_price(obj1, obj2)`: two unpaid objects of one type are on the
     /// bill of one shopkeeper at one price.
     // not modelled: next_shkp's rile_shk of an angry shopkeeper, which a
-    // merge test behind `&self` cannot do (M7)
+    // merge test behind `&self` cannot do; the next look of his at the hero
+    // raises his prices all the same (M8)
     // C: shk.c same_price
     pub(crate) fn same_price(&self, obj1: ItemId, obj2: ItemId) -> bool {
         let shks = self.fmon().into_iter().filter(|&m| {

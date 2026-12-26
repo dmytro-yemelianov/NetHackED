@@ -7,7 +7,7 @@
 
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Locale, Messages};
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
@@ -60,6 +60,10 @@ impl AgentSession {
             Command::Teleport => Ok(Plan::Act(ActionAst::Teleport)),
             Command::Read => self.read(answers),
             Command::Apply => self.apply(answers),
+            // C: apply.c dorub, before it asks what
+            Command::Rub if weapons::handless(w) => {
+                Err(refuse(Messages::cant_rub_without_hands(w.locale)))
+            }
             Command::Rub => self.item_arm("rub", &filters::RUB, answers, ActionAst::Rub),
             Command::Eat => self.eat(answers),
             Command::Wear => self.put_on("wear", &filters::WEAR, answers),
@@ -81,6 +85,7 @@ impl AgentSession {
             Command::Throw => self.throw(answers),
             // C: cmd.c do_fight
             Command::Fight => toward(w, "fight", "", answers, |c, _| ActionAst::MeleeAttack(c)),
+            Command::Kick if w.hero.mount.is_some() => kick_from_the_saddle(w, answers),
             Command::Kick => toward(w, "kick", "", answers, |c, _| ActionAst::Kick(c)),
             Command::Open => toward(w, "open", never_mind, answers, |c, _| {
                 ActionAst::OpenDoor(c)
@@ -90,6 +95,7 @@ impl AgentSession {
             Command::Pray | Command::Cast | Command::Jump => magic_arm(w, cmd, answers),
             Command::Turn | Command::KnownSpells => magic_arm(w, cmd, answers),
             Command::Ride => ride(w, answers),
+            Command::Monster => Ok(Plan::Act(ActionAst::Monster)),
             cmd => self.m3_arm(cmd, answers),
         }
     }
@@ -156,7 +162,7 @@ impl AgentSession {
     // C: eat.c doeat (floor food is not offered)
     fn eat(&self, answers: &mut Answers) -> Arm {
         // C doeat begins with floorfood: what lies here is asked about first, and then the pack
-        if answers.is_empty() && self.food_underfoot() {
+        if answers.is_empty() && self.world().something_to_eat_here() {
             return Ok(Plan::Act(ActionAst::EatHere));
         }
         let query = filters::eat_query(self.world());
@@ -167,14 +173,6 @@ impl AgentSession {
             return Err(refuse(Messages::cannot_eat_that(self.world().locale)));
         }
         Ok(Plan::Act(ActionAst::Eat(index)))
-    }
-
-    /// Something at her feet that `floorfood` would ask about.
-    // C: part of eat.c floorfood
-    fn food_underfoot(&self) -> bool {
-        let w = self.world();
-        let pile = w.arena.items_at_floor(w.hero_coord());
-        pile.iter().any(|&o| w.is_edible(o))
     }
 
     // C: do_wear.c dowear, doputon -> accessory_or_armor_on. A ring goes
@@ -194,8 +192,8 @@ impl AgentSession {
         }
         let worn = w.worn();
         let (left, right) = (worn.slot(WornMask::W_RINGL), worn.slot(WornMask::W_RINGR));
-        if ring && left.is_none() && right.is_none() {
-            let hand = Some(m3::ring_hand(cmd, w.locale, answers)?);
+        if ring && left.is_none() && right.is_none() && w.form_wears_rings() {
+            let hand = Some(m3::ring_hand(cmd, w, answers)?);
             return Ok(Plan::Act(ActionAst::PutOn { item: index, hand }));
         }
         if ring || cmd == "puton" {
@@ -214,11 +212,10 @@ impl AgentSession {
         let w = self.world();
         let (armor, accessories) = w.count_worn_stuff();
         if armor.is_empty() && accessories.is_empty() {
-            // not modelled: uskin, "The dragon scales are merged with your skin!" (M7)
             return Err(refuse(if accessory {
                 Messages::not_wearing_accessories(w.locale)
             } else {
-                Messages::not_wearing_armor(w.locale)
+                w.nothing_to_take_off()
             }));
         }
         let (only, cmd, q) = match accessory {
@@ -353,15 +350,36 @@ fn magic_arm(w: &SimulationWorld, cmd: Command, answers: &mut Answers) -> Arm {
 
 // C: pray.c dopray (prayconfirm is on by default)
 fn pray(w: &SimulationWorld, answers: &mut Answers) -> Arm {
+    confirmed(w, "pray", Messages::pray_confirm, ActionAst::Pray, answers)
+}
+
+/// A kick needs no direction from the saddle: it is the steed's, if she says so.
+// C: dokick.c dokick
+fn kick_from_the_saddle(w: &SimulationWorld, answers: &mut Answers) -> Arm {
+    let kick = ActionAst::Kick(w.hero_coord());
+    if !w.can_kick_a_steed() {
+        return Ok(Plan::Act(kick)); // the engine says why
+    }
+    confirmed(w, "kick", Messages::kick_your_steed, kick, answers)
+}
+
+/// C `yn_function(query, ynchars, ...) == 'y'` before a command.
+fn confirmed(
+    w: &SimulationWorld,
+    id: &str,
+    query: fn(Locale) -> &'static str,
+    action: ActionAst,
+    answers: &mut Answers,
+) -> Arm {
     match answers.take() {
         None => Err(Reply::Ask(Prompt {
-            id: "yn_function:pray".into(),
-            text: Messages::pray_confirm(w.locale).into(),
+            id: format!("yn_function:{id}"),
+            text: query(w.locale).into(),
             kind: PromptKind::YesNo {
                 choices: "yn".into(),
             },
         })),
-        Some(Answer::YesNo('y')) => Ok(Plan::Act(ActionAst::Pray)),
+        Some(Answer::YesNo('y')) => Ok(Plan::Act(action)),
         Some(_) => Err(refuse("")),
     }
 }
@@ -398,14 +416,10 @@ fn spell_menu(w: &SimulationWorld, answers: &mut Answers) -> Result<Option<usize
 // C: steed.c doride
 fn ride(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     if w.hero.mount.is_some() {
-        return Ok(Plan::Act(ActionAst::Dismount));
+        return Ok(Plan::Act(ActionAst::Ride(None)));
     }
     let Some(dir) = ask_direction("ride", w.locale, answers)? else {
         return Err(refuse(""));
     };
-    let steed = w.actor_at(neighbour(w, dir));
-    match steed.filter(|id| *id != w.player_id) {
-        Some(steed) => Ok(Plan::Act(ActionAst::Mount(steed))),
-        None => Err(refuse(Messages::nobody_there(w.locale))),
-    }
+    Ok(Plan::Act(ActionAst::Ride(Some(dir))))
 }

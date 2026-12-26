@@ -164,6 +164,14 @@ impl Messages {
         }
     }
 
+    /// C `flip_coin` (apply.c): the hero is under water.
+    pub fn coin_tumbles_away(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "It tumbles away.",
+            Locale::Uk => "Монета, перекидаючись, тоне.",
+        }
+    }
+
     /// C `flip_coin` (apply.c:4538), with `fingers_or_gloves(FALSE)`.
     pub fn coin_slips(locale: Locale) -> &'static str {
         match locale {

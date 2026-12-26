@@ -65,6 +65,9 @@ impl SimulationWorld {
             }
             None => {}
         }
+        let Some(dir) = self.getdir(dir, events) else {
+            return Ecmd::Ok;
+        };
         let here = self.hero_coord();
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
         if let (Some(steed), Direction::Down) = (steed, dir) {

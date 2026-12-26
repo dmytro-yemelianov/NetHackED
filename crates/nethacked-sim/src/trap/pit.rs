@@ -18,6 +18,7 @@ use crate::mtrap::mintrapflags::{FORCETRAP, RECURSIVETRAP, TOOKPLUNGE, VIASITTIN
 use crate::mtravel::is_pit;
 use crate::progress::A_STR;
 use crate::sight::UTrapType;
+use crate::trap::parts::Part;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What `trapeffect_pit` knows of the hero's fall before she falls.
@@ -356,8 +357,7 @@ impl SimulationWorld {
     }
 
     /// C `climb_pit()`: the hero tries to leave the pit.
-    // not modelled: body_part of a changed hero, whose "leg" is another (M7);
-    // `trapname` of a hallucinating hero, whose pit has another name (M8);
+    // not modelled: `trapname` of a hallucinating hero, whose pit has another name (M8);
     // the display's flush (the interface); the option `verbose`, on (M8)
     // C: trap.c climb_pit
     pub(crate) fn climb_pit(&mut self, events: &mut Vec<GameEvent>) {
@@ -371,8 +371,9 @@ impl SimulationWorld {
             say(events, Messages::ascend_from_the_pit(locale));
             self.leaves_the_pit(here, events);
         } else if self.rn2(2) == 0 && self.floor_boulder_at(here).is_some() {
-            say(events, Messages::leg_in_a_crevice(true, locale));
-            say(events, Messages::leg_in_a_crevice(false, locale));
+            let leg = self.body_part(self.player_id, Part::Leg);
+            say(events, &Messages::leg_in_a_crevice(true, leg, locale));
+            say(events, &Messages::leg_in_a_crevice(false, leg, locale));
         } else if self.flies_or_clings() && !sokoban {
             // eg fell in pit, then poly'd to a flying monster; or used '>'
             // to deliberately enter it

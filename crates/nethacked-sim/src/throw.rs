@@ -9,6 +9,7 @@ pub(crate) mod flight;
 mod gold;
 mod hurtle;
 mod kicked;
+mod leader;
 mod liquid;
 mod range;
 mod skip;
@@ -24,6 +25,7 @@ pub(crate) use volley::multishot_class_bonus;
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::ActionAst;
+use nethacked_data::mondata::{nohands, notake};
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, Direction, SlotId};
@@ -133,8 +135,9 @@ impl SimulationWorld {
     /// getobj's split of a counted pick (invent.c:2075-2084): the object
     /// handed on and the split (the part, its stack). `None`: a count of 0,
     /// getobj's cancel. A count of the whole stack splits nothing, nor
-    /// does an unsplittable stack. Not modelled: the cursed loadstone's
-    /// `corpsenm` kludge for `canletgo` (M7).
+    /// does an unsplittable stack. The count of a cursed loadstone (C's
+    /// `corpsenm` kludge for `canletgo`) is that of a throw alone, which
+    /// the line reads from its verb.
     // not modelled here: getobj's prompt, which the interface asks: its
     // lists (`sortloot`) and its refusal of an object the command would not
     // take (`silly_thing`, which the command says, as `drink` does) (M8)
@@ -172,8 +175,7 @@ impl SimulationWorld {
     /// `f`: fire the quivered item toward `dir`, or the wielded aklys. C's
     /// fire-assist (on by default) queues commands; see [`Self::fireassist`]:
     /// when it has a plan, `f` takes no time and does nothing else.
-    /// Not modelled: `flags.autoquiver` (off by default); a wielded
-    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7). C's
+    /// Not modelled: `flags.autoquiver` (off by default). C's
     /// `doquiver_core("fire")` when the quiver is empty is
     /// [`Self::fire_refill`] (A2 asks its question).
     // not modelled: the option `autoquiver` (off by default), with
@@ -182,6 +184,16 @@ impl SimulationWorld {
     pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {
         let mut events = Vec::new();
         if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        if let Some(uwep) = self.fire_applies() {
+            let took = match self.otyp(uwep) {
+                Some(K::BULLWHIP) => self.use_whip(uwep, &mut events),
+                _ => self.use_pole(uwep, true, &mut events),
+            };
+            if took {
+                self.scheduler.hero_act(NORMAL_SPEED);
+            }
             return events;
         }
         let uwep_throw_and_return = self.uwep().is_some_and(|w| self.throw_and_return(w));
@@ -194,8 +206,6 @@ impl SimulationWorld {
             obj = self.uwep();
             skip_fireassist = true;
         } else if obj.is_none() {
-            // not modelled: a wielded polearm's or bullwhip's apply
-            // (`use_pole`, `use_whip`, M7)
             if self.fireassist(dir).is_none() {
                 say(&mut events, Messages::have_no_ammunition(self.locale));
             }
@@ -252,6 +262,20 @@ impl SimulationWorld {
         events
     }
 
+    /// The wielded polearm or bullwhip that `f` applies: with nothing
+    /// quivered, or a polearm which reaches a monster while ammunition is.
+    // C: dothrow.c dofire
+    pub fn fire_applies(&self) -> Option<ItemId> {
+        let id = self.uwep().filter(|&w| !self.throw_and_return(w))?;
+        let uwep = self.weapon_obj(id)?;
+        let quiver = self.uquiver().and_then(|q| self.weapon_obj(q));
+        let applied = match quiver {
+            None => is_pole(&uwep) || uwep.otyp == Some(K::BULLWHIP),
+            Some(q) => is_ammo(q.class, q.skill) && is_pole(&uwep) && self.could_pole_mon(),
+        };
+        applied.then_some(id)
+    }
+
     /// C `dofire`'s fire-assist (`iflags.fireassist`, on by default): the
     /// commands C queues for `f` when the quivered ammunition's launcher is
     /// not wielded: `x` to the alternate weapon when it is the launcher,
@@ -276,9 +300,6 @@ impl SimulationWorld {
         };
         if !is_ammo(quiver.class, quiver.skill) {
             return None;
-        }
-        if uwep.as_ref().is_some_and(is_pole) {
-            // not modelled: could_pole_mon -> use_pole (apply, M7)
         }
         if ammo_and_launcher(&quiver, uwep.as_ref()) {
             return None;
@@ -327,22 +348,27 @@ impl SimulationWorld {
             && (!self.is_art(Some(id), "ART_MJOLLNIR") || self.acurr(Attr::Str) >= STR19_25)
     }
 
-    /// Not modelled: `notake` forms (M7) and the count prefix's `multi`.
+    /// Whether her form and her load let her throw or shoot at all; the
+    /// count prefix's `multi` is the agent's.
     // C: dothrow.c ok_to_throw
     fn ok_to_throw(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        if self
-            .youmonst_data()
-            .is_some_and(nethacked_data::mondata::nohands)
-        {
-            say(events, Messages::cannot_throw_form(true, self.locale));
+        let form = self.youmonst_data();
+        if let Some(form) = form.filter(|d| notake(d) || nohands(d)) {
+            let line = Messages::cannot_throw_form(!notake(form), self.locale);
+            say(events, line);
             return false;
         }
         !self.check_capacity(events)
     }
 
-    /// Whether `obj` may leave the hero's hands to `verb` it. Not
-    /// modelled: a tied leash and a saddle, and the count of a dropped
-    /// cursed loadstone (`corpsenm`) (M7).
+    /// C `obj->otyp == LEASH && obj->leashmon`: a leash tied to a pet.
+    pub fn leash_in_use(&self, obj: ItemId) -> bool {
+        self.otyp(obj) == Some(K::LEASH) && self.arena.items[obj].obj.leashmon != 0
+    }
+
+    /// Whether `obj` may leave the hero's hands to `verb` it. The saddle she
+    /// sits on, which C refuses too, is never in her pack. Not modelled: the
+    /// count of a dropped cursed loadstone (`corpsenm`) (M8).
     // C: do.c canletgo
     pub(crate) fn canletgo(
         &mut self,
@@ -371,6 +397,13 @@ impl SimulationWorld {
                 say(events, &line);
             }
             self.set_bknown(obj, true);
+            return false;
+        }
+        if self.leash_in_use(obj) {
+            if !verb.is_empty() {
+                let hand = self.body_part(self.player_id, crate::trap::parts::Part::Hand);
+                say(events, &Messages::leash_tied(hand, self.locale));
+            }
             return false;
         }
         true

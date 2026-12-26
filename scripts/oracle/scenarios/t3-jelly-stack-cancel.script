@@ -1,0 +1,16 @@
+; t3-jelly-stack-cancel: the split lump goes back
+@turns
+@magic
+@forms
+@want @next_ident mkobj\.c:521\nask What do you want to rub the royal jelly on\? [^\n]*\ncmd yn \x1b
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn 
+log off
+probe

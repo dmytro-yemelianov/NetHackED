@@ -25,7 +25,7 @@ mod role_init;
 mod save;
 mod starting;
 
-pub use hero_ctx::{HeroRooms, MklevGlobals, MoveContext, NhRect};
+pub use hero_ctx::{HeroRooms, MklevGlobals, MoveContext, NhRect, SpotGuard};
 pub use losehp::*;
 
 /// Stored state of a dungeon level when player travels to other floors.
@@ -267,6 +267,12 @@ pub struct SimulationWorld {
         skip_serializing_if = "crate::attack_state::AttackGlobals::is_default"
     )]
     pub attack: crate::attack_state::AttackGlobals,
+    /// C's other globals about the hero (`gu.unweapon`, `gh.hero_seq`, ...).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::hero_marks::HeroMarks::is_default"
+    )]
+    pub marks: crate::hero_marks::HeroMarks,
     /// C `wheads`, `wtails` and `wgrowtime`: the long worms of this level.
     #[serde(default, skip_serializing_if = "crate::worm::Worms::is_default")]
     pub worms: crate::worm::Worms,
@@ -290,7 +296,7 @@ fn is_any_pet(pet: &nethacked_data::PetType) -> bool {
     *pet == nethacked_data::PetType::Any
 }
 
-fn is_zero_u32(value: &u32) -> bool {
+pub(crate) fn is_zero_u32(value: &u32) -> bool {
     *value == 0
 }
 

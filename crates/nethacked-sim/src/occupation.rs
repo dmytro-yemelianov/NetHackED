@@ -6,6 +6,7 @@
 use nethacked_arena::{ActorId, ActorRecord, MApType};
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
 use nethacked_data::mondata::is_hider;
+use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::Prop;
 use nethacked_i18n::{Forcing, Locale, LockAct, LockWork, Messages, SafeCmd};
 use nethacked_types::AttackType;
@@ -39,6 +40,8 @@ pub enum Occupation {
     OpeningTin,
     /// C `set_occupation(engrave, "engraving", 0)`: `moveloop.engraving`.
     Engraving,
+    /// C `set_occupation(set_trap, "setting the trap", 0)`: `marks.trapinfo`.
+    SettingTrap,
 }
 
 impl Occupation {
@@ -57,6 +60,7 @@ impl Occupation {
             Occupation::TakingOff { disarming: true } => "disarming",
             Occupation::Digging { chopping, .. } if *chopping => "chopping",
             Occupation::Digging { .. } => "digging",
+            Occupation::SettingTrap => "setting the trap",
             Occupation::PickingLock(act) => act.text(Locale::En),
             Occupation::ForcingLock => "forcing the lock",
             Occupation::Studying => "studying",
@@ -109,14 +113,9 @@ impl SimulationWorld {
         })
     }
 
-    /// C `noattacks`: every attack is passive or an explosion at death.
-    // C: mondata.c noattacks
+    /// [`noattacks`] of the monster `m`.
     pub(crate) fn noattacks(&self, m: &ActorRecord) -> bool {
-        self.ruleset.monster_for_actor(m).is_some_and(|def| {
-            def.attacks
-                .iter()
-                .all(|a| matches!(a.at, AttackType::Passive | AttackType::Boom))
-        })
+        self.ruleset.monster_for_actor(m).is_some_and(noattacks)
     }
 
     /// C `danger_uprops`: stoned, slimed, strangled or sick.
@@ -237,6 +236,7 @@ impl SimulationWorld {
             Some(Occupation::Studying) => self.learn(&mut events),
             Some(Occupation::Engraving) => self.engrave(&mut events),
             Some(Occupation::OpeningTin) => self.opentin(&mut events),
+            Some(Occupation::SettingTrap) => self.set_trap(&mut events),
             None => false,
         };
         if !going {
@@ -283,9 +283,10 @@ impl SimulationWorld {
                     Occupation::ForcingLock => {
                         Messages::forcing_lock(Forcing::Stop, self.locale).into()
                     }
-                    Occupation::Studying | Occupation::OpeningTin | Occupation::Engraving => {
-                        Messages::stop_working(occ.verb(), self.locale)
-                    }
+                    Occupation::Studying
+                    | Occupation::OpeningTin
+                    | Occupation::Engraving
+                    | Occupation::SettingTrap => Messages::stop_working(occ.verb(), self.locale),
                 };
                 say(events, &line);
             }
@@ -334,4 +335,10 @@ impl SimulationWorld {
             self.stop_occupation(events);
         }
     }
+}
+/// C `noattacks(ptr)`: every attack is passive or an explosion at death.
+// C: mondata.c noattacks
+pub(crate) fn noattacks(def: &MonsterDef) -> bool {
+    let idle = |at| matches!(at, AttackType::Passive | AttackType::Boom);
+    def.attacks.iter().all(|a| idle(a.at))
 }

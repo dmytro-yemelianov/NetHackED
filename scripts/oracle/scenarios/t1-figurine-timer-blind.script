@@ -1,0 +1,21 @@
+; t1-figurine-timer-blind: the curse brings it to life in her pack
+@turns
+@magic
+@forms
+@want You feel
+@retry 20
+yn-default n
+setup
+identify
+set blind 100
+set figtimer 3
+probe
+log on
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

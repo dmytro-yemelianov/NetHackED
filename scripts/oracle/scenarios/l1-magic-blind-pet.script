@@ -1,0 +1,17 @@
+; l1-magic-blind-pet: blind, the whistle moves them unseen
+@turns
+@magic
+@forms
+@want strange whistling
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set blind 100
+probe
+log on
+key a
+yn a
+log off
+probe

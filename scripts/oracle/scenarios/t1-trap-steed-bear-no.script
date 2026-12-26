@@ -1,0 +1,18 @@
+; t1-trap-steed-bear-no: she thinks better of it
+@turns
+@magic
+@forms
+@nowizard
+@want Continue your attempt
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key a
+yn a
+yn n
+log off
+probe

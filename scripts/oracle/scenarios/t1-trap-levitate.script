@@ -1,0 +1,18 @@
+; t1-trap-levitate: not while levitating
+@turns
+@magic
+@forms
+@want can't set a trap
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn b
+yn r
+key a
+yn a
+log off
+probe

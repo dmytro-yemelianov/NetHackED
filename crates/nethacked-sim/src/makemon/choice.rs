@@ -8,12 +8,14 @@ use nethacked_data::generation::{
     mclass_maxf, mk_gen_ok, mongen_order, reservoir, rndmonst_candidates, wrong_elem_type,
     DungeonAlign, MonsterGenContext,
 };
+use nethacked_data::ruleset::quest_enemies;
 use nethacked_data::MonsterDef;
 use nethacked_types::EndgamePlane;
 
 use crate::dungeon::d_level;
 use crate::mkobj::species::Mndx;
 use crate::mkobj::Birthplace;
+use crate::mvitals::G_GENOD;
 use crate::world::SimulationWorld;
 
 /// What C `mkclass(class, spc)` takes besides the common ones (`spc`).
@@ -61,8 +63,6 @@ impl SimulationWorld {
 
     /// C `rndmonst_adj(minadj, maxadj)`: the same with an adjusted
     /// difficulty.
-    // not modelled: the quest's own monsters, six times in seven
-    // (`qt_montype`, M7)
     // C: makemon.c rndmonst_adj
     pub(crate) fn rndmonst_adj(
         &mut self,
@@ -70,6 +70,11 @@ impl SimulationWorld {
         minadj: i32,
         maxadj: i32,
     ) -> Option<Mndx> {
+        if self.In_quest(self.u_uz()) && self.rn2(7) != 0 {
+            if let Some(enemy) = self.qt_montype() {
+                return Some(enemy);
+            }
+        }
         let rules = Arc::clone(&self.ruleset);
         let ctx = self.monster_context(place);
         let plane = self.monster_spawn_context().endgame_plane;
@@ -84,6 +89,20 @@ impl SimulationWorld {
         let chosen = reservoir(&candidates, |n| Ok::<_, Infallible>(self.rn2(n)));
         let Ok(chosen) = chosen;
         chosen
+    }
+
+    /// C `qt_montype()`: a monster of the hero's quest: one of her role's two
+    /// enemies, the first four times in five, or one of that enemy's class.
+    // C: questpgr.c qt_montype
+    fn qt_montype(&mut self) -> Option<Mndx> {
+        let [enemy1, enemy2] = quest_enemies(self.role_id?);
+        let (qpm, class) = if self.rn2(5) != 0 { enemy1 } else { enemy2 };
+        if let Some(qpm) = qpm {
+            if self.rn2(5) != 0 && self.mvflags(qpm) & G_GENOD == 0 {
+                return self.species_index(qpm);
+            }
+        }
+        self.mkclass(class, ClassPick::default())
     }
 
     /// C `mkclass(class, spc)`: a species of the class with this letter by

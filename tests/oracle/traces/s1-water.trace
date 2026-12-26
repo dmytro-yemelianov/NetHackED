@@ -1,0 +1,125 @@
+# scenario: s1-water
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 15
+# Dx: 17
+# Co: 18
+# In: 7
+# Wi: 8
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: s1-water.lua
+# debug_flags: mongen=on hunger=off
+# seed: 72255369
+# now: 1797163200
+# script-hash: 62d46c8db3bd9232
+# end-St: 15
+# end-Dx: 17
+# end-Co: 18
+# end-In: 7
+# end-Wi: 8
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 8
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: -1
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 146:149 147:146 148:147 149:148 159:160 160:159 166:168 167:169 168:167 169:166 173:181 174:197 175:184 176:191 177:188 178:198 179:193 180:183 181:189 182:199 183:182 184:173 185:179 186:180 187:200 188:185 189:196 190:175 191:178 192:177 193:174 194:190 195:194 196:176 197:192 198:186 199:195 200:187 201:208 203:206 204:201 205:211 206:205 208:210 210:204 211:203 297:321 298:308 299:307 300:320 301:297 302:299 303:316 304:302 305:298 306:301 307:311 308:309 309:314 311:319 312:300 313:303 314:306 315:313 316:305 317:318 318:317 319:304 320:315 321:312 323:345 324:361 325:336 326:363 327:344 328:339 329:338 330:360 331:330 332:323 333:329 334:341 335:340 336:352 337:334 338:359 339:337 340:328 341:347 342:333 343:351 344:346 345:326 346:358 347:332 348:357 349:335 350:354 351:325 352:342 354:331 355:349 356:362 357:327 358:355 359:350 360:343 361:348 362:324 363:356 366:381 368:374 369:391 370:380 371:392 374:395 375:386 376:397 377:390 378:404 379:387 380:382 381:377 382:403 383:406 384:385 385:401 386:400 387:370 389:405 390:378 391:371 392:396 393:399 394:369 395:375 396:368 397:366 398:389 399:393 400:398 401:376 402:394 403:402 404:379 405:384 406:383 410:424 411:413 412:434 413:429 414:415 415:426 416:432 418:431 419:428 420:411 421:437 422:425 423:433 424:420 425:427 426:410 427:430 428:421 429:416 430:412 431:418 432:422 433:423 434:436 436:414 437:419 446:443 448:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0m1W10{67}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0m1W10{67}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0m1W10{67}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0m1W10{67}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0m1W10{67}00 roomno=00{80}
+level row 5 typ=20202P{10}2H2P{66}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/3/20{67}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}060301{67}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 48 mnum=100 species=100 cham=-1 x=11 y=5 mux=0 muy=0 mhp=14 mhpmax=14 m_lev=2 movement=0 mtame=10 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=1048576 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":10,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[{"o_id":49,"otyp":235,"quan":1,"spe":0,"corpsenm":48,"owt":200,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1048576,"leashmon":48}]
+hero x=11 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=15 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=50 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=48 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=10 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=8 dex=17 con=18 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536],[42,0,67108864,0]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[15,7,8,17,18,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
+vitals 100 born=1 died=0 flags=0
+cmd key m
+cmd key l
+rng rn2(3)=0 @landing_spot steed.c:543
+rng rn2(5)=4 @landing_spot steed.c:543
+rng rn2(7)=5 @landing_spot steed.c:543
+msg The saddled pony falls into the water!
+msg You kill the poor saddled pony!
+rng rn2(20)=2 @water_damage trap.c:4774
+rng rn2(6)=5 @xkilled mon.c:3600
+rng rn2(2)=0 @corpse_chance mon.c:3261
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=2 @start_corpse_timeout mkobj.c:1413
+rng rn2(2)=1 @xkilled mon.c:3677
+msg You hear the rumble of distant thunder...
+msg You fall into the moat!
+msg You sink like a rock.
+rng rn2(8)=4 @rnd_nextto_goodpos trap.c:4959
+rng rn2(7)=2 @rnd_nextto_goodpos trap.c:4959
+rng rn2(6)=1 @rnd_nextto_goodpos trap.c:4959
+rng rn2(5)=2 @rnd_nextto_goodpos trap.c:4959
+rng rn2(4)=1 @rnd_nextto_goodpos trap.c:4959
+rng rn2(3)=0 @rnd_nextto_goodpos trap.c:4959
+rng rn2(2)=0 @rnd_nextto_goodpos trap.c:4959
+rng rn2(1)=0 @rnd_nextto_goodpos trap.c:4959
+msg You try to crawl out of the water.
+msg Pheew!  That was close.
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=87 @moveloop_core allmain.c:360
+sq 12 5 pile=[{"o_id":50,"otyp":265,"quan":1,"spe":2,"corpsenm":100,"owt":1300,"known":1,"dknown":1,"age":1,"timed":1,"timers":[[1,243]]},{"o_id":49,"otyp":235,"quan":1,"spe":0,"corpsenm":48,"owt":200,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"leashmon":48}]
+level timers n=1 list=[{"kind":3,"func":1,"when":243,"o_id":50}]
+mongone 48
+hero x=13 y=4 luck=-1 uluck=-1 alignrecord=-25 alignabuse=25 moves=2 ident=52 usteed=0 ux0=12 uexp=8 props=[[2,0,0,352321536]] track={"cnt":1,"pnt":1,"sq":[[13,4]]} hero_seq=17
+vitals 100 born=1 died=1 flags=0
+cmd key m
+cmd key l
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=57 @moveloop_core allmain.c:360
+rng rn2(31)=20 @moveloop_core allmain.c:415
+hero x=14 moves=3 ux0=13 uy0=4 track={"cnt":2,"pnt":2,"sq":[[13,4],[14,4]]} hero_seq=25

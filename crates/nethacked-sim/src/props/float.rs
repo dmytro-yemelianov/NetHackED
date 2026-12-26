@@ -4,11 +4,12 @@
 
 use nethacked_arena::ActorId;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::mondata::is_animal;
+use nethacked_data::mondata::{is_animal, is_floater, is_flyer};
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::symbols::cmap::{S_dnladder, S_dnstair};
-use nethacked_data::Prop;
-use nethacked_i18n::{LiquidLine, Messages, SelfTouch, Sense};
+use nethacked_data::{MonsterDef, Prop};
+use nethacked_i18n::monnam::{mon_nam, monnam_cap};
+use nethacked_i18n::{makeplural, LiquidLine, Messages, MountLine, RiderLine, SelfTouch, Sense};
 use nethacked_types::TrapType;
 
 use crate::end::Killer;
@@ -18,6 +19,8 @@ use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
 use crate::pets::is_room;
 use crate::sight::UTrapType;
+use crate::steed::Dismount;
+use crate::trap::parts::Part;
 use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
@@ -38,7 +41,7 @@ impl SimulationWorld {
             let text = Messages::start_to_float(self.hallucination(), self.locale);
             say(events, text);
         }
-        // not modelled: u.usteed, the steed floats or throws the hero (M7)
+        self.steed_floats_up(events);
         if self.flying() {
             say(events, Messages::flight_uncontrolled(self.locale));
         }
@@ -46,14 +49,37 @@ impl SimulationWorld {
         self.encumber_msg(events);
     }
 
+    /// `float_up` of a rider: a steed that neither floats nor flies comes
+    /// along by magic, or stays below.
+    // C: part of trap.c float_up
+    fn steed_floats_up(&mut self, events: &mut Vec<GameEvent>) {
+        let airborne = |d: &MonsterDef| is_floater(d) || is_flyer(d);
+        let steed = self.usteed();
+        let Some(steed) = steed.filter(|&s| !self.mdat(s).is_some_and(airborne)) else {
+            return;
+        };
+        let view = self.monster_view(steed);
+        if self.lev_at_will() {
+            let who = monnam_cap(&view, self.locale);
+            say(
+                events,
+                &Messages::mount_line(MountLine::FloatsUp(&who), self.locale),
+            );
+        } else {
+            let who = mon_nam(&view, self.locale);
+            self.rider_says(RiderLine::CannotStayOn(&who), events);
+            self.dismount_steed(Dismount::Generic, events);
+        }
+    }
+
     /// `float_up` of a hero in a trap: she leaves a pit, any other holds her
     /// (C's `float_vs_flight` blocks the levitation then). C compares
     /// `utraptype` with the trap type `WEB`, not with `TT_WEB`: a web has the
     /// line of the bear trap.
-    // not modelled: body_part(LEG) of a changed hero (M7)
     // C: trap.c float_up
     fn float_up_held(&mut self, events: &mut Vec<GameEvent>) {
         let (here, locale) = (self.hero_coord(), self.locale);
+        let leg = self.body_part(self.player_id, Part::Leg);
         match self.plight.utraptype {
             UTrapType::Pit => {
                 self.reset_utrap(false, events);
@@ -62,14 +88,17 @@ impl SimulationWorld {
                 self.fill_pit(here, events);
             }
             UTrapType::Lava | UTrapType::InFloor => {
-                say(events, Messages::body_pulls_upward(locale));
+                say(
+                    events,
+                    &Messages::body_pulls_upward(&makeplural(leg), locale),
+                );
             }
             UTrapType::BuriedBall => {
                 let cc = self.buried_ball(here).map_or(here, |(_, cc)| cc);
                 let floor = is_room(self.level.get_tile(cc));
-                say(events, Messages::lighter_but_chained(floor, locale));
+                say(events, &Messages::lighter_but_chained(floor, leg, locale));
             }
-            _ => say(events, Messages::float_up_slightly(locale)),
+            _ => say(events, &Messages::float_up_slightly(leg, locale)),
         }
     }
 
@@ -231,7 +260,9 @@ impl SimulationWorld {
             return;
         }
         let here = self.hero_coord();
-        // not modelled: a flying steed (M7)
+        let airborne = |d: &MonsterDef| is_floater(d) || is_flyer(d);
+        let steed = self.usteed().and_then(|s| self.mdat(s));
+        let steed_flies = steed.is_some_and(airborne);
         if self.sokoban_rules() && self.level.traps.contains_key(&here) {
             // the air currents of Sokoban knock her off her feet
             let line = match self.hallucination() {
@@ -240,8 +271,15 @@ impl SimulationWorld {
             };
             say(events, line.text(self.locale));
             let n = self.rnd(2) as i32;
-            self.losehp(n, Killer::by("dangerous winds"), events);
+            if self.losehp(n, Killer::by("dangerous winds"), events) {
+                return;
+            }
+            if self.usteed().is_some() {
+                self.dismount_steed(Dismount::Fell, events);
+            }
             self.selftouch(SelfTouch::AsYouFall, events);
+        } else if steed_flies {
+            self.rider_says(RiderLine::SettlesInSaddle, events);
         } else if self.hallucination() {
             let pool = self.level.get_tile(here).is_pool();
             say(events, Messages::bummer_landed(pool, self.locale));

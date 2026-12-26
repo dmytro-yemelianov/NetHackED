@@ -1,0 +1,16 @@
+; t3-glass-fire-ray: a fire ray passes over crystal plate mail, which stays
+@turns
+@magic
+@forms
+@want \A(?=.*^sq 12 5 [^\n]*"otyp":122,).*?@dobuzz zap\.c:4824\n
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

@@ -161,7 +161,6 @@ impl SimulationWorld {
             return false; // C: done() does not come back
         };
         self.u_on_newpos(at);
-        self.place_steed_with_hero();
         self.earth_sense(events);
         self.vision_recalc();
         if self.level.get_tile(u) != self.level.get_tile(at) {
@@ -438,7 +437,6 @@ impl SimulationWorld {
                 // steed is hurtling, move hero which will also move steed
                 self.plight.set_u0(self.hero_coord());
                 self.u_on_newpos(at);
-                self.place_steed_with_hero();
                 self.vision_recalc();
             }
             self.set_apparxy(mon);

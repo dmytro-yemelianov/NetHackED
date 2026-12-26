@@ -110,15 +110,19 @@ impl Messages {
 
     /// `namefloorobj`'s goal (do_name.c:691) in `getpos`'s line
     /// (getpos.c:861).
-    pub fn move_cursor_to_object(locale: Locale) -> &'static str {
+    pub fn move_cursor_to_object(over: bool, locale: Locale) -> &'static str {
         match locale {
+            Locale::En if over => "Move cursor to object on map (or '.' for one over you):",
+            Locale::Uk if over => {
+                "Наведіть курсор на річ на карті (або '.' для тієї, що над вами):"
+            }
             Locale::En => "Move cursor to object on map (or '.' for one under you):",
             Locale::Uk => "Наведіть курсор на річ на карті (або '.' для тієї, що під вами):",
         }
     }
 
     /// `docall`'s question (do_name.c:651): "Call a brilliant blue potion:".
-    // not modelled: "Call a stream of %s fluid:", the water of a sink (M7)
+    // not modelled: "Call a stream of %s fluid:", the water of a sink (M8)
     pub fn call_type(o: &ObjView, locale: Locale) -> String {
         let (frame, last_r) = match locale {
             Locale::En => (("Call ", ":"), "thing"),

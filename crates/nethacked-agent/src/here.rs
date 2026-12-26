@@ -206,7 +206,7 @@ fn look_inside(w: &mut SimulationWorld, mon: ActorId, events: &mut Vec<GameEvent
             return lines;
         }
     }
-    // not modelled: the class headings of display_minventory's menu (M7:
+    // not modelled: the class headings of display_minventory's menu (M8:
     // the look gives lines, not a menu)
     lines.push(Messages::engulfer_contents(&into, blind, loc));
     lines.extend(minvent.iter().map(|&id| w.doname_observe(id)));

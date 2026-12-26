@@ -1,6 +1,6 @@
 ; trap-mon-knows: a hill orc that has seen every kind of trap comes down the corridor over a pit
 @turns
-@want ^cmd 
+@want \A(?=.*mtrapseen=4294967295)
 yn-default y
 setup
 monset hill_orc hpmax 200

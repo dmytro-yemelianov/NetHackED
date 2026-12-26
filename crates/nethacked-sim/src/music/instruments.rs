@@ -95,11 +95,7 @@ impl SimulationWorld {
         };
         if (dx, dy, dz) == (0, 0, 0) {
             let damage = self.zapyourself(instr, true, events);
-            let uhim = match self.poly_gender() {
-                0 => "him",
-                1 => "her",
-                _ => "it",
-            };
+            let uhim = self.uhim();
             let killer = Killer::by(format!("using a magical horn on {uhim}self"));
             // fire or frost damage
             if damage != 0 && self.losehp(damage, killer, events) {

@@ -1,0 +1,15 @@
+; t3-read-grease-can: a can of grease
+@turns
+@magic
+@forms
+@want no label
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+log off
+probe

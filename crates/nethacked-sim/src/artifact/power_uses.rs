@@ -161,7 +161,6 @@ impl SimulationWorld {
 
     /// `invoke_create_portal` with the dungeon chosen; `None`: none is. She
     /// goes to the closest level of it that she knows.
-    // not modelled: next_to_u, a pet on a leash (M8)
     // C: artifact.c invoke_create_portal
     pub(crate) fn invoke_create_portal(
         &mut self,
@@ -187,6 +186,7 @@ impl SimulationWorld {
             || self.in_endgame()
             || self.lev_in_endgame(newlev)
             || newlev.dnum == self.u_uz().dnum
+            || !self.next_to_u(events)
         {
             self.invoke_line(InvokeLine::Disoriented, events);
             return;

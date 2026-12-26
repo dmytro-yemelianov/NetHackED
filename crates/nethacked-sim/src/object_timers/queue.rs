@@ -17,7 +17,6 @@ pub enum ObjectTimerKind {
     MeltIceAway,
     /// C `BURN_OBJECT`: a lit lamp or candle burns its fuel.
     BurnObject,
-    // not modelled: FIG_TRANSFORM has its kind and no callback yet (M7)
     /// C `HATCH_EGG`.
     HatchEgg,
     /// C `FIG_TRANSFORM`: a cursed or blessed figurine comes alive.

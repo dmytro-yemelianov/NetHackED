@@ -1,5 +1,5 @@
 ; muse-sleep: a gnome zaps a wand of sleep at the hero in plate mail +9 (a shot may miss: the seed picks one that does)
-@want (?=.*^call use_offensive)(?=.*whizzes by you)
+@want \A(?=.*^call use_offensive)(?=.*^msg The sleep ray whizzes by you!)
 @state
 @calls find_offensive use_offensive dobuzz zhitu
 @cap 500

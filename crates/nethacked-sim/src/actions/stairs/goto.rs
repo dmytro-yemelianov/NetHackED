@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ActorId, DLevel};
 use nethacked_core::inventory::EncumbranceTier;
-use nethacked_core::{QuestProgress, QUEST_MIN_ALIGNMENT};
+use nethacked_core::QuestProgress;
 use nethacked_i18n::{Messages, SelfTouch, StairPassage};
 use nethacked_types::{BranchId, TrapRecord, TrapType};
 
@@ -12,6 +12,7 @@ use crate::events::GameEvent;
 use crate::mklev::coord_of;
 use crate::peace::alignment_type;
 use crate::splev::themes::LuaThemeGroup;
+use crate::steed::Dismount;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// How the hero comes to the level: C `goto_level`'s arguments.
@@ -122,7 +123,7 @@ impl SimulationWorld {
         how: Arrival,
         events: &mut Vec<GameEvent>,
     ) -> Vec<ActorId> {
-        self.leave_level(left, to.1, how.falling, events);
+        self.leave_level(to.1, how.falling, events);
         let mydogs = self.keepdogs(false, events);
         self.recalc_mapseen(); // before she leaves the level
         let cant_go_back = left.newdungeon && to.0 == BranchId::ElementalPlanes;
@@ -183,7 +184,6 @@ impl SimulationWorld {
 
     /// The force that may turn a hero who climbs through Gehennom with the Amulet: the level
     /// it sends her to, her own when she only moves on it.
-    // not modelled: next_to_u, a pet on a leash (M7)
     // C: do.c goto_level
     fn mysterious_force(
         &mut self,
@@ -223,6 +223,7 @@ impl SimulationWorld {
         self.mysterious_force_count += self.rn2(diff as u32 + 2);
         if newlevel == uz {
             self.safe_teleds(false, events);
+            let _ = self.next_to_u(events);
         }
         Some(newlevel.dlevel as usize)
     }
@@ -254,15 +255,7 @@ impl SimulationWorld {
     fn ok_to_quest(&self) -> bool {
         let quest = &self.quest_state;
         let got = quest.progress != QuestProgress::Unassigned;
-        (got && self.is_pure()) || quest.killed_leader
-    }
-
-    /// C `is_pure(FALSE) > 0`: her alignment is good and the one she began with.
-    // not modelled: a hero who converted, `u.ualignbase[A_CURRENT]` (M7)
-    // C: quest.c is_pure
-    fn is_pure(&self) -> bool {
-        self.alignment_record >= QUEST_MIN_ALIGNMENT
-            && alignment_type(self.hero_alignment()) == self.ualignbase_original()
+        (got && self.is_pure() > 0) || quest.killed_leader
     }
 
     /// Where the hero comes to the new level: at the portal, by the stairs,
@@ -326,7 +319,6 @@ impl SimulationWorld {
 
     /// `goto_level`'s line of the stairs the hero went by, and her fall
     /// down them, burdened, punished or fumbling.
-    // not modelled: the steed's `dismount_steed` (M7)
     // C: do.c goto_level
     fn stair_passage(&mut self, up: bool, ladder: bool, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -358,12 +350,17 @@ impl SimulationWorld {
                     return;
                 }
             }
-            let dmg = maybe_half_phys(self.rnd(3) as i32, self.half_physical_damage());
-            let killer = Killer::by(match ladder {
-                true => "falling off a ladder",
-                false => "tumbling down a flight of stairs",
-            });
-            self.losehp(dmg, killer, events);
+            // falling off steed has its own losehp() call
+            if self.usteed().is_some() {
+                self.dismount_steed(Dismount::Fell, events);
+            } else {
+                let dmg = maybe_half_phys(self.rnd(3) as i32, self.half_physical_damage());
+                let killer = Killer::by(match ladder {
+                    true => "falling off a ladder",
+                    false => "tumbling down a flight of stairs",
+                });
+                self.losehp(dmg, killer, events);
+            }
             if self.ending.game.is_none() {
                 self.selftouch(SelfTouch::Falling, events);
             }

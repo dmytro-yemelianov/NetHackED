@@ -20,6 +20,32 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 pub(crate) const MINE_TRIGGER_WT: u32 = 800 / 2;
 
 impl SimulationWorld {
+    /// The steed on the mine at `trap`: its `m_id`, and the saddle that lies
+    /// there once it is dead. The mine carries the mark `once` meanwhile, as
+    /// no other does: C's `recursive_mine`, which prevents a landmine from
+    /// killing the steed, throwing you to the ground, and then affecting you
+    /// again because it hasn't been deleted yet.
+    // C: part of trap.c trapeffect_landmine
+    fn steed_on_mine(
+        &mut self,
+        trap: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> (Option<u32>, Option<ItemId>) {
+        let steed = self.usteed().and_then(|s| self.arena.actors.get(s));
+        let steed_mid = steed.map(|s| s.mon.m_id);
+        for on in [true, false] {
+            if let Some(t) = self.level.traps.get_mut(&trap) {
+                t.once = on;
+            }
+            if on {
+                let _ = self.steedintrap(trap, None, events);
+            }
+        }
+        let pile = self.arena.items_at_floor(self.hero_coord());
+        let saddle = pile.into_iter().find(|o| self.otyp(*o) == Some(K::SADDLE));
+        (steed_mid, saddle)
+    }
+
     /// C `trapeffect_landmine`.
     // C: trap.c trapeffect_landmine
     pub(crate) fn trapeffect_landmine(
@@ -46,16 +72,16 @@ impl SimulationWorld {
                 return TRAP_EFFECT_FINISHED;
             }
         } else {
-            // not modelled: recursive_mine, the mine that throws her off a
-            // steed onto the same mine (dismount_steed, M7)
+            if self.level.traps.get(&trap).is_some_and(|t| t.once) {
+                return TRAP_EFFECT_FINISHED;
+            }
             self.feeltrap(trap);
             let yours = self.made_by_hero(trap);
             say(events, &Messages::you_trigger_a_mine(yours, self.locale));
-            let steed = self.usteed().and_then(|s| self.arena.actors.get(s));
-            steed_mid = steed.map(|s| s.mon.m_id);
-            let _ = self.steedintrap(trap, None, events);
-            let pile = self.arena.items_at_floor(self.hero_coord());
-            saddle = pile.into_iter().find(|o| self.otyp(*o) == Some(K::SADDLE));
+            (steed_mid, saddle) = self.steed_on_mine(trap, events);
+            if self.ending.game.is_some() {
+                return TRAP_EFFECT_FINISHED;
+            }
             for side in [WornMask::W_RINGL, WornMask::W_RINGR] {
                 let timex = 41 + self.rn2(35); // rn1(35, 41)
                 self.set_wounded_legs(side, timex, events);
@@ -71,16 +97,24 @@ impl SimulationWorld {
         }
         self.blow_up_landmine(trap, events);
         let here = self.hero_coord();
-        if let (Some(steed_mid), Some(saddle), None) = (steed_mid, saddle, self.usteed()) {
-            let fobj = self.arena.items_at_floor(here);
-            let _ = self.keep_saddle_with_steedcorpse(steed_mid, &fobj, saddle);
-        }
+        self.saddle_after_blast(steed_mid, saddle);
         // fall recursively into the pit...
         if self.trap_at(here).is_some() {
             self.dotrap(here, RECURSIVETRAP, events);
         }
         self.fill_pit(here, events);
         TRAP_EFFECT_FINISHED
+    }
+
+    /// The saddle of a steed the mine killed goes to its corpse, wherever the
+    /// blast threw that; the blast may have burnt the saddle in lava.
+    // C: trap.c trapeffect_landmine
+    fn saddle_after_blast(&mut self, steed_mid: Option<u32>, saddle: Option<ItemId>) {
+        let saddle = saddle.filter(|s| self.arena.items.contains_key(*s));
+        if let (Some(steed_mid), Some(saddle), None) = (steed_mid, saddle, self.usteed()) {
+            let fobj: Vec<ItemId> = self.fobj().into_iter().map(|(o, _)| o).collect();
+            let _ = self.keep_saddle_with_steedcorpse(steed_mid, &fobj, saddle);
+        }
     }
 
     /// `trap->ttyp = PIT; trap->madeby_u = FALSE`.

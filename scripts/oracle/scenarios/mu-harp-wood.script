@@ -1,6 +1,6 @@
 ; mu-harp-wood: the hero improvises on uncursed wooden harp
 @turns
-@want ^cmd key a
+@want \A(?=.*"otyp":253,)(?=.*^msg [^\n]*You start playing your harp\.)(?=.*^msg [^\n]*Your harp twangs\.)
 yn-default n
 setup
 probe

@@ -14,6 +14,7 @@ use crate::memory::trapname;
 use crate::monmove::carry::WT_TOOMUCH_DIAGONAL;
 use crate::mtrap::mintrapflags::{FAILEDUNTRAP, NOWEBMSG};
 use crate::question::PendingQuestion;
+use crate::steed::Dismount;
 use crate::trap::web_fight::is_blade;
 use crate::travel::TEST_MOVE;
 use crate::weapon::WeaponObj;
@@ -165,7 +166,6 @@ impl SimulationWorld {
 
     /// C `move_into_trap(ttmp)`: while attempting to disarm an adjacent
     /// trap, she has fallen into it.
-    // not modelled: check_leash (M7)
     // C: trap.c move_into_trap
     fn move_into_trap(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {
         let from = self.hero_coord();
@@ -192,6 +192,7 @@ impl SimulationWorld {
             to: trap,
         });
         self.vision_recalc();
+        self.check_leash(from, events);
         self.put_bc_back(dragged, events);
         // marking the trap unseen forces dotrap() to treat it like a new
         // discovery
@@ -248,7 +249,6 @@ impl SimulationWorld {
     }
 
     /// `try_disarm`'s refusals: whether she comes to try at all.
-    // not modelled: rider_cant_reach of an unskilled rider (M7)
     // C: trap.c try_disarm
     fn gets_at_trap(
         &mut self,
@@ -281,7 +281,12 @@ impl SimulationWorld {
         }
         // duplicate tight-space checks from test_move; untrappable traps are
         // located on the ground
-        if self.trap_past_tight_corner(at) || !self.can_reach_floor(under_u) {
+        let tight = self.trap_past_tight_corner(at);
+        if tight || !self.can_reach_floor(under_u) {
+            if let Some(steed) = self.unskilled_rider().filter(|_| !tight) {
+                self.rider_cant_reach(steed, events);
+                return false;
+            }
             let line = Messages::unable_to_reach_trap(trapname(ttype), loc);
             say(events, &line);
             return false;
@@ -338,7 +343,10 @@ impl SimulationWorld {
                     Messages::untrap_line(UntrapLine::WebSticksToYou, loc),
                 );
                 self.dotrap(here, NOWEBMSG, events);
-                // not modelled: dismount_steed, a rider falls (M7)
+                if self.usteed().is_some() && self.plight.utrap != 0 {
+                    // you, not steed, are trapped
+                    self.dismount_steed(Dismount::Fell, events);
+                }
             }
         }
         if self.arena.actors[mtmp].mon.mtrapped {

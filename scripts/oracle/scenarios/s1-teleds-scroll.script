@@ -1,0 +1,20 @@
+; s1-teleds-scroll: a teleport scroll moves steed and rider
+@turns
+@magic
+@forms
+@nowizard
+@want usteed=[1-9].*?^msg As you read the scroll, it disappears\..*?^msg You materialize in a different location!
+@retry 4
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key r
+yn a
+key l
+key l
+key .
+log off
+probe

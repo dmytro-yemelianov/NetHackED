@@ -1,17 +1,16 @@
 //! The getobj callbacks of the item commands, as [`Fit`], and each
 //! command's [`ItemQuery`].
-//!
-//! Polymorphed forms (C `canwearobj`, `is_edible` for metallivores) are left
-//! out.
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
+use nethacked_data::mondata::throws_rocks;
 use nethacked_data::{item_skill, ItemDef, ItemKindId as K, Prop, WornMask};
 use nethacked_sim::question::GetobjOk;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::ItemClass as C;
 
 use crate::getobj::{carried_ids, Fit, ItemQuery};
+use crate::screen::hero_form;
 
 /// `hands` is the C callback's answer for `-` (`obj_ok(NULL)`). Gold is
 /// excluded; [`with_gold`] changes that.
@@ -173,7 +172,7 @@ pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
 }
 
 // C: invent.c any_obj_ok, adjust_ok, adjust_gold_ok
-fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
+pub(crate) fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
     Fit::Suggest
 }
 
@@ -233,6 +232,11 @@ pub(crate) fn is_coin(w: &SimulationWorld, id: ItemId) -> bool {
     w.arena.items.get(id).is_some_and(|i| i.class == C::Coin)
 }
 
+/// C `throws_rocks(gy.youmonst.data)`.
+fn giant(w: &SimulationWorld) -> bool {
+    w.hero.upolyd() && hero_form(w).is_some_and(throws_rocks)
+}
+
 // C: dothrow.c throw_ok
 fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
     let Some(o) = obj(w, index) else {
@@ -255,7 +259,7 @@ fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
     match o.item.class {
         C::Weapon if !uslinging => Fit::Suggest,
         C::Gem if uslinging => Fit::Suggest,
-        // not modelled: a boulder for a throws_rocks form (M7)
+        _ if o.is(&[K::BOULDER]) && giant(w) => Fit::Suggest,
         _ => Fit::Downplay,
     }
 }
@@ -286,14 +290,16 @@ fn equip_ok(w: &SimulationWorld, index: usize, removing: bool, accessory: bool) 
 }
 
 /// C `canwearobj(otmp, &mask, FALSE)`: whether the armor's slot is free
-/// for it. Not modelled: the forms that cannot wear armor (M7), a trap
-/// holding the feet, which the engine's own refusal names (`u.utrap`, M8).
+/// for it, and her form and what holds her feet let it on.
 // C: do_wear.c canwearobj
 fn canwearobj(w: &SimulationWorld, o: &Obj<'_>) -> bool {
     use ArmorSlot::*;
     let Some(slot) = o.def.and_then(|d| d.armor.as_ref()).map(|a| a.slot) else {
         return false;
     };
+    if !w.form_wears(o.id) {
+        return false;
+    }
     let worn = |s| w.worn_in(s).is_some();
     let uwep = w.uwep();
     let two_handed = uwep.is_some() && w.bimanual(uwep);

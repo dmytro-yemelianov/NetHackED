@@ -151,9 +151,15 @@ impl SimulationWorld {
         let Some(from) = self.arena.actors.get(mon).map(|m| m.coord) else {
             return false;
         };
+        self.clear_between(from, c)
+    }
+
+    /// C `clear_path(ax, ay, bx, by)`: nothing between two squares blocks
+    /// the sight, whoever stands on them (a steed is off C's map).
+    pub(crate) fn clear_between(&self, a: Coord, b: Coord) -> bool {
         let things = self.blocking_things();
         let is_clear = |c: Coord| !self.terrain_blocks(c) && !things.contains(c);
-        nethacked_dungeon::clear_path(is_clear, from, c)
+        nethacked_dungeon::clear_path(is_clear, a, b)
     }
 
     /// C `m_canseeu(mon)` (vision.h): the monster, if it is not blind, sees

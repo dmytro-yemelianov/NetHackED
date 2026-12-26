@@ -7,9 +7,9 @@ af-carry-mitre-of-holiness	unplayed command 0: key "^X" has no action in replay_
 af-carry-orb-of-detection	unplayed command 0: key "^X" has no action in replay_turns
 af-carry-orb-of-fate	unplayed command 0: key "^X" has no action in replay_turns
 af-carry-sceptre-of-might	unplayed command 0: key "^X" has no action in replay_turns
-af-claw-silver	differs Draw	2
-af-cleaver-1	differs Draw	2
-af-cleaver-2	differs Draw	1
+af-claw-silver	whole	10
+af-cleaver-1	whole	11
+af-cleaver-2	whole	11
 af-demonbane-1	whole	11
 af-demonbane-2	whole	11
 af-dragonbane-1	whole	11
@@ -28,10 +28,10 @@ af-glow-grimtooth	whole	6
 af-glow-orcrist	whole	6
 af-glow-sting	whole	6
 af-grayswandir-1	whole	11
-af-grayswandir-2	differs Draw	10
+af-grayswandir-2	whole	11
 af-grimtooth-1	whole	11
 af-grimtooth-2	whole	11
-af-horn-silver	differs Draw	2
+af-horn-silver	whole	26
 af-magicbane-1	whole	21
 af-magicbane-2	whole	21
 af-magicbane-3	whole	21
@@ -60,7 +60,7 @@ af-sting-1	whole	11
 af-sting-2	whole	11
 af-stormbringer-1	whole	11
 af-stormbringer-2	whole	11
-af-stormbringer-hero	whole	2
+af-stormbringer-hero	dies	2
 af-sunsword-1	whole	11
 af-sunsword-2	whole	11
 af-sunsword-dark	whole	5
@@ -77,11 +77,11 @@ af-touch-quest	whole	1
 af-touch-selfwilled	whole	1
 af-touch-silver	whole	1
 af-trollsbane-1	whole	11
-af-trollsbane-2	differs Object	6
+af-trollsbane-2	whole	11
 af-tsurugi-bisect	whole	31
 af-vorpal-amorphous	whole	26
 af-vorpal-headless	whole	26
-af-vorpal-hero	whole	20
+af-vorpal-hero	dies	20
 af-vorpal-hill	whole	26
 af-vorpal-jabberwock	whole	26
 af-vorpal-mind	whole	26

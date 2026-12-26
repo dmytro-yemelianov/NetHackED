@@ -71,6 +71,34 @@ pub struct QuestState {
     /// C `svq.quest_status.killed_nemesis`: he is dead, whether she had the Quest or not.
     #[serde(default)]
     pub killed_nemesis: bool,
+    /// C `svq.quest_status.leader_m_id`: the leader's number, set when he is made.
+    #[serde(default)]
+    pub leader_m_id: u32,
+    /// C `svq.quest_status.leader_is_dead`.
+    #[serde(default)]
+    pub leader_is_dead: bool,
+    /// C `svq.quest_status.got_thanks`: he has thanked her for the artifact.
+    #[serde(default)]
+    pub got_thanks: bool,
+    /// C `u.uevent.qcompleted`.
+    #[serde(default)]
+    pub qcompleted: bool,
+    /// C `svq.quest_status.met_leader`.
+    #[serde(default)]
+    pub met_leader: bool,
+    /// C `svq.quest_status.met_nemesis`.
+    #[serde(default)]
+    pub met_nemesis: bool,
+    /// C `svq.quest_status.made_goal`: how often she came to the nemesis's
+    /// level or was spoken to there, up to 7.
+    #[serde(default)]
+    pub made_goal: u8,
+    /// C `svq.quest_status.in_battle`: the nemesis is next to her.
+    #[serde(default)]
+    pub in_battle: bool,
+    /// C `svq.quest_status.pissed_off`: the leader is angry with her.
+    #[serde(default)]
+    pub pissed_off: bool,
     /// C `svq.quest_status.ldrgend`: the leader's gender (0 male, 1 female, 2 neuter).
     pub ldrgend: u8,
     /// C `svq.quest_status.nemgend`: the nemesis's gender, likewise.
@@ -85,6 +113,15 @@ impl Default for QuestState {
             nemesis_hp: 120,
             killed_leader: false,
             killed_nemesis: false,
+            leader_m_id: 0,
+            leader_is_dead: false,
+            got_thanks: false,
+            qcompleted: false,
+            met_leader: false,
+            met_nemesis: false,
+            made_goal: 0,
+            in_battle: false,
+            pissed_off: false,
             ldrgend: 0,
             nemgend: 0,
         }

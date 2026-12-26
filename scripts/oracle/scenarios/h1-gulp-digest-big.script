@@ -1,0 +1,24 @@
+; h1-gulp-digest-big: a hill giant is too big for a purple worm to swallow
+@turns
+@magic
+@forms
+@want \A(?!.*You swallow).*@gulpum uhitm\.c:4962\b
+@retry 25
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form purple_worm
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

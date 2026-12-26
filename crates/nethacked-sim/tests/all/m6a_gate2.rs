@@ -28,7 +28,8 @@ const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 const TWO_EAST: Coord = Coord::new_unchecked(HERO.0 + 2, HERO.1);
 
 /// The traces of wave 2 that agree to their end.
-const WHOLE: [&str; 14] = [
+const WHOLE: [&str; 16] = [
+    "dig-statue",
     "box-kick",
     "fall-kick",
     "box-loot",
@@ -43,37 +44,18 @@ const WHOLE: [&str; 14] = [
     "dig-wand",
     "dig-wand-pit",
     "dig-zap-pit",
-];
-
-const PAY: &str =
-    "the question of pay_for_damage ends the zap, learnwand comes before the payment (M7c)";
-const STATUE: &str = "M7: break_statue";
-
-/// The other traces: exactly the commands that agree, a word of what ends the
-/// replay there, and who owns it.
-#[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 2] = [
-    ("dig-shop-wall", 1, "at next_ident mkobj.c:521", PAY),
-    ("dig-statue", 0, "fracture_rock zap.c:5561", STATUE),
+    "dig-shop-wall",
 ];
 
 // C: dokick.c ship_object, obj_delivery; lock.c, zap.c, trap.c
 #[test]
 fn the_traces_of_wave_two_replay_up_to_their_owners() {
     let mut bad = Vec::new();
-    let whole = WHOLE.iter().map(|n| (*n, None));
-    let stops = STOPS.iter().map(|s| (s.0, Some(s)));
-    for (name, stop) in whole.chain(stops) {
+    for name in WHOLE {
         let r = replay_turns(&oracle::load(name));
         let end = (r.difference.as_ref().map(|d| d.text.clone())).or(r.stopped.clone());
-        let good = match (stop, &end) {
-            (None, None) => r.agreed == r.played,
-            (Some(s), Some(text)) => r.agreed == s.1 && text.contains(s.2),
-            _ => false,
-        };
-        if !good {
-            let owner = stop.map_or("whole", |s| s.3);
-            bad.push(format!("{name} ({owner}): {} agreed, {end:?}", r.agreed));
+        if end.is_some() || r.agreed != r.played {
+            bad.push(format!("{name}: {} agreed, {end:?}", r.agreed));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
@@ -317,6 +299,7 @@ fn a_game_saved_between_a_question_and_its_answer_goes_on_the_same() {
 #[test]
 fn a_game_saved_while_she_picks_a_lock_starts_the_attempt_anew() {
     let mut w = at_a_locked_door();
+    (w.plight.udx, w.plight.udy) = (1, 0); // her last direction, the door's
     w.carry.xlock.door = Some(EAST);
     w.carry.xlock.picktyp = i32::from(K::LOCK_PICK.0);
     (w.carry.xlock.usedtime, w.carry.xlock.chance) = (1, 0);

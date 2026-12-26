@@ -1,0 +1,19 @@
+; l1-teleport: a teleport scroll drags her pet
+@turns
+@magic
+@forms
+@want "otyp":236,.*?^msg You materialize in a different location!
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+probe
+log on
+key r
+yn b
+key l
+key .
+log off
+probe

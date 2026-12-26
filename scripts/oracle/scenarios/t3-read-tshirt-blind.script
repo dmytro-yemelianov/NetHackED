@@ -1,0 +1,16 @@
+; t3-read-tshirt-blind: a T-shirt read blind
+@turns
+@magic
+@forms
+@want Braille
+@retry 10
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key r
+yn a
+log off
+probe

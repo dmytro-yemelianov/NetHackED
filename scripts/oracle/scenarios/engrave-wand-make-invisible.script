@@ -1,7 +1,7 @@
 ; engrave-wand-make-invisible: a wand of make invisible (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":418,)(?=.*^msg [^\n]*You write in the dust with an iridium wand\.)
 yn-default n
 setup
 probe

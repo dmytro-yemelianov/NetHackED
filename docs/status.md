@@ -1,41 +1,35 @@
 # Status
 
-**M7b — characters** (v0.15.0): [design of M7](superpowers/specs/2026-12-24-m7-content-design.md) and [plan](superpowers/plans/2026-12-25-m7b-characters.md).
+**M7c — forms, riding and tools** (v0.16.0): [design of M7](superpowers/specs/2026-12-24-m7-content-design.md) and [plan](superpowers/plans/2026-12-25-m7c-forms.md).
 Latest release: [v0.15.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.15.0) (M7b, [PR #84](https://github.com/dmytro-yemelianov/NetHackED/pull/84)).
-The board of M7a is in the git history (`6957be96`); its reports are in `~/.cache/nethacked-m7/reports/`.
+The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cache/nethacked-m7b/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator | Opus | done | | 9 port cards, 0 functions without an owner; `--seams-check` 0 |
-| P review | orchestrator | Opus | done | | 42 findings, 1 refuted, 41 in the plan |
-| K0 | tools | Sonnet | done | `59b15446` | the metric tools; M7a measured again |
-| X1 | sim | Sonnet | done | `f9678208` | the thirteen roles; no golden moved |
-| X2 | sim | Sonnet | done | `4d984044` | fields, stubs, questions, the choice's object; no golden moved |
-| O1 | oracle | Sonnet | done | `a31a3c57` | 828 scenes; 8 draw lines no scene reaches |
-| O2 | oracle | Sonnet | done | `22c87ed8` | 106 of 828 scenes whole, 60 at a stub, 25 unplayed; the 637 that differ are sorted by card |
-| R1 | roles | Opus | done | `f31bb062` | 66 of 66 scenes |
-| E1 | food | Opus | done | `d9cf0dcf` | 176 of 186 scenes |
-| E2 | food | Opus | done | `62242d92` | 67 of 74 scenes; five wait for the stub of artifacts |
-| L1 | light | Opus | done | `693c5b04` | 79 of 80 scenes whole; one golden moved (oil's exercise) |
-| K1 | light | Opus | done | `57da93d3` | 35 of 38 scenes whole |
-| A1 | arti | Opus | done | `4d0c9718` | 76 of 94 scenes |
-| A2 | arti | Opus | done | `4d0c9718` | 44 of 51 scenes |
-| D2 | scrolls | Opus | done | `a910e775` | 154 of 160 scenes whole; the four golden runs moved with the potions |
-| D1 | scrolls | Opus | done | `6875e115` | 76 of 79 scenes whole; two golden runs moved with detection |
-| Review 1 | orchestrator | Opus | done | | 17 findings, none refuted (GR30-1 to GR30-17) |
-| Y1 | food | Opus | done | `d897ceed` | GR30-1 to GR30-7, `glibr` |
-| Y2 | arti | Opus | done | `edf32cb6` | GR30-8 to GR30-17, the damage of any object, the kick of a tree |
-| F0 | surface | Sonnet | done | `ebc460a5` | the page's flows look for their game; 288 node tests pass |
-| F1 | surface | Sonnet | done | `12f478cd` | both frontends ask who the hero is; 295 node tests pass |
-| Z1 | sim | Sonnet | done | `7aab9ed8` | wasm +6.1%, save -2.0%, a bot's game as long as before |
-| Y3 | arti | Opus | done | `a9e79a61` | GR31-1 to GR31-5; the time of every question, two more openers repaired; F210 open |
-| Y4 | surface | Sonnet | done | `58f43880` | GR31-6 to GR31-8; the developer page offers thirteen roles |
+| P | orchestrator | Opus | done | | 7 port cards; `--owners`, `--seams-check` and `--calls` 0 |
+| P review | orchestrator | Fable | done | | 33 findings, 7 refuted, 26 in the plan |
+| X1 | sim | Sonnet | done | `272b32fa` | fields of steed, leash, quest and time; one golden moved, proven; F53, F212 fixed |
+| X2 | sim | Sonnet | done | `9f3dbbb8` | actions, questions, stubs; F210 fixed |
+| O1 | oracle | Sonnet | done | `61a6a660` | 770 scenes; a `@want` that other traces meet is refused; ten older scenes do not show their names |
+| O2 | oracle | Sonnet | done | `f4afc0f6` | the replay plays and compares; all 770 traces recorded again, `@forms` had never been on; 51 replay whole |
+| H1 | form | Opus | done | `8063c8fb` | 119 of 119 whole; the Valkyrie's and the Rogue's combat goldens moved, proven |
+| H2 | form | Opus | done | `8063c8fb` | 84 of 84 whole |
+| L1 | ride | Opus | done | `6ee5a26d` | 139 of 141 whole; the two are the replay's limits |
+| S1 | ride | Opus | done | `25e89c6b` | 109 of 115 whole; the Wizard's combat golden moved, proven |
+| T1 | tools1 | Opus | done | `18819f61` | 105 of 105 whole after S1 |
+| T3 | tools1 | Opus | done | `7a02356b` | 113 of 114 whole |
+| T2 | tools2 | Opus | done | `780911c5` | 92 of 92 whole after S1; F211 fixed; log 9 moved, proven |
+| Y1 | form | Opus | done | `e1debede` | the 11 findings GR32 fixed, a test each; no golden moved |
+| Y2 | tools2 | Opus | done | `e5b257bc` | 74 markers: 66 ported, 8 were no gap; no golden moved |
+| Y3 | ride | Opus | done | `eb1a0ef5` | 195 markers: 78 ported, 76 given to M8, 41 stale; the three combat goldens moved, proven |
+| F1 | surface | Sonnet | done | `39643dc9` | three gaps closed; `#terrain` in first person still draws what C hides |
+| Y4 | form | Opus | done | `3889f6c1` | GR33-1..9 fixed; the three combat goldens moved by the displacer beast's swap on `F`, proven |
+| F2 | surface | Sonnet | done | `a475e052` | GR33-10..13 fixed; 16 replays that end at a death are `dies`, not `whole` |
+| Z1 | sim | Sonnet | done | `65039fdf` | version 0.16.0; two doubled functions made one; wasm +4.7%, a save after 28 levels +0.2% |
 
 ## Open, for later milestones
 
 Each open item is a row of [findings.md](findings.md) with its milestone.
-
-The plan of M7c is written while M7b's wave 1 runs.
 
 ## Waiting on the owner
 

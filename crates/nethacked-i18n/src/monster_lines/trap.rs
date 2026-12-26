@@ -277,8 +277,11 @@ impl Messages {
             (Locale::Uk, false) => "Ви знову",
         };
         let ground = matches!(surf, "floor" | "ground");
+        // C ice_descr: "thin ice"
+        let ice = ICETYP.iter().find(|i| i.0 == surf);
         // on the surface, not in the cloud, the air, the wall, the doorway
         let on = ground
+            || ice.is_some()
             || matches!(
                 surf,
                 "ice" | "bridge" | "altar" | "headstone" | "stairs" | "lava" | "bottom"
@@ -286,7 +289,7 @@ impl Messages {
         let place = match locale {
             Locale::En => {
                 let surf = match surf {
-                    "ice" => "ice".to_string(),
+                    _ if ice.is_some() || surf == "ice" => surf.to_string(),
                     _ if ground => "solid ground".to_string(),
                     "stairs" | "lava" | "bottom" | "air" => the(surf),
                     _ => an(surf),
@@ -297,6 +300,14 @@ impl Messages {
                     (true, false) => "on",
                 };
                 format!("{preposit} {surf}")
+            }
+            Locale::Uk if ice.is_some() => {
+                let (_, upon, above) = ice.copied().unwrap_or_default();
+                if over {
+                    format!("над {above} льодом")
+                } else {
+                    format!("на {upon} льоду")
+                }
             }
             Locale::Uk if on && over => format!("над {}", surface_over_uk(surf)),
             Locale::Uk => match surf {
@@ -356,6 +367,16 @@ impl Messages {
 }
 
 /// C `surface` names after "над" (instrumental, "over").
+/// C `icetyp` of `ice_descr` (pager.c:616), with its Ukrainian adjectives.
+const ICETYP: [(&str, &str, &str); 6] = [
+    ("solid ice", "твердому", "твердим"),
+    ("sturdy ice", "міцному", "міцним"),
+    ("steady ice", "надійному", "надійним"),
+    ("unsteady ice", "ненадійному", "ненадійним"),
+    ("thin ice", "тонкому", "тонким"),
+    ("slushy ice", "талому", "талим"),
+];
+
 fn surface_over_uk(surface: &str) -> &'static str {
     match surface {
         "ice" => "льодом",

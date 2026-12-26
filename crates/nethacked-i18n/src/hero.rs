@@ -8,6 +8,8 @@ mod attacks;
 mod ball;
 mod camera;
 mod end;
+mod food_tools;
+mod found_out;
 mod genocide;
 mod glob;
 mod helpless;
@@ -15,6 +17,7 @@ mod invoke;
 mod items;
 mod killers;
 mod lights;
+mod marked_things;
 mod meal;
 mod meal_words;
 mod new_form;
@@ -22,31 +25,40 @@ mod occupation;
 mod odd_blow;
 mod polymon;
 mod polyself;
+mod powers;
 mod sear;
+mod set_traps;
 mod sick;
 mod splash;
 mod stairs;
 mod tins;
+mod tools;
 mod touch;
 
 pub use artifact::Glowing;
 pub use artifact_hit::{ArtiBlow, Brand, MbVerb};
 pub use ball::{BallLine, PulledOutOf};
+pub use food_tools::FoodToolLine;
+pub use found_out::HeroFound;
 pub use genocide::{DeadInside, NoSuchClass};
 pub use glob::GlobLine;
 pub use invoke::InvokeLine;
 pub use items::MealRisk;
 pub use lights::{Candles, LightAt};
+pub use marked_things::MarkedLine;
 pub use meal::MealLine;
 pub use meal_words::{Conveyed, Taste};
 pub use new_form::{ChangeLine, HolyDrink};
 pub use odd_blow::EggBlow;
 pub use polymon::FormLine;
+pub use powers::{CantHide, GazeLine, Hiding, PowerLine};
 pub use sear::Seared;
+pub use set_traps::{CantSetTrap, DropsFrom, FigurineLine, FigurineSet, Hides, TrapWork};
 pub use sick::{HatchedFrom, Nausea, VomitLine};
 pub use splash::Splash;
 pub use stairs::StairPassage;
 pub use tins::{Sailor, TinLine, TinMeat};
+pub use tools::{Eyewear, Pushed, Streak, ToolLine};
 pub use touch::WontBeHeld;
 
 /// C's `ceiling()` text in Ukrainian, accusative.
@@ -327,10 +339,9 @@ impl Messages {
 
     /// C `potion.c peffect_levitation`, cursed: `You("hit your %s on the
     /// %s.", body_part(HEAD), ceiling(u.ux, u.uy))`.
-    // not modelled: the head of another form (M7)
-    pub fn hit_head_on_ceiling(what: &str, locale: Locale) -> String {
+    pub fn hit_head_on_ceiling(head: &str, what: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("You hit your head on the {what}."),
+            Locale::En => format!("You hit your {head} on the {what}."),
             Locale::Uk => format!("Ви вдаряєтеся головою об {}.", ceiling_uk(what)),
         }
     }

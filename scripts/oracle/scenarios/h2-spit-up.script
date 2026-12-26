@@ -1,0 +1,19 @@
+; h2-spit-up: spitting upward
+@turns
+@magic
+@forms
+@want hits the ceiling
+@retry 6
+yn-default n
+setup
+identify
+set form black_naga
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+yn <
+log off
+probe

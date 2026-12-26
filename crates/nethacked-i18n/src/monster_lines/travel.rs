@@ -3,6 +3,7 @@
 
 use nethacked_types::Locale;
 
+use crate::monnam::{m_monnam, mon_nam, MonsterView};
 use crate::{capitalize_first, Messages};
 
 impl Messages {
@@ -132,6 +133,17 @@ impl Messages {
             (Locale::En, false) => format!("You notice {mon}."),
             (Locale::Uk, true) => format!("Ви бачите: {mon}."),
             (Locale::Uk, false) => format!("Ви помічаєте: {mon}."),
+        }
+    }
+
+    /// C `domove_bump_mon` (hack.c:1942): "Pardon me, kitten." to a peaceful
+    /// monster, or "You move right into the jackal."
+    pub fn move_right_into(mon: &MonsterView, pardon: bool, locale: Locale) -> String {
+        match (locale, pardon) {
+            (Locale::En, true) => format!("Pardon me, {}.", m_monnam(mon, locale)),
+            (Locale::En, false) => format!("You move right into {}.", mon_nam(mon, locale)),
+            (Locale::Uk, true) => format!("Перепрошую, {}.", m_monnam(mon, locale)),
+            (Locale::Uk, false) => format!("Ви наштовхуєтеся: {}.", mon_nam(mon, locale)),
         }
     }
 }

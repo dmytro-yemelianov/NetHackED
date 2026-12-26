@@ -1,0 +1,20 @@
+; h2-gremlin-pool: a gremlin multiplies in water
+@turns
+@magic
+@forms
+@want multipl
+@retry 10
+yn-default n
+setup
+identify
+set form gremlin
+set mh 600
+set mtimedone 900
+probe
+log on
+key m
+key l
+key #
+ext monster
+log off
+probe

@@ -1,7 +1,7 @@
 ; wand-self-teleportation: a wand of teleportation zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":424,)(?=.*^msg [^\n]*You materialize in a different location!).*?^ask In what direction\?\ncmd yn \.
 @nowizard
 @endgame
 @runs 2

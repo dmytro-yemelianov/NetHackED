@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align neutral
-@want (?i)object|absence|feel|sense
+@want \A(?=.*^menu detect treasure ).*?^msg You detect the presence of objects\.
 @retry 30
 yn-default n
 setup

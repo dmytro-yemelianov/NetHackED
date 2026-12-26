@@ -3,6 +3,7 @@
 mod apply;
 mod burden;
 mod dispatch;
+mod displaced;
 pub mod doors;
 mod drop;
 pub mod engrave;
@@ -13,7 +14,7 @@ pub mod inventory;
 pub mod items;
 mod mirror; // the mirror (apply.c)
 pub mod movement;
-pub mod ranged;
+mod obstacles;
 pub mod religion;
 mod spot_monster;
 pub mod stairs;

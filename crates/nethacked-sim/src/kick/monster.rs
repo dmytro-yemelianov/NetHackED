@@ -7,7 +7,7 @@ use nethacked_data::mondata::{
     bigmonst, can_teleport, haseyes, is_floater, is_flyer, is_undead, nohands, nolimbs, slithy,
     thick_skinned, verysmall,
 };
-use nethacked_data::{MonsterSpeciesId as M, RoleId};
+use nethacked_data::{MonsterSpeciesId as M, RoleId, WornMask};
 use nethacked_i18n::monnam::{monnam_cap, x_monnam, Article};
 use nethacked_i18n::{Evasion, KickLine, Messages};
 use nethacked_types::{Alignment, AttackType as At, Coord, Skill};
@@ -16,16 +16,17 @@ use super::Aim;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::mgear::species::attacktype;
-use crate::mon_types::{MTrap, MmFlags};
+use crate::mhitu::getmattk::NATTK;
+use crate::mon_types::{MAttk, MTrap, MmFlags};
 use crate::monmove::isok;
 use crate::mtravel::levels::helpless;
 use crate::question::PendingQuestion;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// Whether the hero has the kick of a form, whose attacks are not built.
+    /// Whether the hero has the kick of a form.
     // C: dokick.c kick_monster
-    pub(super) fn kicks_as_a_form(&self) -> bool {
+    fn kicks_as_a_form(&self) -> bool {
         let form = self.youmonst_data();
         self.hero.upolyd() && form.is_some_and(|d| attacktype(d, At::Kick))
     }
@@ -47,7 +48,7 @@ impl SimulationWorld {
         let forcefight = !(m.is_peaceful || m.tameness > 0) || !self.canspotmon(m);
         if self.attack_checks(mon, None, forcefight, events) {
             if let Some(PendingQuestion::Attack(q)) = &mut self.pending {
-                q.kick = Some(at);
+                q.asker = crate::question::Asker::Kick(at);
             }
             return false;
         }
@@ -111,8 +112,50 @@ impl SimulationWorld {
         self.passive(mon, boots, hit, alive, At::Kick, false, ev);
     }
 
-    /// C `kick_monster(mon, x, y)`, of a hero without a form's kick.
-    // not modelled: `special_dmgval` of a form's kick, with its attacks (M7c)
+    /// The kicks of a form that kicks: normal attacks, not special. If it
+    /// has more than one kick attack, she gets all of them.
+    // C: part of dokick.c kick_monster
+    fn kicks_of_the_form(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let (tmp, penalty) = self.find_roll_to_hit(mon, At::Kick, None, &mut 0, events);
+        self.mon_maybe_unparalyze(mon);
+        for i in 0..NATTK {
+            // first of two kicks might have provoked counterattack that has
+            // incapacitated the hero (ie, floating eye)
+            if self.hero_helpless() || self.ending.game.is_some() {
+                break;
+            }
+            // read again each time: a passive answer may have ended the form
+            let form = self.youmonst_data();
+            let uattk = form.and_then(|d| d.attacks.get(i)).copied();
+            let Some(uattk) = uattk.filter(|a| a.at == At::Kick) else {
+                continue;
+            };
+            let kickdieroll = self.rnd(20) as i32;
+            let feet = WornMask::W_ARMF;
+            let (specialdmg, _) = self.special_dmgval(self.player_id, mon, feet);
+            let whom = self.mon_nam(&self.arena.actors[mon]);
+            if self.weapon_target(mon).shade && specialdmg == 0 {
+                // doesn't matter whether it would have hit or missed, and
+                // shades have no passive counterattack
+                say(events, &Messages::kick_passes_through(&whom, self.locale));
+                break; // skip any additional kicks
+            }
+            if tmp <= kickdieroll {
+                self.missum(mon, &uattk, tmp + penalty > kickdieroll, events);
+                self.kick_answered(mon, false, true, events);
+                continue;
+            }
+            say(events, &Messages::you_kick(&whom, self.locale));
+            let sum = self.damageum(mon, &uattk, specialdmg, events);
+            let died = sum.contains(MAttk::DEF_DIED);
+            self.kick_answered(mon, sum != MAttk::MISS, !died, events);
+            if died {
+                break; // Defender died
+            }
+        }
+    }
+
+    /// C `kick_monster(mon, x, y)`.
     // C: dokick.c kick_monster
     fn kick_monster(&mut self, mon: ActorId, aim: Aim, events: &mut Vec<GameEvent>) {
         // anger target even if wild miss will occur
@@ -124,6 +167,9 @@ impl SimulationWorld {
             return self.kick_answered(mon, false, true, events);
         }
         self.kick_reveals(mon, events);
+        if self.kicks_as_a_form() {
+            return self.kicks_of_the_form(mon, events);
+        }
         let Some(clumsy) = self.kick_is_clumsy() else {
             self.kick_says(KickLine::NoDamage, events);
             return self.kick_answered(mon, false, true, events);

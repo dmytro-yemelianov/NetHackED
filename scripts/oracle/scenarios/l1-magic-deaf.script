@@ -1,0 +1,16 @@
+; l1-magic-deaf: a deaf whistler
+@turns
+@magic
+@forms
+@want ^msg You produce a strange, sharp vibration\.
+@retry 8
+yn-default n
+setup
+identify
+set deaf 100
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -1,7 +1,7 @@
 //! What a fountain sends out (fountain.c), and how it dries up.
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::{is_watch, nolimbs};
+use nethacked_data::mondata::is_watch;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::{FountainLine as Line, Messages};
 use nethacked_types::{Coord, Tile};
@@ -62,7 +62,7 @@ impl SimulationWorld {
             return;
         }
         if !self.blind() {
-            // not modelled: rndmonnam of a hallucinating hero, for "snakes" (M7)
+            // not modelled: rndmonnam of a hallucinating hero, for "snakes" (M8)
             say(events, Line::Snakes.text(self.locale));
         } else if let Some(you_hear) = self.you_hear() {
             say(events, &Messages::something_hissing(you_hear, self.locale));
@@ -169,9 +169,7 @@ impl SimulationWorld {
         }
         let view = self.monster_view(mon);
         if self.deaf() {
-            let nolimbs = self.mdat(mon).is_some_and(nolimbs);
-            let his = sex_of(self.mon_gender(mon));
-            let gesture = Messages::angry_gesture(nolimbs, his, self.locale);
+            let gesture = self.angry_gesture_of(mon);
             say(events, &Messages::earnestly(&view, &gesture, self.locale));
         } else {
             say(events, &Messages::watchman_yells(&view, self.locale));

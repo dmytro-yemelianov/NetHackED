@@ -77,7 +77,8 @@ impl SimulationWorld {
                 self.set_artifact_intrinsic(obj, true, mask, events);
             }
         }
-        // not modelled: u.uroleplay.nudist (M8); iflags.tux_penalty, a Monk's spell armor (M7)
+        // not modelled: u.uroleplay.nudist and iflags.tux_penalty, which the
+        // enlightenment alone reads (M8)
         // not modelled: disp.botl and update_inventory, frontends draw every step (M3)
         self.apply_cancel_don();
     }
@@ -106,7 +107,7 @@ impl SimulationWorld {
             self.set_artifact_intrinsic(obj, false, wp, events);
             self.worn_parts().unblock(obj, wp);
         }
-        // not modelled: iflags.tux_penalty (M7); disp.botl, update_inventory (M3)
+        // not modelled: iflags.tux_penalty (M8); disp.botl, update_inventory (M3)
         self.apply_cancel_don();
     }
 
@@ -131,7 +132,11 @@ impl SimulationWorld {
     /// Wields `obj`: C `setuwep`'s `setworn(obj, W_WEP)`.
     // C: wield.c setuwep
     pub fn set_uwep(&mut self, obj: Option<ItemId>) {
+        if obj == self.uwep() {
+            return;
+        }
         self.setworn(obj, WornMask::W_WEP);
+        self.remember_unweapon(obj);
     }
 
     /// C `uquiver`: the readied missiles or ammunition, if any.

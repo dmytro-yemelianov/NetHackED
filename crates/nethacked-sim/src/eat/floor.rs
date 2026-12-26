@@ -185,6 +185,13 @@ impl SimulationWorld {
         self.food_of_pack(what, declined, events);
     }
 
+    /// Whether `floorfood` has something at her feet to ask `e` about: food, and for a form
+    /// that eats metal a bear trap, iron bars or gold.
+    // C: part of eat.c floorfood
+    pub fn something_to_eat_here(&self) -> bool {
+        self.next_floor_step(FloorFor::Eat, None).is_some()
+    }
+
     /// The step after `after` that has something to ask about.
     // C: part of eat.c floorfood
     fn next_floor_step(&self, what: FloorFor, after: Option<FloorStep>) -> Option<FloorStep> {
@@ -264,8 +271,13 @@ impl SimulationWorld {
             (Some(false), _) => self.ask_floor_step(what, Some(step), events),
             (_, FloorStep::BearTrap) => self.eat_bear_trap(events),
             (_, FloorStep::IronBars) => {
-                // not modelled: still_chewing, eating the bars (M7-42)
                 if !self.check_capacity(events) {
+                    // as if digging rather than via the eat occupation
+                    let here = self.hero_coord();
+                    let more = self.still_chewing(here, events);
+                    if more && *self.level.get_tile(here) == Tile::IronBars {
+                        say(events, Messages::pause_to_swallow(self.locale));
+                    }
                     self.scheduler
                         .hero_act(nethacked_core::energy::NORMAL_SPEED);
                 }

@@ -5,7 +5,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{amorphous, noncorporeal};
 use nethacked_data::{Material, Prop, RoleId, WornMask};
-use nethacked_i18n::{Messages, Seared};
+use nethacked_i18n::{Messages, Seared, SilverRings};
 
 use super::HitData;
 use crate::events::GameEvent;
@@ -73,10 +73,48 @@ impl SimulationWorld {
     /// it, and whether it has flesh.
     // C: part of `hmon_hitmon_msg_silver` (uhitm.c)
     fn seared(&self, mon: ActorId) -> Seared {
-        let m = &self.arena.actors[mon];
         let flesh = !(self.mdat(mon)).is_some_and(|d| noncorporeal(d) || amorphous(d));
-        let whom = self.canspotmon(m).then(|| self.mon_nam(m));
+        let m = self.arena.actors.get(mon);
+        let whom = m.filter(|m| self.canspotmon(m)).map(|m| self.mon_nam(m));
         Seared { whom, flesh }
+    }
+
+    /// C `silver_sears(magr, mdef, silverhit)`: the hero's rings sear one
+    /// that her form's body strikes; nothing for armor, or for no silver.
+    // C: weapon.c silver_sears
+    pub(super) fn silver_sears(
+        &mut self,
+        mdef: ActorId,
+        silverhit: WornMask,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if !silverhit.intersects(RINGS) {
+            return;
+        }
+        // the ring that sears, whether its description is known
+        let ring = |w: &Self, hand: WornMask| {
+            let worn = w.worn.slot(hand)?;
+            let typ = w.otyp(worn).filter(|_| silverhit.intersects(hand));
+            Some((typ, w.arena.items[worn].obj.dknown))
+        };
+        let (l, r) = (ring(self, WornMask::W_RINGL), ring(self, WornMask::W_RINGR));
+        let typ = |r: Option<(_, bool)>| r.and_then(|r| r.0);
+        let known = |r: Option<(_, bool)>| r.is_some_and(|r| r.1);
+        // only a silver ring is in `silverhit`
+        let silver = |r| typ(r).is_some() && known(r);
+        let same = typ(l) == typ(r) && known(l) == known(r);
+        let both = same || (silver(l) && silver(r));
+        let rings = match (silver(l) || silver(r), both) {
+            (true, both) => SilverRings::Silver { both },
+            (_, true) => SilverRings::Both,
+            _ if silverhit.intersects(WornMask::W_RINGL) => SilverRings::Left,
+            _ => SilverRings::Right,
+        };
+        let whom = self.mon_nam(&self.arena.actors[mdef]);
+        say(
+            events,
+            &Messages::silver_rings_sear(rings, &whom, self.locale),
+        );
     }
 
     /// C `hmon_hitmon_msg_silver`: "Your silver saber sears the imp's flesh!"

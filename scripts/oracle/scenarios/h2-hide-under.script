@@ -1,0 +1,18 @@
+; h2-hide-under: a snake hides under a thing
+@turns
+@magic
+@forms
+@want hid
+@retry 6
+yn-default n
+setup
+identify
+set form garter_snake
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

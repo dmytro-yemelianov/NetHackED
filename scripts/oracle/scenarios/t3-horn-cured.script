@@ -1,0 +1,16 @@
+; t3-horn-cured: the horn cures something
+@turns
+@magic
+@forms
+@want (You feel better|This makes you feel|cosmic|see again|steady)
+@retry 30
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key a
+yn a
+log off
+probe

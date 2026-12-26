@@ -1,0 +1,1103 @@
+# scenario: h1-shade-engulf
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/100
+# Dx: 11
+# Co: 18
+# In: 8
+# Wi: 8
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: h1-shade-engulf.lua
+# debug_flags: mongen=on hunger=off
+# seed: 933414424
+# now: 1797163200
+# script-hash: ec1fe8f63cb6af41
+# end-St: 18/100
+# end-Dx: 11
+# end-Co: 18
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 7
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 50
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 100:97 147:148 148:147 159:162 160:161 161:160 162:159 166:167 167:172 170:166 171:170 172:171 173:189 174:183 175:186 176:187 177:190 178:200 179:198 180:177 181:194 182:199 183:176 184:193 185:180 186:179 187:175 188:197 189:188 190:173 191:192 192:178 193:181 194:174 195:182 196:191 197:185 198:184 199:195 200:196 201:206 202:205 203:204 204:209 205:203 206:202 207:210 208:211 209:208 210:201 211:207 297:313 298:310 299:302 300:321 301:317 302:304 303:297 304:307 305:298 307:308 308:303 309:316 310:315 311:312 312:311 313:299 314:301 315:309 316:314 317:320 319:305 320:300 321:319 323:349 324:333 325:329 326:353 327:342 328:361 329:339 330:340 331:350 332:341 333:347 334:362 335:326 336:346 337:330 338:348 339:363 340:356 341:355 342:343 343:357 344:354 345:325 346:323 347:344 348:352 349:334 350:328 351:345 352:359 353:338 354:360 355:331 356:358 357:324 358:332 359:337 360:336 361:327 362:335 363:351 366:392 367:387 368:370 369:367 370:380 371:369 372:375 373:371 374:385 375:396 376:384 377:397 378:366 379:405 380:404 381:402 382:401 383:400 384:382 385:377 386:373 387:406 388:383 389:379 390:403 391:390 392:376 393:386 394:393 395:368 396:391 397:381 400:389 401:378 402:374 403:372 404:388 405:395 406:394 410:411 411:414 412:410 413:417 414:435 415:413 416:426 417:425 418:432 419:433 420:423 421:429 422:416 423:437 425:427 426:436 427:421 428:434 429:430 430:428 431:422 432:415 433:419 434:431 435:418 436:412 437:420 446:443 448:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 44 mnum=288 species=288 cham=-1 x=11 y=5 mux=0 muy=0 mhp=400 mhpmax=400 m_lev=11 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=45 umovement=9 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=115 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=55 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=8 dex=11 con=18 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[32,0,0,33554432]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[23,8,8,11,18,7] mamax=[23,8,8,11,18,7] amax=[118,8,8,11,18,7] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
+vitals 115 born=0 died=0 flags=8
+vitals 288 born=1 died=0 flags=16
+cmd key l
+rng rnd(20)=15 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=10 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=18 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=15 @m_lined_up mthrowu.c:1385
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_ad_plys uhitm.c:3446
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=27 @moveloop_core allmain.c:360
+mon 44 mux=10 muy=5 movement=12
+hero moves=3 umovement=15 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} mh=589 mtimedone=898 hero_seq=25
+cmd key l
+rng rnd(20)=8 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=0 @m_lined_up mthrowu.c:1385
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_ad_plys uhitm.c:3446
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=63 @moveloop_core allmain.c:360
+mon 44 movement=0
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mh=574 mtimedone=897 hero_seq=33
+cmd key l
+rng rnd(20)=13 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=26 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=5 @m_lined_up mthrowu.c:1385
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,6)=4 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg You are frozen by the shade!
+rng rnd(10)=10 @mhitm_ad_plys uhitm.c:3456
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=59 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=6 @m_lined_up mthrowu.c:1385
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=41 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=24 @m_lined_up mthrowu.c:1385
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=29 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=18 @m_lined_up mthrowu.c:1385
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=9 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=3 @m_lined_up mthrowu.c:1385
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=12 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=18 @m_lined_up mthrowu.c:1385
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=53 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=22 @m_lined_up mthrowu.c:1385
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=34 @moveloop_core allmain.c:360
+rng rn2(31)=6 @moveloop_core allmain.c:415
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(25)=21 @m_lined_up mthrowu.c:1385
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(25)=23 @m_lined_up mthrowu.c:1385
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=22 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=12 @m_lined_up mthrowu.c:1385
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=72 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=13 @m_lined_up mthrowu.c:1385
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=40 @moveloop_core allmain.c:360
+msg You can move again.
+mon 44 movement=12
+hero moves=15 umovement=15 track={"cnt":14,"pnt":14,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=472 mtimedone=886 hero_seq=121
+cmd key l
+rng rnd(20)=16 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=20 @m_lined_up mthrowu.c:1385
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_ad_plys uhitm.c:3446
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=39 @moveloop_core allmain.c:360
+hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=457 mtimedone=885 hero_seq=129
+cmd key l
+rng rnd(20)=9 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(25)=10 @m_lined_up mthrowu.c:1385
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(25)=1 @m_lined_up mthrowu.c:1385
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg You are frozen by the shade!
+rng rnd(10)=9 @mhitm_ad_plys uhitm.c:3456
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=55 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=23 @m_lined_up mthrowu.c:1385
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=34 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(25)=7 @m_lined_up mthrowu.c:1385
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(25)=22 @m_lined_up mthrowu.c:1385
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=50 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=12 @m_lined_up mthrowu.c:1385
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=24 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=10 @m_lined_up mthrowu.c:1385
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=60 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=23 @m_lined_up mthrowu.c:1385
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=51 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=6 @m_lined_up mthrowu.c:1385
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,6)=4 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=25 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=11 @m_lined_up mthrowu.c:1385
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=49 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(25)=2 @m_lined_up mthrowu.c:1385
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(25)=5 @m_lined_up mthrowu.c:1385
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=50 @moveloop_core allmain.c:360
+msg You can move again.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=8 @m_lined_up mthrowu.c:1385
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg You are frozen by the shade!
+rng rnd(10)=7 @mhitm_ad_plys uhitm.c:3456
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=15 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=11 @m_lined_up mthrowu.c:1385
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(2,6)=3 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=48 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=14 @m_lined_up mthrowu.c:1385
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=3 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=19 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=18 @m_lined_up mthrowu.c:1385
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=20 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=6 @m_lined_up mthrowu.c:1385
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=63 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=0 @m_lined_up mthrowu.c:1385
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=42 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=11 @m_lined_up mthrowu.c:1385
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=47 @moveloop_core allmain.c:360
+msg You can move again.
+hero moves=32 track={"cnt":31,"pnt":31,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=293 mtimedone=869 hero_seq=257
+cmd key l
+rng rnd(20)=1 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=3 @m_lined_up mthrowu.c:1385
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg You are frozen by the shade!
+rng rnd(10)=8 @mhitm_ad_plys uhitm.c:3456
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=55 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=11 @m_lined_up mthrowu.c:1385
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=15 @moveloop_core allmain.c:360
+rng rn2(31)=3 @moveloop_core allmain.c:415
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=15 @m_lined_up mthrowu.c:1385
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=56 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=18 @m_lined_up mthrowu.c:1385
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,6)=11 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=20 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=22 @m_lined_up mthrowu.c:1385
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=64 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=57 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=22 @m_lined_up mthrowu.c:1385
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=9 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=3 @m_lined_up mthrowu.c:1385
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=52 @moveloop_core allmain.c:360
+msg You can move again.
+hero moves=40 track={"cnt":39,"pnt":39,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=225 mtimedone=861 hero_seq=321
+cmd key l
+rng rnd(20)=9 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=6 @m_lined_up mthrowu.c:1385
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg You are frozen by the shade!
+rng rnd(10)=8 @mhitm_ad_plys uhitm.c:3456
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=69 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=11 @m_lined_up mthrowu.c:1385
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,6)=3 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=51 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=2 @m_lined_up mthrowu.c:1385
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=31 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=5 @m_lined_up mthrowu.c:1385
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=43 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(25)=3 @m_lined_up mthrowu.c:1385
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(25)=10 @m_lined_up mthrowu.c:1385
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=1 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(25)=12 @m_lined_up mthrowu.c:1385
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(25)=6 @m_lined_up mthrowu.c:1385
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=24 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=17 @m_lined_up mthrowu.c:1385
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=12 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(25)=20 @m_lined_up mthrowu.c:1385
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=65 @moveloop_core allmain.c:360
+msg You can move again.
+hero moves=48 track={"cnt":47,"pnt":47,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=136 mtimedone=853 hero_seq=385
+cmd key l
+rng rnd(20)=5 @hmonas uhitm.c:5571
+msg Your bite passes harmlessly through the shade.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @hmonas uhitm.c:5773
+msg Your attempt to surround the shade is harmless.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(25)=7 @m_lined_up mthrowu.c:1385
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=1 @mhitm_ad_plys uhitm.c:3446
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=46 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(25)=22 @m_lined_up mthrowu.c:1385
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
+msg The shade touches you!
+rng rn2(3)=2 @mhitm_ad_plys uhitm.c:3446
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The shade touches you again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=49 @moveloop_core allmain.c:360
+hero moves=50 umovement=18 track={"cnt":49,"pnt":49,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=112 mtimedone=851 hero_seq=401

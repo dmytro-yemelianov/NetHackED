@@ -7,12 +7,13 @@ mod effects;
 mod insects;
 mod spells;
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::artifacts::SPFX_INTEL;
 use nethacked_data::attack_tables::MCAST_PSI_BOLT;
 use nethacked_data::mondata::type_is_pname;
+use nethacked_data::WornMask;
 use nethacked_i18n::monnam::monnam_cap;
-use nethacked_i18n::{an, CastLine, Messages, SpellAim};
+use nethacked_i18n::{an, CastLine, Messages, SaddleGlow, SpellAim};
 use nethacked_types::{Attack, Buc, DamageType, ItemClass};
 
 use crate::events::GameEvent;
@@ -287,8 +288,12 @@ impl SimulationWorld {
         if !pack.is_empty() {
             while cnt > 0 {
                 let onum = self.rnd(pack.len() as u32) as usize;
-                let otmp = pack[onum - 1];
                 cnt -= 1;
+                // what she has dropped by now is not there any more
+                let mut held = { self.invent().into_iter() }.filter(|&id| !coin(self, id));
+                let Some(otmp) = held.nth(onum - 1) else {
+                    continue;
+                };
                 if self.arena.items[otmp].buc == Buc::Cursed {
                     continue; // next target
                 }
@@ -301,13 +306,56 @@ impl SimulationWorld {
                     self.buc_of_lit(otmp, Self::unbless, events);
                 } else {
                     self.buc_of_lit(otmp, Self::curse, events);
-                    self.book_cursed(otmp, events);
+                    if self.arena.items.contains_key(otmp) {
+                        self.book_cursed(otmp, events); // not the second weapon she dropped
+                    }
                 }
             }
             // not modelled: update_inventory, frontends draw every step
         }
-        // not modelled: the steed's saddle, rn2(4) and
-        // `which_armor(u.usteed, W_SADDLE)` (riding, M7)
+        self.saddle_cursed(events);
+    }
+
+    /// `rndcurse`: the steed's saddle is an extended part of the hero's pack.
+    // C: part of sit.c rndcurse
+    fn saddle_cursed(&mut self, events: &mut Vec<GameEvent>) {
+        let Some(steed) = self.usteed().filter(|_| self.rn2(4) == 0) else {
+            return;
+        };
+        let saddle = self.which_armor(steed, WornMask::W_SADDLE);
+        let Some(saddle) = saddle.filter(|&s| !self.is_cursed(s)) else {
+            return; // skip if already cursed
+        };
+        if self.arena.items[saddle].buc == Buc::Blessed {
+            self.unbless(saddle);
+        } else {
+            self.curse(saddle);
+        }
+        let color = match self.is_cursed(saddle) {
+            true => SaddleGlow::Black,
+            false => SaddleGlow::Brown,
+        };
+        self.saddle_glows(saddle, color, events);
+    }
+
+    /// A saddle glows as its curse changes; what the hero knows of it then.
+    // C: sit.c rndcurse; read.c seffect_remove_curse
+    pub(crate) fn saddle_glows(
+        &mut self,
+        saddle: ItemId,
+        color: SaddleGlow,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let seen = !self.blind();
+        if seen {
+            let who = self.yobjnam2_observe(saddle, None);
+            let glows = Messages::yobjnam2_glows(&who, self.is_plural(saddle), self.locale);
+            say(
+                events,
+                &Messages::saddle_glows_color(&glows, color, self.locale),
+            );
+        }
+        self.arena.items[saddle].obj.bknown = seen && !self.hallucination(); // bypass set_bknown()
     }
 
     /// C `death_inflicted_by(outbuf, deathreason, mtmp)` (mcastu.c:358):

@@ -1,0 +1,22 @@
+; l1-die-pet: her leashed pet is killed
+@turns
+@magic
+@forms
+@want "otyp":236,.*?^msg You kill the poor little dog!
+@retry 10
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+monset little_dog hp 1
+probe
+log on
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

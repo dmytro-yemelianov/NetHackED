@@ -50,6 +50,11 @@ def kit_keys(root):
     # M7a: the `@magic` fields of the hero's line, written by a function of their own
     if "orc_hero_magic(OSB" in text:
         out["hero"] |= set(re.findall(r"(?<![\w%\\])([a-z_0-9]+)=", literals(c_function(text, '" spells=['))))
+    # M7c: the `@forms` fields, in a header of their own
+    forms = root / "scripts/oracle/orcforms.h"
+    if forms.exists():
+        body = c_function(forms.read_text(), '" unweapon=')
+        out["hero"] |= set(re.findall(r"(?<![\w%\\])([a-z_0-9]+)=", literals(body)))
     return out
 
 
@@ -113,6 +118,12 @@ def compared_hero(root):
         lists = re.search(r"LISTS: \[&str; \d+\] = \[([^\]]*)\]", magic)
         held |= set(re.findall(r'"(\w+)"', lists.group(1))) if lists else set()
         held |= set(re.findall(r'const ADVANCED: &str = "(\w+)"', magic))
+    # M7c: the numbers of NUMS5 and the object TRAPINFO of hero_forms.rs
+    forms = root / ORACLE / "hero_forms.rs"
+    if forms.exists():
+        forms = forms.read_text()
+        nums |= set(re.findall(r'\(\s*"(\w+)",', block(forms, "NUMS5")))
+        held |= set(re.findall(r'const TRAPINFO: &str = "(\w+)"', forms))
     return (nums - skip_loop) | held | {"track", "pack"}, skip_loop
 
 

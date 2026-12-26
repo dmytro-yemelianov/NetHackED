@@ -69,7 +69,6 @@ impl SimulationWorld {
     }
 
     /// `zapyourself` with what does no damage: whether the wand is learned.
-    // not modelled: ustatusline of probing (M8)
     // C: part of zap.c zapyourself
     fn change_self(&mut self, obj: ItemId, otyp: K, events: &mut Vec<GameEvent>) -> bool {
         match otyp {
@@ -123,6 +122,7 @@ impl SimulationWorld {
             }
             K::WAN_PROBING => {
                 self.probe_objchain(&self.invent());
+                self.ustatusline(events);
                 true
             }
             K::SPE_STONE_TO_FLESH => self.flesh_self(obj, events),

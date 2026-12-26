@@ -10,6 +10,7 @@ use nethacked_data::{MonsterDef, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, DamageType};
 
+use crate::engulf::attacktype_fordmg;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -106,8 +107,11 @@ impl SimulationWorld {
     /// fails from a cancelled monster or on a hero who resists it.
     // C: mondata.c can_blnd
     fn can_blnd_hero(&self, magr: &ActorRecord, aatyp: AttackType) -> bool {
-        // not modelled: haseyes, the eyeless forms, and a raven sparing a
-        // raven (polymorph, M7)
+        let raven = |p: Option<&MonsterDef>| p.is_some_and(|p| p.id == Some(Pm::RAVEN));
+        let you = self.youmonst_data();
+        if !you.is_none_or(haseyes) || (raven(self.ruleset.monster_for_actor(magr)) && raven(you)) {
+            return false; // no eyes; a raven spares a raven
+        }
         match aatyp {
             AttackType::Explode
             | AttackType::Boom
@@ -130,11 +134,19 @@ impl SimulationWorld {
         }
     }
 
-    /// C `resists_blnd(&gy.youmonst)`: blind or unaware already.
+    /// C `resists_blnd(&gy.youmonst)`: blind or unaware already, or of a form that
+    /// blinds by an explosion or a gaze.
     // C: mondata.c resists_blnd
     pub(crate) fn resists_blnd_hero(&self) -> bool {
-        // not modelled: a form with a blinding explosion or gaze (polymorph,
-        // M7)
-        self.blind() || self.unaware() || self.resists_blnd_by_arti(self.player_id)
+        // yellow light, Archon; !dust vortex, !cobra, !raven
+        let blinds = |atyp| {
+            self.youmonst_data()
+                .is_some_and(|d| attacktype_fordmg(d, atyp, Some(DamageType::Blind)).is_some())
+        };
+        self.blind()
+            || self.unaware()
+            || blinds(AttackType::Explode)
+            || blinds(AttackType::Gaze)
+            || self.resists_blnd_by_arti(self.player_id)
     }
 }

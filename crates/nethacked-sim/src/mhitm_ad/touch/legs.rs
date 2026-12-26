@@ -46,8 +46,7 @@ impl SimulationWorld {
         let right = self.rn2(2) != 0;
         let sidestr = if right { "right" } else { "left" };
         let name = monnam_cap(&self.monster_view(magr), loc);
-        // not modelled: body_part(LEG) of a polymorphed form (M7)
-        let leg = "leg";
+        let leg = self.body_part(self.player_id, Part::Leg);
         let line = |how| Messages::leg_hit(how, &name, (sidestr, leg), loc);
         let flyer = self.mdat(magr).is_some_and(mondata::is_flyer);
         let up = self.hero.mount.is_some() || self.levitation() || self.flying();
@@ -91,7 +90,6 @@ impl SimulationWorld {
     /// C `set_wounded_legs(side, timex)`: the hero's legs are wounded for
     /// `timex` turns at least, which costs her a point of Dexterity the
     /// first time; `side` is `LEFT_SIDE` or `RIGHT_SIDE` (the ring bits).
-    // not modelled: the steed that gets the wound instead (M7)
     // C: do.c set_wounded_legs
     pub(crate) fn set_wounded_legs(&mut self, side: WornMask, timex: u32, ev: &mut Vec<GameEvent>) {
         if !self.wounded_legs() {
@@ -108,8 +106,7 @@ impl SimulationWorld {
 
     /// C `heal_legs(how)`: the wound heals and the Dexterity it took comes
     /// back; `how` 0 ordinary, 1 dismounting, 2 limbs turning to stone
-    /// (no line).
-    // not modelled: the steed's legs (M7c)
+    /// (no line). A rider's wounded legs are her steed's: no line either.
     // C: do.c heal_legs
     pub(crate) fn heal_legs(&mut self, how: u8, events: &mut Vec<GameEvent>) {
         if !self.wounded_legs() {
@@ -119,7 +116,7 @@ impl SimulationWorld {
         if *atemp < 0 {
             *atemp += 1;
         }
-        if how != 2 {
+        if how != 2 && self.usteed().is_none() {
             let both = WornMask::W_RINGL.bits() | WornMask::W_RINGR.bits();
             let legs = self.uprop(Prop::WoundedLegs).extrinsic & both == both;
             let leg = self.body_part(self.player_id, Part::Leg);

@@ -1,7 +1,7 @@
 ; engrave-wand-over-cold: a wand of cold over an old text (rloc_engr, wipeout)
 @turns
 @magic
-@want vanish|engraving|write|bugs|fading|now
+@want \A(?=.*"otyp":431,)(?=.*^msg [^\n]*You wipe out the message that was written)(?=.*^msg [^\n]*A few ice cubes drop from the wand\.)
 yn-default n
 setup
 probe

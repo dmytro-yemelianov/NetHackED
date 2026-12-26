@@ -20,6 +20,7 @@ use nethacked_scene::{
 use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
 use nethacked_types::{Alignment, BranchId, TrapType};
 
+use crate::scene_detect::{detected_cells, detection};
 use crate::scene_effects::{effects_of, Sight};
 use crate::scene_hero::{boots, build_hero, build_hud};
 use crate::scene_look::{creature_from_actor, def_look, seen_look};
@@ -73,8 +74,13 @@ impl SceneTracker {
             (vec![Cell::default(); COLNO * ROWNO], Vec::new())
         } else {
             let perception = world.compute_perception();
-            let cells = build_cells(world, &perception);
-            let creatures = self.build_creatures(world, &perception, hero_coord);
+            let mut cells = build_cells(world, &perception);
+            let view = detection(world);
+            if let Some(view) = &view {
+                detected_cells(world, view, &mut cells);
+            }
+            let found = view.as_ref().map_or(&[][..], |view| &view.monsters);
+            let creatures = self.build_creatures(world, &perception, hero_coord, found);
             (cells, creatures)
         };
         Scene {
@@ -126,6 +132,7 @@ impl SceneTracker {
         world: &SimulationWorld,
         (seen, spotted): &(HashSet<Coord>, HashSet<ActorId>),
         hero_coord: Coord,
+        found: &[(Coord, ActorId)],
     ) -> Vec<Creature> {
         let mut by_pos: BTreeMap<(usize, usize), (ActorId, Creature)> = BTreeMap::new();
         // By id: a square two share must show the same one every frame.
@@ -143,6 +150,14 @@ impl SceneTracker {
             }
             if let Some(c) = creature_from_actor(world, id, m) {
                 by_pos.entry((m.coord.y, m.coord.x)).or_insert((id, c));
+            }
+        }
+        // a detected monster shows over whatever else is on its square
+        for &(at, id) in found {
+            let m = world.arena.actors.get(id).filter(|_| at != hero_coord);
+            if let Some(mut c) = m.and_then(|m| creature_from_actor(world, id, m)) {
+                c.at = pos(at);
+                by_pos.insert((at.y, at.x), (id, c));
             }
         }
         let mut next_tracks = HashMap::new();

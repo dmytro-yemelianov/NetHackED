@@ -1,7 +1,7 @@
 ; pray-toosoon: too soon, on her own altar (p_type 0)
 @turns
 @magic
-@want displeased|strayed|arrogant|black|lightning|die
+@want \A(?=.*ublesscnt=[1-9]\d\d ).*?^msg You finish your prayer\.\n(?:(?!^msg ).)*?^msg (?:You feel that Odin is displeased|The voice of Odin)
 @nowizard
 @endgame
 @runs 4

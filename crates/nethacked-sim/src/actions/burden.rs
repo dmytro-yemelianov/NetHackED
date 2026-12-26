@@ -7,6 +7,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::mondata::ceiling_hider;
 use nethacked_data::MonsterSize;
+use nethacked_i18n::monnam::y_monnam;
 use nethacked_i18n::{LiquidLine, Messages};
 use nethacked_types::{AttackType, TrapType};
 
@@ -136,17 +137,19 @@ impl SimulationWorld {
     }
 
     /// C `can_reach_floor(check_pit)`: an engulfed hero cannot, nor one held
-    /// in a hug or levitating (but on the Planes of Air and Water), nor, with `check_pit`, one at the edge of a pit
+    /// in a hug, levitating or riding unskilled (but on the Planes of Air and Water), nor, with `check_pit`, one at the edge of a pit
     /// she sees or of a hole that did not take her.
     // C: engrave.c can_reach_floor
     pub fn can_reach_floor(&self, check_pit: bool) -> bool {
-        // not modelled: an unskilled rider (M7), a hiding ceiling clinger (M7)
         let hugged = self.plight.ustuck.is_some_and(|m| {
             !self.youmonst_data().is_some_and(sticks)
                 && self.mdat(m).is_some_and(|d| attacktype(d, AttackType::Hug))
         });
         let floats = self.levitation() && !self.is_airlevel() && !self.is_waterlevel();
-        if self.plight.uswallow || hugged || floats {
+        if self.plight.uswallow || hugged || floats || self.unskilled_rider().is_some() {
+            return false;
+        }
+        if self.plight.uundetected && self.youmonst_data().is_some_and(ceiling_hider) {
             return false;
         }
         let huge = self
@@ -174,7 +177,10 @@ impl SimulationWorld {
             return None;
         }
         let here = self.hero_coord();
-        // not modelled: an unskilled rider's line (M7)
+        if let Some(steed) = self.unskilled_rider() {
+            let steed = y_monnam(&self.monster_view(steed), self.locale);
+            return Some(Messages::rider_cant_reach(&steed, self.locale));
+        }
         // if there's a hole here, any objects here clearly aren't at the
         // bottom, so only check for pits
         Some(if self.uteetering_at_seen_pit(here) {

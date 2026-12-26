@@ -1,0 +1,17 @@
+; t1-stone-cursed-hallu: pretty shards
+@turns
+@magic
+@forms
+@want shards
+@retry 60
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

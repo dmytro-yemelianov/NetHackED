@@ -1,7 +1,7 @@
 ; po-geno-self: she genocides humans
 @turns
 @magic
-@want (?i)die|wiped
+@want \A(?=.*^msg [^\n]*Wiped out all humans\.)
 yn-default n
 setup
 identify

@@ -1,6 +1,6 @@
 ; mu-horn-fire-empty: the hero improvises on uncursed fire horn (0:0)
 @turns
-@want ^cmd key a
+@want \A(?=.*"otyp":251,)(?=.*^msg [^\n]*You start playing your horn\.)(?=.*^msg [^\n]*You produce a frightful, grave sound\.)
 yn-default n
 setup
 probe

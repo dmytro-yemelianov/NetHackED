@@ -71,6 +71,8 @@ pub(super) fn apply_wtail(w: &mut SimulationWorld, id: ActorId, f: &Fields) {
 
 /// C timeout.h `HATCH_EGG`.
 pub(super) const HATCH_EGG: i64 = 5;
+/// C timeout.h `FIG_TRANSFORM`.
+pub(super) const FIG_TRANSFORM: i64 = 6;
 /// C timeout.h `BURN_OBJECT`.
 pub(super) const BURN_OBJECT: i64 = 4;
 
@@ -83,6 +85,7 @@ pub(super) fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
         3 => Some(ObjectTimerKind::ZombifyMon),
         BURN_OBJECT => Some(ObjectTimerKind::BurnObject),
         HATCH_EGG => Some(ObjectTimerKind::HatchEgg),
+        FIG_TRANSFORM => Some(ObjectTimerKind::FigTransform),
         8 => Some(ObjectTimerKind::MeltIceAway),
         _ => None,
     }
@@ -96,7 +99,7 @@ pub(super) fn function_of_kind(k: ObjectTimerKind) -> i64 {
         ObjectTimerKind::ZombifyMon => 3,
         ObjectTimerKind::BurnObject => 4,
         ObjectTimerKind::HatchEgg => HATCH_EGG,
-        ObjectTimerKind::FigTransform => 6,
+        ObjectTimerKind::FigTransform => FIG_TRANSFORM,
         ObjectTimerKind::ShrinkGlob => 7,
         ObjectTimerKind::MeltIceAway => 8,
     }

@@ -1,0 +1,20 @@
+; l1-tip-deaf: a deaf hero and a rude one
+@turns
+@magic
+@forms
+@want at you\.\.\.
+@retry 8
+yn-default n
+setup
+identify
+set deaf 100
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

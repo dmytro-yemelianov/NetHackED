@@ -3,6 +3,7 @@
 
 use nethacked_core::energy::hero_movement_gain;
 use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::mondata::{carnivorous, herbivorous, metallivorous};
 use nethacked_data::props::intrinsic::FROMFORM;
 use nethacked_data::{Prop, WornMask};
 
@@ -27,7 +28,6 @@ impl SimulationWorld {
     /// the pass that a monster's question cut short, which its answer has
     /// finished ([`Self::answer_monster`]). A monster's question stops the
     /// loop where C waits in it.
-    // not modelled: what is owed when a monster's question stops the loop (M7c)
     // C: allmain.c moveloop_core
     pub(crate) fn turn_loop(
         &mut self,
@@ -119,8 +119,9 @@ impl SimulationWorld {
     fn new_turn(&mut self, moved: bool, owed: u32, events: &mut Vec<GameEvent>) {
         // C mvl_wtcap: the burden after the monsters moved, for the turn.
         let wtcap = self.hero_encumbrance();
-        self.allot_movement(wtcap, owed, events);
+        self.allot_movement(wtcap, moved, owed, events);
         self.scheduler.turn += 1;
+        self.marks.hero_seq = (self.scheduler.turn as i64) << 3; // allmain.c:260
         self.age_corpses();
         events.push(GameEvent::TurnAdvanced {
             turn: self.scheduler.turn,
@@ -204,6 +205,7 @@ impl SimulationWorld {
     fn allot_movement(
         &mut self,
         wtcap: nethacked_core::inventory::EncumbranceTier,
+        moved: bool,
         owed: u32,
         events: &mut Vec<GameEvent>,
     ) {
@@ -216,13 +218,21 @@ impl SimulationWorld {
             actor.movement += gain as i32;
         }
         self.maybe_generate_rnd_mon(events);
-        let (fast, very_fast) = (self.fast(), self.very_fast());
-        // C: allmain.c u_calc_moveamt
-        let gain = hero_movement_gain(self.scheduler.hero_speed, fast, very_fast, wtcap, |bound| {
-            self.rn2(bound)
-        });
+        let gain = self.u_calc_moveamt(wtcap, moved);
         self.scheduler.hero_energy = (self.scheduler.hero_energy + gain).saturating_sub(owed);
         self.settrack(); // C allmain.c:242, after u_calc_moveamt
+    }
+
+    /// C `u_calc_moveamt(wtcap)`: the hero's movement of a turn; `moved` is
+    /// C `u.umoved`.
+    // C: allmain.c u_calc_moveamt
+    fn u_calc_moveamt(&mut self, wtcap: EncumbranceTier, moved: bool) -> u32 {
+        // her speed doesn't augment her steed's
+        let (speed, fast, very_fast) = match self.usteed().filter(|_| moved) {
+            Some(steed) => (self.mcalcmove(steed, true), false, false),
+            None => (self.scheduler.hero_speed, self.fast(), self.very_fast()),
+        };
+        hero_movement_gain(speed, fast, very_fast, wtcap, |bound| self.rn2(bound))
     }
 
     /// Corpses age on this level and on the stored ones.
@@ -258,8 +268,8 @@ impl SimulationWorld {
     /// for Regeneration not from a form or an artifact and one when
     /// Stressed or worse; even, one for Hunger and one for Conflict not
     /// from an artifact, then the accessory's own point
-    /// ([`Self::accessory_hunger`]). Then `newuhs`. Forms that do not eat
-    /// are not modelled (polymorph, M7).
+    /// ([`Self::accessory_hunger`]). Then `newuhs`. A form that does not eat
+    /// has no food of its own to burn.
     // C: eat.c gethungry
     pub(crate) fn gethungry(&mut self, events: &mut Vec<GameEvent>) {
         if self.gods.uinvulnerable || self.moveloop.debug_hunger {
@@ -267,8 +277,9 @@ impl SimulationWorld {
         }
         let mut uhunger = self.player_nutrition;
         // C: asleep or fainted, a point only one turn in ten.
-        // not modelled: carnivorous/herbivorous/metallivorous forms (M7)
-        if (!self.unaware() || self.rn2(10) == 0) && !self.slow_digestion() {
+        let burns = !self.unaware() || self.rn2(10) == 0;
+        let eats = |d| carnivorous(d) || herbivorous(d) || metallivorous(d);
+        if burns && self.youmonst_data().is_none_or(eats) && !self.slow_digestion() {
             uhunger -= 1;
         }
         let accessorytime = self.rn2(20);

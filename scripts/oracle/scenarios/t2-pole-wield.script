@@ -1,0 +1,16 @@
+; t2-pole-wield: applying an unwielded polearm wields it
+@turns
+@magic
+@forms
+@want ^msg You now wield a \+0 halberd\.
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+log off
+probe

@@ -26,12 +26,12 @@ impl Messages {
     /// C `feel_cockatrice`: "You touched the cockatrice corpse with your bare
     /// hands." for a form that turns to a stone golem (`poly_when_stoned`),
     /// else "Touching the cockatrice corpse is a fatal mistake...".
-    pub fn touched_cockatrice(corpse: &str, golem: bool, locale: Locale) -> String {
+    pub fn touched_cockatrice(corpse: &str, golem: Option<&str>, locale: Locale) -> String {
         match (locale, golem) {
-            (Locale::En, true) => format!("You touched {corpse} with your bare hands."),
-            (Locale::En, false) => format!("Touching {corpse} is a fatal mistake..."),
-            (Locale::Uk, true) => format!("Ви торкнулися голіруч ({corpse})."),
-            (Locale::Uk, false) => format!("Торкнутися голіруч ({corpse}) — фатальна помилка..."),
+            (Locale::En, Some(hands)) => format!("You touched {corpse} with your bare {hands}."),
+            (Locale::En, None) => format!("Touching {corpse} is a fatal mistake..."),
+            (Locale::Uk, Some(_)) => format!("Ви торкнулися голіруч ({corpse})."),
+            (Locale::Uk, None) => format!("Торкнутися голіруч ({corpse}) — фатальна помилка..."),
         }
     }
 

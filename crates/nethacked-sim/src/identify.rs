@@ -18,6 +18,7 @@ mod hard_book;
 mod invocation;
 mod openit;
 mod read_garment;
+mod read_marked;
 mod scrolls;
 mod water;
 
@@ -210,10 +211,20 @@ impl SimulationWorld {
             return;
         }
         let pack = self.invent();
+        let mut cat_lives = false; // C Schroedingers_cat
         for &id in &pack {
             self.disclose(id);
             self.set_cknown_lknown(id);
-            // not modelled: SchroedingersBox, the quantum cat (M7)
+            // C observes Schroedinger's cat now: a cat that lives leaves the
+            // box as it is, and every other box holds a dead one
+            if self.is_schroedingers_box(id) {
+                if cat_lives {
+                    self.arena.items[id].enchantment = 0;
+                } else {
+                    self.observe_quantum_cat(id, false, false, &mut Vec::new());
+                    cat_lives = self.is_schroedingers_box(id);
+                }
+            }
         }
         if matches!(how, EndHow::Escaped | EndHow::Ascended) {
             self.artifact_score(&pack);
@@ -237,10 +248,29 @@ impl SimulationWorld {
         obj.rknown = true;
     }
 
+    /// The score value of the artifacts and unique items she takes out of the
+    /// dungeon: 5/2 of what each costs.
+    // C: end.c artifact_score, when counting
+    pub fn artifact_points(&self, list: &[ItemId]) -> i64 {
+        let points = |&id: &ItemId| {
+            let unique = matches!(
+                self.otyp(id),
+                Some(K::BELL_OF_OPENING | K::SPE_BOOK_OF_THE_DEAD | K::CANDELABRUM_OF_INVOCATION)
+            );
+            let counts = unique || self.arena.items[id].artifact_id.is_some();
+            let own = if counts {
+                self.arti_cost(id) * 5 / 2
+            } else {
+                0
+            };
+            own + self.artifact_points(&self.arena.items_in_container(id))
+        };
+        list.iter().map(points).sum()
+    }
+
     /// What `artifact_score` learns of the artifacts and unique items of
     /// `list` and its containers.
-    // not modelled: their score, `arti_cost`, and their lines with the
-    // `currency` of each (M8)
+    // not modelled: their lines with the `currency` of each (M8)
     // C: end.c artifact_score
     fn artifact_score(&mut self, list: &[ItemId]) {
         for &id in list {

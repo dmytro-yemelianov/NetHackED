@@ -1,7 +1,7 @@
 ; mirror-nothing: nothing there
 @turns
 @magic
-@want reflect|see|mirror|nothing
+@want \A(?=.*"otyp":230,).*?^ask In what direction\?\ncmd yn h\n
 yn-default n
 setup
 probe

@@ -1,7 +1,7 @@
 ; dip-misc-horn-blindness: a unicorn horn on blindness
 @turns
 @magic
-@want clear|water|horn
+@want ^msg [^\n]*The brown potion clears\.
 yn-default n
 setup
 identify

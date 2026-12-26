@@ -1,0 +1,26 @@
+; h1-tent-mindless: the attacks of a mind flayer
+@turns
+@magic
+@forms
+@want skeleton doesn\'t notice\.
+@retry 6
+yn-default n
+setup
+identify
+monset skeleton hp 400
+monset skeleton hpmax 400
+set form mind_flayer
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

@@ -1,7 +1,7 @@
 ; potion-quaff-polymorph-uncursed: drinking a uncursed potion of polymorph (peffect_polymorph)
 @turns
 @magic
-@want strange|feel|turn|body|change
+@want \A(?=.*"otyp":316,)(?=.*^msg [^\n]*You feel a little strange\.)
 @nowizard
 @endgame
 @runs 4

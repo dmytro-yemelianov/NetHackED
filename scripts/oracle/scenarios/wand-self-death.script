@@ -1,7 +1,7 @@
 ; wand-self-death: a wand of death zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":433,)(?=.*^msg [^\n]*You irradiate yourself with pure energy!).*?^ask In what direction\?\ncmd yn \.
 @runs 2
 yn-default n
 setup

@@ -1,7 +1,7 @@
 ; tn-kit-rider: a kit on a lizard
 @turns
 @magic
-@want too insubstantial|tin
+@want ^msg [^\n]*c - a tin of lizard meat\.
 yn-default n
 setup
 identify

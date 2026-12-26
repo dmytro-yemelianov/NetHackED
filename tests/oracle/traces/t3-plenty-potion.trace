@@ -1,0 +1,150 @@
+# scenario: t3-plenty-potion
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/04
+# Dx: 10
+# Co: 16
+# In: 8
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: t3-plenty-potion.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2809480214
+# now: 1797163200
+# script-hash: 2753fd08f78a3a66
+# end-St: 18/04
+# end-Dx: 10
+# end-Co: 16
+# end-In: 8
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 7
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:98 146:149 147:146 148:147 149:148 160:161 161:160 166:170 167:169 168:167 169:172 170:168 171:166 172:171 173:198 174:193 175:185 176:186 177:195 178:194 179:180 180:188 181:178 182:183 183:174 184:173 185:199 186:181 187:189 188:177 189:187 190:192 191:197 192:176 193:190 194:182 195:191 196:184 197:179 198:200 199:175 200:196 201:207 202:203 203:209 204:206 205:208 206:204 207:202 208:211 209:205 211:201 297:314 298:299 299:301 300:321 301:310 302:318 303:308 304:305 305:320 306:303 307:306 308:316 309:304 310:298 311:315 312:309 313:317 314:300 315:312 316:307 317:302 318:311 319:297 320:319 321:313 323:360 324:334 325:358 326:327 327:337 328:344 329:338 330:355 331:350 332:342 333:347 334:328 335:345 336:348 337:325 338:363 339:329 340:330 341:352 342:346 343:362 344:333 345:335 346:361 347:331 348:336 349:332 350:324 351:341 352:356 353:351 354:343 355:339 356:353 357:349 358:323 359:340 360:359 361:326 362:357 363:354 366:387 367:388 368:372 369:403 370:390 371:398 372:374 373:381 374:369 375:391 376:401 377:373 378:386 379:394 380:368 381:383 382:371 383:393 384:392 385:382 386:397 387:402 388:370 389:404 390:406 391:376 392:400 393:399 394:384 395:389 396:377 397:405 398:396 399:378 400:375 401:385 402:379 403:366 404:367 405:380 406:395 410:423 411:437 412:414 413:415 414:421 415:436 416:428 417:432 418:417 419:410 420:426 421:430 422:434 423:424 424:429 425:418 426:431 427:420 428:435 429:427 430:412 431:433 432:411 433:425 434:413 435:416 436:419 437:422 446:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=72 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=9 dex=10 con=16 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[22,8,9,10,16,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":53,"otyp":252,"quan":1,"spe":9,"corpsenm":-1,"owt":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(13)=1 @hornoplenty mkobj.c:2867
+rng rnd(1000)=27 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+msg Some food spills out.
+msg b - a tripe ration.
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=10 @moveloop_core allmain.c:360
+hero moves=2 ident=55 track={"cnt":1,"pnt":1,"sq":[[10,5]]} lastinvnr=1 hero_seq=17 pack=[{"o_id":53,"otyp":252,"quan":1,"spe":8,"corpsenm":-1,"owt":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":98}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(13)=10 @hornoplenty mkobj.c:2867
+rng rnd(1000)=574 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+rng rn2(7)=1 @hornoplenty mkobj.c:2880
+msg Some food spills out.
+msg c - 2 food rations.
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=26 @moveloop_core allmain.c:360
+hero moves=3 ident=56 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} lastinvnr=2 hero_seq=25 pack=[{"o_id":53,"otyp":252,"quan":1,"spe":7,"corpsenm":-1,"owt":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":98},{"o_id":55,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"age":2,"invlet":99}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(13)=12 @hornoplenty mkobj.c:2867
+rng rnd(1000)=643 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+rng rn2(7)=3 @hornoplenty mkobj.c:2880
+msg Some food spills out.
+msg c - a food ration (3 in total).
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=18 @moveloop_core allmain.c:360
+hero moves=4 ident=57 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} hero_seq=33 pack=[{"o_id":53,"otyp":252,"quan":1,"spe":6,"corpsenm":-1,"owt":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":98},{"o_id":55,"otyp":293,"quan":3,"spe":0,"corpsenm":-1,"owt":60,"known":1,"dknown":1,"age":2,"invlet":99}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(13)=0 @hornoplenty mkobj.c:2867
+rng rnd(1000)=187 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rnd(240)=151 @rnd_class objnam.c:5413
+msg A potion spills out.
+msg d - a cloudy potion.
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=46 @moveloop_core allmain.c:360
+hero moves=5 ident=58 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} lastinvnr=3 hero_seq=41 pack=[{"o_id":53,"otyp":252,"quan":1,"spe":5,"corpsenm":-1,"owt":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":98},{"o_id":55,"otyp":293,"quan":3,"spe":0,"corpsenm":-1,"owt":60,"known":1,"dknown":1,"age":2,"invlet":99},{"o_id":57,"otyp":321,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":400,"invlet":100}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(13)=5 @hornoplenty mkobj.c:2867
+rng rnd(1000)=546 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+rng rn2(7)=0 @hornoplenty mkobj.c:2880
+msg Some food spills out.
+msg e - a lump of royal jelly.
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=67 @moveloop_core allmain.c:360
+hero moves=6 ident=60 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} lastinvnr=4 hero_seq=49 pack=[{"o_id":53,"otyp":252,"quan":1,"spe":4,"corpsenm":-1,"owt":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":98},{"o_id":55,"otyp":293,"quan":3,"spe":0,"corpsenm":-1,"owt":60,"known":1,"dknown":1,"age":2,"invlet":99},{"o_id":57,"otyp":321,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":400,"invlet":100},{"o_id":58,"otyp":286,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"dknown":1,"age":5,"invlet":101}]
+cmd key a
+ask What do you want to use or apply? [ae or ?*]
+cmd yn a
+rng rn2(13)=7 @hornoplenty mkobj.c:2867
+rng rnd(1000)=139 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+msg Some food spills out.
+msg b - a tripe ration (2 in total).
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=49 @moveloop_core allmain.c:360
+hero moves=7 ident=62 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} hero_seq=57 pack=[{"o_id":53,"otyp":252,"quan":1,"spe":3,"corpsenm":-1,"owt":18,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":54,"otyp":264,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"age":3,"invlet":98},{"o_id":55,"otyp":293,"quan":3,"spe":0,"corpsenm":-1,"owt":60,"known":1,"dknown":1,"age":2,"invlet":99},{"o_id":57,"otyp":321,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":400,"invlet":100},{"o_id":58,"otyp":286,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"dknown":1,"age":5,"invlet":101}]

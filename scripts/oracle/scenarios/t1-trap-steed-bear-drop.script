@@ -1,0 +1,18 @@
+; t1-trap-steed-bear-drop: she drops the bear trap
+@turns
+@magic
+@forms
+@nowizard
+@want You drop
+@retry 30
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key a
+yn a
+yn y
+log off
+probe

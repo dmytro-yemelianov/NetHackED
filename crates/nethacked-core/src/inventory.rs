@@ -153,8 +153,7 @@ pub fn weight_cap(str_: i32, con: i32, levitating: bool, wounded_legs: u8) -> u3
 }
 
 /// [`weight_cap`] of a polymorphed hero: `form` makes of her strength's
-/// capacity her form's.
-// not modelled: a strong steed (M7c)
+/// capacity her form's. `levitating`: or what else carries `MAX_CARR_CAP`.
 // C: hack.c weight_cap
 pub fn form_weight_cap(
     str_: i32,

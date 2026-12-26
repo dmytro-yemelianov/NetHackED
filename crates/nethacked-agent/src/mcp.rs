@@ -103,6 +103,8 @@ pub const M7_STEP_ACTIONS: &[&str] = &[
     "cast_ask",
     "turn",
     "jump",
+    "monster",
+    "ride",
     "spells",
     "offer",
     "engrave_with",

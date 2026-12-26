@@ -1,7 +1,7 @@
 ; poly-control-own: controlled polymorph, typed human (polyself)
 @turns
 @magic
-@want new|feel
+@want ^cmd line human\n(?:(?!^cmd ).)*?^msg You feel like a new woman!
 yn-default n
 setup
 identify

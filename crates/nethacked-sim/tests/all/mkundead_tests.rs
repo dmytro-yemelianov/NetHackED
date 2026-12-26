@@ -65,7 +65,10 @@ fn a_cursed_bell_calls_the_undead_and_an_uncursed_one_does_not() {
             act(&mut w, ActionAst::Apply(0));
             let swarm = buc == Buc::Cursed && spe > 0;
             assert_eq!(w.level.flags.graveyard, swarm, "{seed} {buc:?} {spe}");
-            assert_eq!(others(&w).is_empty(), !swarm, "{seed} {buc:?} {spe}");
+            let undead = others(&w).into_iter();
+            // a spent cursed bell may still bring a nymph
+            let undead = undead.filter(|m| !w.arena.actors[*m].name.contains("nymph"));
+            assert_eq!(undead.count() > 0, swarm, "{seed} {buc:?} {spe}");
         }
     }
 }

@@ -80,7 +80,12 @@ impl SimulationWorld {
         if monkey && (self.monkey_stuck(otmp) || self.can_carry(mtmp, otmp) == 0) {
             return self.cant_take(&t, otmp, events);
         }
-        // not modelled: a leash's leashmon and o_unleash (M7)
+        if self.leash_in_use(otmp) {
+            if monkey && self.is_cursed(otmp) {
+                return self.cant_take(&t, otmp, events);
+            }
+            self.o_unleash(otmp);
+        }
         let was_doffing = self.doffing(otmp);
         // stop_donning, then "you're going to notice the theft..."
         self.notice_theft(otmp, events);

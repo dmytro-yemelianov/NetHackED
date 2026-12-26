@@ -61,7 +61,7 @@ impl SimulationWorld {
     // C: dothrow.c gem_accept
     fn gem_accept(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         self.arena.actors[mon].is_peaceful = true;
-        // not modelled: mon->mavenge (M7)
+        self.arena.actors[mon].mon.mavenge = false;
         let who = self.mon_nam(&self.arena.actors[mon]);
         let def = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
         let maligntyp = def.map_or(0, |d| i32::from(d.maligntyp.signum()));

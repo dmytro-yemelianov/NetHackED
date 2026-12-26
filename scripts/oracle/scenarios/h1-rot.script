@@ -1,0 +1,26 @@
+; h1-rot: the attacks of a brown pudding
+@turns
+@magic
+@forms
+@want falls to pieces!
+@retry 6
+yn-default n
+setup
+identify
+monset leather_golem hp 400
+monset leather_golem hpmax 400
+set form brown_pudding
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

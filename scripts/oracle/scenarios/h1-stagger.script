@@ -1,0 +1,32 @@
+; h1-stagger: a martial blow against a gnome
+@turns
+@magic
+@forms
+@role Monk
+@want stagger
+@retry 30
+yn-default n
+setup
+identify
+monset gnome hp 500
+monset gnome hpmax 500
+set skill martial_arts 6
+set str 18
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

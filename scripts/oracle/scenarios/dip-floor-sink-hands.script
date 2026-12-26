@@ -1,7 +1,7 @@
 ; dip-floor-sink-hands: her hands into the sink
 @turns
 @magic
-@want sink
+@want ^ask [^\n]*sink[^\n]*\ncmd yn y\n(?:(?!^cmd ).)*?^msg You wash your hands in the water.
 @runs 3
 yn-default n
 setup

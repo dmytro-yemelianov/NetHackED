@@ -1,7 +1,6 @@
 //! The hero leaves a level (C do.c `goto_level`): what she lets go of, and the levels she cannot
 //! come back to.
 
-use super::goto::Left;
 use crate::events::GameEvent;
 use crate::sight::UTrapType;
 use crate::teleport::goto::branch_of;
@@ -10,25 +9,16 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// The level she is on is left: what falls with her, the room, what held
     /// her.
-    // not modelled: a polearm's target (M7)
-    // not modelled: `reset_trapset`, a trap that is being set (M7)
     // C: do.c goto_level
-    pub(super) fn leave_level(
-        &mut self,
-        left: &Left,
-        depth: usize,
-        falling: bool,
-        events: &mut Vec<GameEvent>,
-    ) {
-        if left.newdungeon && self.at_level(self.dungeon.topology.qstart_level) {
-            self.quest_done(events);
-        }
+    pub(super) fn leave_level(&mut self, depth: usize, falling: bool, events: &mut Vec<GameEvent>) {
+        self.marks.polearm_hitmon = None;
         // tethered movement makes level change while trapped feasible
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_punishment(events); // before the old level is saved
         }
         // a box on the floor stays behind, one that is carried goes along
         self.maybe_reset_pick(None);
+        self.reset_trapset(); // even if to-be-armed trap obj is accompanying hero
         self.move_ctx.travelcc = (0, 0); // travel destination cache
         let here = self.hero_coord();
         if falling {

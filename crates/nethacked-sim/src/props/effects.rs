@@ -156,14 +156,16 @@ impl SimulationWorld {
         if self.turn_stops(TurnStage::Teleported { from }) {
             return true;
         }
-        self.teleported_from(from);
+        self.teleported_from(from, events);
         false
     }
 
-    // not modelled: check_leash when the hero moved (leashes, M7)
     // C: part of allmain.c moveloop_core
-    pub(crate) fn teleported_from(&mut self, from: Coord) {
+    pub(crate) fn teleported_from(&mut self, from: Coord, events: &mut Vec<GameEvent>) {
         if self.hero_coord() != from {
+            if !self.next_to_u(events) {
+                self.check_leash(from, events);
+            }
             self.moveloop.canned_rub = None; // cmdq_clear
         }
     }
@@ -223,12 +225,12 @@ impl SimulationWorld {
     }
 
     /// C `canspotself()`: the hero can see or sense herself, so the map
-    /// shows her (display.h). Invisible without see invisible she cannot,
+    /// shows her (display.h). Hidden, or invisible without see invisible, she cannot,
     /// unless blind or sensing herself.
     // C: display.h canspotself
     pub fn canspotself(&self) -> bool {
-        // not modelled: u.uundetected (M7)
-        let canseeself = self.blind() || self.plight.uswallow || !self.invisible();
+        let canseeself =
+            self.blind() || self.plight.uswallow || (!self.invisible() && !self.plight.uundetected);
         let senseself = self.unblind_telepat() || self.h_or_e(Prop::DetectMonsters);
         canseeself || senseself
     }

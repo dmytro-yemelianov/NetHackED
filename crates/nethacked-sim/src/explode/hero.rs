@@ -37,7 +37,7 @@ impl SimulationWorld {
         if b.adtyp == DamageType::Fire {
             self.burn_away_slime(events);
         }
-        // not modelled: Invulnerable, "You are unharmed!" (prayer, M7)
+        // not modelled: Invulnerable, which only the debug mode sets (M8)
         let mut damu = b.damu;
         if matches!(b.adtyp, DamageType::Phys | DamageType::Acid) {
             damu = maybe_half_phys(damu, self.half_physical_damage());
@@ -83,12 +83,7 @@ impl SimulationWorld {
     /// C `explode` (explode.c:637-676): the blast killed the hero; how it
     /// is told and written.
     fn boom_hero_dies(&mut self, b: &Boom, caught: Option<usize>, events: &mut Vec<GameEvent>) {
-        // not modelled: "it" of a neuter polyform (M7)
-        let (uhim, uhis) = if self.hero_female() {
-            ("her", "her")
-        } else {
-            ("him", "his")
-        };
+        let (uhim, uhis) = (self.uhim(), self.uhis());
         let killer = if b.olet == MON_EXPLODE {
             // an unseen blast is just "explosion"
             Killer::an(&b.str)

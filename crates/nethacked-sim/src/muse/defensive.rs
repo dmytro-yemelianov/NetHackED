@@ -269,7 +269,7 @@ impl SimulationWorld {
             }
         } else {
             let to = self.get_level(nlev);
-            self.migrate_to_level(u.mon, to, MIGR_RANDOM, None);
+            self.migrate_to_level(u.mon, to, (MIGR_RANDOM, None), events);
         }
     }
 

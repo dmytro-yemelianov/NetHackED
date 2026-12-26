@@ -5,7 +5,7 @@ use nethacked_agent::{
     command_for_key, command_for_name, parse_new_game, ActionArgs, AgentSession, Command,
     PromptKind, Reply,
 };
-use nethacked_i18n::Locale;
+use nethacked_i18n::{Locale, Messages};
 
 const LOCALES: [Locale; 2] = [Locale::En, Locale::Uk];
 
@@ -110,5 +110,23 @@ fn the_status_shows_the_form_she_was_asked_for() {
             two.contains(&format!(":{hd} ")) || two.ends_with(&format!(":{hd}")),
             "{two}"
         );
+    }
+}
+
+// C: apply.c dorub
+#[test]
+fn a_form_without_hands_is_not_asked_what_to_rub() {
+    for locale in LOCALES {
+        let mut s = of_role("wizard", locale);
+        let found = s
+            .world()
+            .ruleset
+            .monsters
+            .iter()
+            .find(|d| d.name == "jackal");
+        let id = found.and_then(|d| d.id).expect("a species of C");
+        s.world_mut().hero.set_form(usize::from(id.0), 5, 100);
+        let said = lines(&s.command(Command::Rub, &[]));
+        assert_eq!(said, [Messages::cant_rub_without_hands(locale)]);
     }
 }

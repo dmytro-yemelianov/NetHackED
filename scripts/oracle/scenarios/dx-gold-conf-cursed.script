@@ -1,7 +1,7 @@
 ; dx-gold-conf-cursed: a confused cursed scroll of gold detection
 @turns
 @magic
-@want (?i)trap|feel|gold|food|smell|water|nose
+@want \A(?=.*"otyp":334,(?=[^{}]*"cursed":1))(?=.*^msg [^\n]*Being confused, you mispronounce)(?=.*^msg [^\n]*You feel very greedy\.)
 @retry 3
 yn-default n
 setup

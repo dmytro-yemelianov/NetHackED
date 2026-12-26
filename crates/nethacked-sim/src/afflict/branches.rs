@@ -8,7 +8,7 @@ use nethacked_data::mondata::{
 };
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
 use nethacked_data::Prop;
-use nethacked_i18n::{CastLine, Gait, Locale, Messages};
+use nethacked_i18n::{Gait, Locale, Messages};
 use nethacked_types::{Attack, DamageType as D};
 
 use crate::end::delayed::KILLED_BY_AN;
@@ -390,11 +390,11 @@ impl SimulationWorld {
         if !changed && xtime == 0 && old != 0 && talk {
             let eyeless = !self.youmonst_data().is_none_or(haseyes);
             let line = match (eyeless, self.blind()) {
-                (true, _) => Messages::strange_feeling(self.hallucination(), self.locale),
-                (_, true) => Messages::blinded_timeout(false, true, self.locale), // "itch"
-                (..) => Messages::vision_flattens(self.locale),                   // Grayswandir
+                (true, _) => Messages::strange_feeling(self.hallucination(), self.locale).into(),
+                (_, true) => Messages::eyes_momentarily(&self.eyes_word().0, false, self.locale),
+                (..) => Messages::vision_flattens(self.locale).into(), // Grayswandir
             };
-            say(events, line);
+            say(events, &line);
         }
         if changed {
             // in case we're mimicking an orange, or gold
@@ -446,34 +446,31 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let (hallu, locale) = (self.hallucination(), self.locale);
-        // not modelled: PermaBlind, the blind option, and a form without
-        // eyes or with one (polymorph, M7)
+        // not modelled: PermaBlind, the blind option (M8)
         let eyeless = !self.youmonst_data().is_none_or(haseyes);
         let feeling = |w: &Self, twitch: bool| {
             if eyeless {
-                Messages::strange_feeling(hallu, locale)
-            } else if w.blindfolded() && twitch {
-                Messages::cast_line(CastLine::EyesTwitch, locale)
+                Messages::strange_feeling(hallu, locale).into()
             } else if w.blindfolded() {
-                Messages::blinded_timeout(false, hallu, locale) // "itch"
+                Messages::eyes_momentarily(&w.eyes_word().0, twitch, locale)
             } else {
                 // Eyes of the Overworld
-                Messages::vision_for_a_moment(twitch, hallu, locale)
+                Messages::vision_for_a_moment(twitch, hallu, locale).into()
             }
         };
         if can_see_now && !u_could_see {
             // regaining sight
-            say(events, Messages::blinded_timeout(true, hallu, locale));
+            say(events, Messages::sees_again(hallu, locale));
         } else if old != 0 && xtime == 0 {
             // clearing temporary blindness without toggling blindness
-            say(events, feeling(self, false));
+            say(events, &feeling(self, false));
         }
         if u_could_see && !can_see_now {
             // losing sight
             say(events, Messages::darkness_falls(hallu, locale));
         } else if old == 0 && xtime != 0 {
             // setting temporary blindness without toggling blindness
-            say(events, feeling(self, true));
+            say(events, &feeling(self, true));
         }
     }
 
@@ -489,8 +486,7 @@ impl SimulationWorld {
                 Messages::steadier_now(self.hallucination(), self.locale),
             );
         }
-        if xtime > 0 && !old && talk {
-            // not modelled: u.usteed's "You wobble in the saddle." (riding, M7)
+        if xtime > 0 && !old && talk && !self.rider_wobbles(events) {
             let g = self.youmonst_data().map_or(Gait::Walks, gait);
             let verb = Messages::stagger(g, "stagger", Locale::En);
             say(events, &Messages::you_stagger(&verb, self.locale));

@@ -1,0 +1,18 @@
+; s1-mount-load: too much to carry
+@turns
+@magic
+@forms
+@nowizard
+@want carrying so much
+@retry 4
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

@@ -127,7 +127,7 @@ impl SimulationWorld {
             say(events, &Messages::would_melt(&tool, loc));
             return LEARNED_SOMETHING;
         } else if tile.is_pool() && !self.plight.uinwater {
-            // not modelled: hliquid's liquids of a hallucinating hero (M7)
+            // not modelled: hliquid's liquids of a hallucinating hero (M8)
             say(events, Messages::no_lock(NoLock::Water, loc));
             return LEARNED_SOMETHING;
         }

@@ -14,14 +14,14 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `bless(otmp)`. Coins are never blessed. Not modelled: stopping a
-    /// figurine's transformation (M7).
+    /// C `bless(otmp)`. Coins are never blessed.
     // C: mkobj.c bless
     pub fn bless(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
         if item.class != ItemClass::Coin {
             item.buc = Buc::Blessed;
             self.carried_luck_changed(id);
+            self.stop_fig_transform(id);
         }
     }
 
@@ -37,8 +37,9 @@ impl SimulationWorld {
         if self.uwep() == Some(id) && self.bimanual(Some(id)) {
             self.worn.reset_remarm();
         }
-        // not modelled: drop_uswapwep in two-weapon combat (M7). book_cursed
-        // is rndcurse's: nothing else curses her pack while she reads
+        // drop_uswapwep in two-weapon combat is `buc_of_lit`'s, by which every
+        // object of her pack is cursed; book_cursed is rndcurse's, for nothing
+        // else curses her pack while she reads
         // some cursed items need immediate updating
         if self.carried_luck_changed(id) {
             return;
@@ -67,6 +68,8 @@ impl SimulationWorld {
     }
     /// `change`, one of [`Self::bless`], [`Self::unbless`], [`Self::curse`] and
     /// [`Self::uncurse`], of an object that may shine: its light changes too.
+    /// A second weapon that becomes cursed in two-weapon combat is dropped;
+    /// where it falls it may be destroyed, so that `id` names nothing after.
     // C: mkobj.c bless, unbless, curse, uncurse
     pub(crate) fn buc_of_lit(
         &mut self,
@@ -75,8 +78,14 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let old_light = self.arti_light_radius(id);
+        let was_cursed = self.is_cursed(id);
         change(self, id);
-        if self.arena.items[id].obj.lamplit {
+        // twoweapon cannot be done with a cursed alternate weapon
+        let second = self.uswapwep() == Some(id) && self.worn().twoweap();
+        if second && !was_cursed && self.is_cursed(id) {
+            self.drop_uswapwep(events);
+        }
+        if self.arena.items.get(id).is_some_and(|i| i.obj.lamplit) {
             self.maybe_adjust_light(id, old_light, events);
         }
     }
@@ -91,7 +100,7 @@ impl SimulationWorld {
         self.carried_luck_changed(id);
     }
 
-    /// C `uncurse(otmp)`. Not modelled: a figurine's transformation (M7).
+    /// C `uncurse(otmp)`.
     // C: mkobj.c uncurse
     pub fn uncurse(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
@@ -99,6 +108,7 @@ impl SimulationWorld {
             item.buc = Buc::Uncursed;
         }
         self.carried_luck_changed(id);
+        self.stop_fig_transform(id);
     }
 
     /// C `bcsign(otmp)`: 1 blessed, -1 cursed, else 0.

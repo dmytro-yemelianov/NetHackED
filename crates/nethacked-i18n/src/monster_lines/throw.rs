@@ -4,7 +4,7 @@
 
 use nethacked_types::Locale;
 
-use crate::grammar::{an, cap_the, s_suffix, the};
+use crate::grammar::{an, cap_the, s_suffix, the, vtense};
 use crate::monnam::{mon_nam, monnam_cap, MonsterView};
 use crate::{capitalize_first, Hearing, Messages, MonGender, MonHand};
 
@@ -358,12 +358,11 @@ impl Messages {
     }
 
     /// C `m_throw` (mthrowu.c:765): the blind hero's face.
-    pub fn sticky_face(locale: Locale) -> &'static str {
-        pick(
-            locale,
-            "There's something sticky all over your face.",
-            "Усе ваше обличчя в чомусь липкому.",
-        )
+    pub fn sticky_face(face: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("There's something sticky all over your {face}."),
+            Locale::Uk => "Усе ваше обличчя в чомусь липкому.".into(),
+        }
     }
 
     /// C `m_throw` (mthrowu.c:774).
@@ -372,12 +371,11 @@ impl Messages {
     }
 
     /// C `m_throw` (mthrowu.c:776): "Your eyes sting."
-    pub fn eyes_sting(one_eye: bool, locale: Locale) -> &'static str {
+    pub fn eyes_sting(eyes: &str, one_eye: bool, locale: Locale) -> String {
         match (locale, one_eye) {
-            (Locale::En, true) => "Your eye stings.",
-            (Locale::En, false) => "Your eyes sting.",
-            (Locale::Uk, true) => "Ваше око пече.",
-            (Locale::Uk, false) => "Ваші очі печуть.",
+            (Locale::En, _) => format!("Your {eyes} {}.", vtense(Some(eyes), "sting")),
+            (Locale::Uk, true) => "Ваше око пече.".into(),
+            (Locale::Uk, false) => "Ваші очі печуть.".into(),
         }
     }
 
@@ -409,13 +407,13 @@ impl Messages {
     pub fn returns_landing(
         returns: &str,
         mon: &MonsterView,
-        g: MonGender,
+        (g, feet): (MonGender, &str),
         locale: Locale,
     ) -> String {
         let who = mon_nam(mon, locale);
         let his = his(g, locale);
         match locale {
-            Locale::En => format!("{returns} back to {who}, landing at {his} feet."),
+            Locale::En => format!("{returns} back to {who}, landing at {his} {feet}."),
             Locale::Uk => format!("{returns} назад до {who} і падає {his} до ніг."),
         }
     }
@@ -436,13 +434,13 @@ impl Messages {
     pub fn flies_back_hitting(
         flies: &str,
         mon: &MonsterView,
-        g: MonGender,
+        (g, arm): (MonGender, &str),
         locale: Locale,
     ) -> String {
         let who = mon_nam(mon, locale);
         let his = his(g, locale);
         match locale {
-            Locale::En => format!("{flies} back toward {who}, hitting {his} arm!"),
+            Locale::En => format!("{flies} back toward {who}, hitting {his} {arm}!"),
             Locale::Uk => format!("{flies} назад до {who} і влучає {his} в руку!"),
         }
     }

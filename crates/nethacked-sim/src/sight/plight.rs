@@ -49,9 +49,7 @@ pub struct UEvent {
     pub uhand_of_elbereth: u8,
 }
 
-/// C `struct you`'s words for the view and for who holds the hero. The
-/// Eyes of the Overworld come with M7; until then theirs keeps its first
-/// value.
+/// C `struct you`'s words for the view and for who holds the hero.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HeroPlight {
@@ -67,7 +65,7 @@ pub struct HeroPlight {
     pub uswallow: bool,
     /// C `u.ustuck`: who engulfed her, holds her or is held by her.
     pub ustuck: Option<ActorId>,
-    /// C `u.uundetected`: she hides, in the form of a hider (M7).
+    /// C `u.uundetected`: she hides, in the form of a hider.
     pub uundetected: bool,
     /// C `u.uinwater`: she is under water.
     #[serde(default)]
@@ -95,7 +93,7 @@ pub struct HeroPlight {
     /// C `u.ux0`, `u.uy0`: her square before her last move (hack.c:2780,
     /// teleport.c:490, monmove.c:1651).
     // not modelled: set also by savebones (bones.c:561), the hero off the map
-    // while bones are saved (M7)
+    // while bones are saved (M8)
     pub ux0: i16,
     pub uy0: i16,
     /// C `u.dx`, `u.dy`, `u.dz`: her last direction.
@@ -166,6 +164,12 @@ impl HeroPlight {
     /// there, the square of its last blast.
     pub(crate) fn way(&self) -> (i32, i32, i32) {
         (self.udx.into(), self.udy.into(), self.udz.into())
+    }
+
+    /// The square `<u.ux + u.dx, u.uy + u.dy>`, `here` being hers.
+    pub(crate) fn ahead_of(&self, here: nethacked_types::Coord) -> Option<nethacked_types::Coord> {
+        let (dx, dy, _) = self.way();
+        crate::monmove::isok(here.x as i32 + dx, here.y as i32 + dy)
     }
 
     /// C `u.utrap && u.utraptype == TT_PIT`.

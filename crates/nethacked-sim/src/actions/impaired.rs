@@ -49,12 +49,17 @@ impl SimulationWorld {
         }
     }
 
-    /// C `confdir(TRUE)`: a random way, orthogonal for a grid bug.
+    /// C `confdir(TRUE)`: a random way, orthogonal for a grid bug, which is
+    /// `u.dx`, `u.dy` from now on.
     // C: cmd.c confdir
     pub(crate) fn confdir(&mut self) -> Direction {
         let grid_bug = self.youmonst_data().and_then(|d| d.id) == Some(MonsterSpeciesId::GRID_BUG);
         let kmax = if grid_bug { 4 } else { 8 };
-        DIRS_ORD[self.rn2(kmax) as usize]
+        let dir = DIRS_ORD[self.rn2(kmax) as usize];
+        let (dx, dy) = dir.delta();
+        self.plight
+            .set_udir(dx as i32, dy as i32, self.plight.udz.into());
+        dir
     }
 
     /// C `move_out_of_bounds(x, y)`: the step leaves the map. The `F`

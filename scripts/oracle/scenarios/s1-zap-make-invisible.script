@@ -1,0 +1,18 @@
+; s1-zap-make-invisible: make invisible zapped down at the steed
+@turns
+@magic
+@forms
+@nowizard
+@want usteed=[1-9].*?^cmd yn >\n(?:(?!^cmd ).)*?^msg The saddled pony vanishes!
+@retry 4
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key z
+yn a
+yn >
+log off
+probe

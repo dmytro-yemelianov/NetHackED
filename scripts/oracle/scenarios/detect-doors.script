@@ -1,7 +1,7 @@
 ; detect-doors: a wand of secret door detection finds everything hidden (findit)
 @turns
 @magic
-@want reveal|detect|secret|hidden
+@want \A(?=.*"otyp":411,)(?=.*^msg [^\n]*You reveal 2 secret doors, 3 traps, and a hidden monster!)
 yn-default n
 setup
 probe

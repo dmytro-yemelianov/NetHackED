@@ -1,0 +1,26 @@
+; h1-gold: a leprechaun takes the target's gold
+@turns
+@magic
+@forms
+@want Your purse feels heavier\.
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form leprechaun
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

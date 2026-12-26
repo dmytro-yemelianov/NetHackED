@@ -1,0 +1,15 @@
+; t3-bell-opening-ring: it shrills and things open
+@turns
+@magic
+@forms
+@want You ring the Bell
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

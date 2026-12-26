@@ -1,0 +1,26 @@
+; h1-hug-sticky: a sticky target cannot be grabbed
+@turns
+@magic
+@forms
+@want \A(?!.*You grab).*?msg You hit the large mimic\.\n(?:rng [^\n]*\n)*msg You hit the large mimic\.
+@retry 6
+yn-default n
+setup
+identify
+monset large_mimic hp 200
+monset large_mimic hpmax 200
+set form owlbear
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

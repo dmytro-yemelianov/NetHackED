@@ -1,0 +1,32 @@
+; t2-chain-around: walking around the ball
+@turns
+@magic
+@forms
+@want ^msg You see here a heavy iron ball \(chained to you\)\.
+@retry 10
+yn-default n
+setup
+identify
+set punished 1
+probe
+log on
+key l
+key k
+key h
+key h
+key j
+key j
+key l
+key l
+key k
+key l
+key k
+key h
+key h
+key j
+key j
+key l
+key l
+key k
+log off
+probe

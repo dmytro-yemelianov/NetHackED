@@ -1,0 +1,18 @@
+; h2-steed-breathe: a dragon steed breathes for her
+@turns
+@magic
+@forms
+@nowizard
+@want @pet_ranged_attk|@dobuzz
+@retry 20
+yn-default n
+setup
+identify
+set skill riding 3
+set ride red_dragon
+probe
+log on
+key #
+ext monster
+log off
+probe

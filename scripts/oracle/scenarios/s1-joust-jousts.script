@@ -1,0 +1,48 @@
+; s1-joust-jousts: a lance jousts
+@turns
+@magic
+@forms
+@nowizard
+@want You joust
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+monset hill_giant hp 900
+set skill riding 4
+set skill lance 3
+probe
+log on
+key w
+yn a
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

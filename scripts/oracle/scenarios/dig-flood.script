@@ -1,7 +1,7 @@
 ; dig-flood: the hero digs a pit beside a moat and the water comes in
 @turns
 @nowizard
-@want fills with water|water
+@want ^msg [^\n]*As you dig, the hole fills with water!
 yn-default y
 setup
 probe

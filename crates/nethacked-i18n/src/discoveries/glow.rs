@@ -3,7 +3,7 @@
 //! `wand_explode`, `potion.c` `strange_feeling`. `who` is
 //! C's `Yobjnam2` or `Yname2` without its verb, `plural` C's `is_plural`.
 //!
-//! Not modelled: `hcolor`'s random color when hallucinating (M7).
+//! Not modelled: `hcolor`'s random color when hallucinating (M8).
 
 use nethacked_types::Locale;
 

@@ -1190,3 +1190,70 @@ fn a_troll_corpse_that_rises_in_the_trace_has_its_revive_timer() {
     assert_eq!(revive.kind, ObjectTimerKind::ReviveMonster);
     assert_eq!(revive.due, 3);
 }
+
+/// orcforms.h `orc_hero_forms`, and obj.h `#define leashmon corpsenm`: the
+/// `@forms` fields are applied, bound to monsters and objects that come
+/// after their line, and compared.
+#[test]
+fn the_fields_of_forms_steeds_and_tools_are_applied_and_compared() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/oracle/traces/h1-bite.trace"
+    );
+    let stored = std::fs::read_to_string(path).expect("the trace");
+    let forms = concat!(
+        " unweapon=1 ucreamed=7 ugallop=11 hitmon=49 snickersnee_turn=3 hero_seq=9",
+        " stethoscope_seq=17 bcrestriction=2 trapinfo={\"tobj\":50,\"tx\":4,\"ty\":5,",
+        "\"time_needed\":6,\"force_bungle\":1} pack=[{\"o_id\":50,\"otyp\":236,",
+        "\"quan\":1,\"owt\":12,\"corpsenm\":49,\"leashmon\":49,\"invlet\":97}]"
+    );
+    // the recorded hero lines have these fields themselves: take them out
+    let ours_to_set = |t: &str| {
+        forms.split(' ').any(|f| {
+            f.split_once('=')
+                .is_some_and(|(n, _)| n != "pack" && t.starts_with(&format!("{n}=")))
+        })
+    };
+    let stripped: Vec<String> = stored
+        .lines()
+        .map(|line| {
+            let kept = line
+                .split(' ')
+                .filter(|t| !line.starts_with("hero ") || !ours_to_set(t));
+            kept.collect::<Vec<_>>().join(" ")
+        })
+        .collect();
+    let text = stripped.join("\n").replacen(" pack=[]", forms, 1);
+    let t = oracle::parse(&text).expect("a trace");
+    let hero = t.events.iter().find_map(|e| match e {
+        TraceEvent::State { tag, text } if tag == "hero" => Some(StateLine::parse(tag, text)),
+        _ => None,
+    });
+    let want = hero.expect("a hero line").expect("it parses").fields;
+    let mut w = world_from_trace(&t);
+    let ours = |w: &_| {
+        let names = forms.split(' ').filter_map(|f| f.split_once('='));
+        let names: BTreeSet<&str> = names.map(|f| f.0).collect();
+        let diff = oracle::hero_diff(w, &want);
+        let hers = |d: &String| names.iter().any(|n| d.starts_with(n));
+        diff.into_iter().filter(hers).collect::<Vec<_>>()
+    };
+    assert_eq!(ours(&w), Vec::<String>::new());
+    assert_eq!(w.marks.trapinfo.time_needed, 6);
+    assert!(w.marks.trapinfo.tobj.is_some() && w.marks.polearm_hitmon.is_some());
+    w.marks = Default::default();
+    (w.plight.ucreamed, w.hero.ugallop) = (0, 0);
+    let all = [
+        "unweapon",
+        "ucreamed",
+        "ugallop",
+        "hitmon",
+        "snickersnee_turn",
+        "hero_seq",
+        "stethoscope_seq",
+        "bcrestriction",
+        "trapinfo",
+    ];
+    let got = ours(&w);
+    assert!(all.iter().all(|n| got.iter().any(|g| g == n)), "{got:?}");
+}

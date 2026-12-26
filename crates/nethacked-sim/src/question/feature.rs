@@ -9,7 +9,7 @@ use nethacked_i18n::grammar::makeplural;
 use nethacked_i18n::monnam::y_monnam;
 use nethacked_i18n::objnam::{doname, thesimpleoname};
 use nethacked_i18n::{DipInto, DrinkFrom, Messages, SinkLine};
-use nethacked_types::{Skill, SkillLevel, Tile};
+use nethacked_types::Tile;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
@@ -225,10 +225,8 @@ impl SimulationWorld {
             let pool = self.waterbody_name(here).en();
             return self.floating_above(pool, events);
         }
-        let steed = self.usteed().filter(|&steed| {
-            let swims = self.mdat(steed).is_some_and(is_swimmer);
-            !swims && self.hero.skills.level(Skill::Riding) < SkillLevel::Basic
-        });
+        let swims = |&s: &ActorId| self.mdat(s).is_some_and(is_swimmer);
+        let steed = self.unskilled_rider().filter(|s| !swims(s));
         if let Some(steed) = steed {
             return self.rider_cant_reach(steed, events);
         }
@@ -246,7 +244,7 @@ impl SimulationWorld {
     }
 
     // C: steed.c rider_cant_reach
-    fn rider_cant_reach(&mut self, steed: ActorId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn rider_cant_reach(&mut self, steed: ActorId, events: &mut Vec<GameEvent>) {
         let steed = y_monnam(&self.monster_view(steed), self.locale);
         say(events, &Messages::rider_cant_reach(&steed, self.locale));
     }

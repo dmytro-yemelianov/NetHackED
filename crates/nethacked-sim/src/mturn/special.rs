@@ -4,7 +4,7 @@
 //! `mon_yells`, `watch_on_duty`, `msg_mon_movement`).
 #![allow(clippy::ptr_arg)] // C's `events` vector, kept where nothing is said yet
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::{mindless, telepathic};
 use nethacked_data::{ItemKindId as K, Material, MonsterSound, MonsterSpeciesId as M};
 use nethacked_i18n::{Locks, Messages};
@@ -16,6 +16,7 @@ use crate::mdeath::KilledHow;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
 use crate::props::effects::dist2;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 use nethacked_types::BOLT_LIM;
 
@@ -93,7 +94,6 @@ impl SimulationWorld {
     /// C `mind_blast(mon)`: a mind flayer's wave of psychic energy, which
     /// locks on to the hero's telepathy or mind (`rnd(15)`) and to the minds
     /// of the monsters on the other side.
-    // not modelled: a hiding polymorphed hero (M7)
     // C: monmove.c mind_blast
     pub(crate) fn mind_blast(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let locale = self.locale;
@@ -126,6 +126,13 @@ impl SimulationWorld {
         let latent = self.blind_telepat();
         if !(m_sen || (latent && self.rn2(2) != 0) || self.rn2(10) == 0) {
             return;
+        }
+        // hiding monsters are brought out of hiding when hit by a psychic
+        // blast, so do the same for hiding poly'd hero
+        if self.plight.uundetected {
+            self.plight.uundetected = false;
+        } else if self.u_ap_type() != MApType::Monster {
+            self.hero_stops_posing();
         }
         let what = if m_sen {
             Locks::Telepathy
@@ -310,8 +317,6 @@ impl SimulationWorld {
 
     /// C `mon_yells(mon, shout)`: a deaf hero sees an angry gesture, one who
     /// hears is told who yells, then the shout.
-    // not modelled: `mbodypart`, the arms and the head of the monster's own
-    // body (M7)
     // C: monmove.c mon_yells
     pub fn mon_yells(&mut self, mon: ActorId, shout: &str, events: &mut Vec<GameEvent>) {
         let m = &self.arena.actors[mon];
@@ -319,9 +324,7 @@ impl SimulationWorld {
         let view = spotted.then(|| self.monster_view(mon));
         if self.deaf() {
             if let Some(view) = view {
-                let nolimbs = self.mdat(mon).is_some_and(nethacked_data::mondata::nolimbs);
-                let his = crate::seduce::sex_of(self.mon_gender(mon));
-                let gesture = Messages::angry_gesture(nolimbs, his, self.locale);
+                let gesture = self.angry_gesture_of(mon);
                 let line = Messages::mon_yells(Some(&view), Some(&gesture), self.locale);
                 say(events, &line);
             }
@@ -334,15 +337,23 @@ impl SimulationWorld {
         say(events, &format!("\"{shout}\""));
     }
 
+    /// What `mon` does to a deaf hero: its own head or arms.
+    // C: part of monmove.c mon_yells
+    pub(crate) fn angry_gesture_of(&mut self, mon: ActorId) -> String {
+        let nolimbs = self.mdat(mon).is_some_and(nethacked_data::mondata::nolimbs);
+        let part = if nolimbs { Part::Head } else { Part::Arm };
+        let his = crate::seduce::sex_of(self.mon_gender(mon));
+        Messages::angry_gesture(nolimbs, his, self.body_part(mon, part), self.locale)
+    }
+
     /// C `watch_on_duty(mon)`: a peaceful watchman in town who sees the hero
     /// (and `!rn2(3)`) catches her picking a lock or digging.
-    // not modelled: the hero's last direction, `u.dx` and `u.dy`, which the
-    // engine does not keep: the town is that of her own square (M7)
     // C: monmove.c watch_on_duty
     pub fn watch_on_duty(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let m = &self.arena.actors[mon];
         let (peaceful, sees) = (m.is_peaceful, m.mon.mcansee);
-        let town = self.in_town(self.hero_coord());
+        let ahead = self.plight.ahead_of(self.hero_coord());
+        let town = ahead.is_some_and(|at| self.in_town(at));
         if peaceful && town && sees && self.m_canseeu(mon) && self.rn2(3) == 0 {
             if let Some(at) = self.picking_lock().filter(|at| self.locked_door(*at)) {
                 self.watch_catches_picker(mon, at, events);

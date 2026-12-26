@@ -190,9 +190,9 @@ fn weapon_or_tool(o: &ObjView, actual: &str, dn: &str) -> String {
         ""
     };
     let name = known_or_called(o, prefix, actual, dn);
-    // not modelled: a wet towel's "(%d)" of wizard mode
     match &o.monster {
         Some(m) if o.typ.kind == ObjKind::Figurine => format!("{name} of {}", an(&m.name)),
+        _ if wet_towel && o.wizard => format!("{name} ({})", o.spe),
         _ => name,
     }
 }
@@ -241,7 +241,7 @@ pub(super) fn tin_variety(o: &ObjView) -> Option<usize> {
         rotten
     } else {
         // not modelled: the draw for a tin without a variety; it changes no
-        // name, as tin_details reads it only for a negative spe (M7)
+        // name, as tin_details reads it only for a negative spe (M8)
         usize::try_from(-o.spe - 1).ok()?
     };
     let nonrotting = o.monster.as_ref().is_some_and(|m| m.nonrotting);

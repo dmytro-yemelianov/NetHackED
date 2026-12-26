@@ -1,7 +1,7 @@
 ; engrave-wand-cold: a wand of cold (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":431,)(?=.*^msg [^\n]*A few ice cubes drop from the wand\.)
 yn-default n
 setup
 probe

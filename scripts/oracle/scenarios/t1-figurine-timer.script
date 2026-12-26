@@ -1,0 +1,20 @@
+; t1-figurine-timer: the curse brings it to life in her pack
+@turns
+@magic
+@forms
+@want ^msg You see a jackal drop out of your pack!
+@retry 20
+yn-default n
+setup
+identify
+set figtimer 3
+probe
+log on
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

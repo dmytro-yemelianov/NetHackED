@@ -1,0 +1,48 @@
+; s1-joust-breaks: the lance shatters
+@turns
+@magic
+@forms
+@nowizard
+@want lance shatters
+@retry 150
+yn-default n
+setup
+identify
+set ride pony
+monset hill_giant hp 900
+set skill riding 4
+set skill lance 3
+probe
+log on
+key w
+yn a
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

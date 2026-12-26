@@ -204,7 +204,7 @@ impl SimulationWorld {
     }
 
     /// `zhitu`'s acid (zap.c:4528).
-    // not modelled: hliquid, a hallucinating hero's other liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's other liquid (M8)
     fn zhitu_acid(&mut self, nd: u32, events: &mut Vec<GameEvent>) -> i32 {
         let mut dam = 0;
         if self.acid_resistance() {
@@ -262,9 +262,7 @@ impl SimulationWorld {
                 kbuf
             }
         } else {
-            // not modelled: "itself" of a polymorphed neuter hero (M7)
-            let uhim = if self.hero_female() { "her" } else { "him" };
-            format!("{fltxt} {verb} by {uhim}self")
+            format!("{fltxt} {verb} by {}self", self.uhim())
         };
         if dam != 0 && self.half_spell_damage() && abstyp < 20 {
             dam = (dam + 1) / 2;

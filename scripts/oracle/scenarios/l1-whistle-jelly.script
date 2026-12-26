@@ -1,0 +1,15 @@
+; l1-whistle-jelly: a form with no breath
+@turns
+@magic
+@forms
+@want (able to use|incapable)
+@retry 8
+yn-default n
+setup
+identify
+set form acid_blob
+probe
+log on
+key a
+log off
+probe

@@ -191,7 +191,7 @@ impl SimulationWorld {
         }
         let sees = self.attack.vis && self.canseemon(&self.arena.actors[mdef]);
         let view = self.monster_view(mdef);
-        // not modelled: hliquid, a hallucinating hero's liquid (M7)
+        // not modelled: hliquid, a hallucinating hero's liquid (M8)
         if self.resists_elem(mdef, Prop::AcidRes) || self.defended(mdef, D::Acid) {
             if sees {
                 say(

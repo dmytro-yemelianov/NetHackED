@@ -1,0 +1,19 @@
+; s1-mount-glib: slippery fingers
+@turns
+@magic
+@forms
+@nowizard
+@want slip while
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set glib 30
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

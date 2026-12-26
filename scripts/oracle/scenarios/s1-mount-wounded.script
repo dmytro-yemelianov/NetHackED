@@ -1,0 +1,19 @@
+; s1-mount-wounded: wounded legs
+@turns
+@magic
+@forms
+@nowizard
+@want in no shape
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set wounded 30
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

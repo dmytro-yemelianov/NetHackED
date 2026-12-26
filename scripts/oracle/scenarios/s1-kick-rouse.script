@@ -1,0 +1,22 @@
+; s1-kick-rouse: a sleeping steed rouses
+@turns
+@magic
+@forms
+@nowizard
+@want rouses
+@retry 40
+yn-default n
+setup
+identify
+set ride pony
+monset pony asleep 1
+probe
+log on
+key ^D
+yn y
+key ^D
+yn y
+key ^D
+yn y
+log off
+probe

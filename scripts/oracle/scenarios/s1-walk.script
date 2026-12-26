@@ -1,0 +1,31 @@
+; s1-walk: riding about
+@turns
+@magic
+@forms
+@nowizard
+@want usteed=(\d+) .*?^cmd key h\n(?:rng [^\n]*\n)*mon \1 x=10 [^\n]*\n(?:rng [^\n]*\n)*hero x=10 
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key h
+key j
+key l
+key k
+key h
+key j
+key l
+key k
+key h
+key j
+key l
+key k
+key h
+key j
+key l
+key k
+log off
+probe

@@ -1,7 +1,7 @@
 ; engrave-wand-polymorph: a wand of polymorph (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":422,)(?=.*^msg [^\n]*You write in the dust with a spiked wand\.)
 yn-default n
 setup
 probe

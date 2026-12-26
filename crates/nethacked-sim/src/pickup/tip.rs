@@ -188,7 +188,6 @@ impl SimulationWorld {
     }
 
     /// `dotip` of `cobj`, which the hero carries.
-    // not modelled: tiphat, the hero's helmet doffed at someone (M7)
     // C: pickup.c dotip
     fn tip_carried(&mut self, cobj: ItemId, events: &mut Vec<GameEvent>) {
         let otyp = self.otyp(cobj);
@@ -218,7 +217,9 @@ impl SimulationWorld {
             let (name, plural) = (self.xname_observe(cobj), self.is_plural(cobj));
             say(events, &Messages::securely_sealed(&name, plural, loc));
         } else if Some(cobj) == self.worn.uarmh {
-            say(events, Messages::not_yet(loc));
+            if self.tiphat(events) {
+                self.tip_took_time();
+            }
         } else if otyp == Some(K::STATUE) {
             say(events, Messages::nothing_interesting_happens(loc));
         } else {

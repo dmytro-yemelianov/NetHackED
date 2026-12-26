@@ -77,7 +77,6 @@ impl SimulationWorld {
     /// pet is one less tame for each 150 turns, and then wild or hostile by
     /// `rn2`; a starved pet is hostile; it heals, one point in 20 turns
     /// unless it regenerates.
-    // not modelled: a leash (M7)
     // C: dog.c mon_catchup_elapsed_time
     pub fn mon_catchup_elapsed_time(&mut self, mon: ActorId, nmv: i64) {
         let imv = nmv.min(i64::from(LARGEST_INT) - 1) as i32;

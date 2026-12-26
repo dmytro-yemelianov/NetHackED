@@ -32,8 +32,7 @@ impl SimulationWorld {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
-        let (level, mut arena) = (DungeonLevel::default(), EntityArena::new());
-        let stream = stream.into();
+        let (level, mut arena, stream) = blank_world(stream);
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
         let mut sim = Self {
             alignment_record: initial_record(&ruleset, &config),
@@ -103,6 +102,7 @@ impl SimulationWorld {
             fresh: Default::default(),
             plight: Default::default(),
             attack: Default::default(),
+            marks: Default::default(),
             worms: Default::default(),
             stored_worms: Vec::new(),
             dungeon: Default::default(),
@@ -173,4 +173,9 @@ impl SimulationWorld {
             RulesetRef::vanilla(),
         )
     }
+}
+
+/// The empty level and arena a new game starts on, with its stream.
+fn blank_world(stream: impl Into<Stream>) -> (DungeonLevel, EntityArena, Stream) {
+    (DungeonLevel::default(), EntityArena::new(), stream.into())
 }

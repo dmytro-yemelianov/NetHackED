@@ -1,0 +1,51 @@
+; t2-chain-water-walk: walking with a ball on the Plane of Water
+@turns
+@endgame
+@want level bubbles
+@cap 3000
+@timeout 60
+@magic
+@forms
+yn-default n
+setup
+line nothing
+key ^V
+line ?
+pickrow  water:
+set punished 1
+probe
+log on
+key m
+key l
+key m
+key h
+key m
+key j
+key m
+key k
+key m
+key l
+key m
+key h
+key m
+key j
+key m
+key k
+key m
+key l
+key m
+key h
+key m
+key j
+key m
+key k
+key m
+key l
+key m
+key h
+key m
+key j
+key m
+key k
+log off
+probe

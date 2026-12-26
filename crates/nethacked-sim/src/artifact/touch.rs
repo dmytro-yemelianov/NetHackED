@@ -13,6 +13,7 @@ use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::peace::alignment_type;
 
+use crate::steed::Dismount;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 use nethacked_core::peace::A_NONE;
 
@@ -249,9 +250,9 @@ impl SimulationWorld {
         };
         // some items in use don't have any wornmask setting
         let item = &self.arena.items[obj];
-        // not modelled: a leash in use, obj->leashmon (M8)
         let in_use = item.class == ItemClass::Tool
             && (item.obj.lamplit
+                || self.leash_in_use(obj)
                 || (self.otyp(obj).is_some_and(crate::identify::is_container)
                     && self.has_contents(obj)));
         let beingworn = self.worn.owornmask(obj).bits() & !aside.bits() != 0 || in_use;
@@ -301,8 +302,9 @@ impl SimulationWorld {
         // in case someone is daft enough to add artifact or silver saddle
         let saddle = (self.usteed()).and_then(|m| self.which_armor(m, WornMask::W_SADDLE));
         if let Some(saddle) = saddle {
-            // not modelled: dismount_steed(DISMOUNT_THROWN) when it fails (M8)
-            self.untouchable(saddle, false, events);
+            if self.untouchable(saddle, false, events) {
+                self.dismount_steed(Dismount::Thrown, events);
+            }
         }
         // loss of levitation might cause hero to lose inventory items, so the
         // traversal rescans the whole invent each time

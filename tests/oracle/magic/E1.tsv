@@ -31,7 +31,7 @@ ea-choke-glutton	differs Draw	0
 ea-choke-strangle	whole	13
 ea-choke-vomit	differs Draw	0
 ea-cockatrice-chicken	whole	1
-ea-cockatrice-die	whole	1
+ea-cockatrice-die	dies	1
 ea-coins	whole	13
 ea-continue-no	whole	13
 ea-continue-yes	differs Draw	0

@@ -23,7 +23,7 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 9] = [
     ("gas-mon", 8, None, ""),
     ("gas-poison", 10, None, ""),
     ("gas-resist", 6, None, ""),
-    ("gas-scroll", 0, Some("exercise"), "M7: seffect_stinking_cloud"),
+    ("gas-scroll", 0, Some("exercise"), "M8: the turn replay has no getpos of a scroll"),
     ("gas-walk-in", 6, None, ""),
     ("boom-gas", 10, None, ""),
     ("trap-slp-gas-hero", 7, None, ""),

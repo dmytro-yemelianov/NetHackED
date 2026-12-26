@@ -1,6 +1,6 @@
 //! The overview's lines of one level (dungeon.c `print_mapseen`).
 
-use nethacked_core::{get_role_quest_config_or_default, QuestProgress};
+use nethacked_core::get_role_quest_config_or_default;
 use nethacked_data::mondata::type_is_pname;
 use nethacked_data::monster_tables::SHTYPES;
 use nethacked_dungeon::room::rtype::SHOPBASE;
@@ -70,8 +70,6 @@ impl SimulationWorld {
         let leader = self.ldrname();
         let note = self.overview_note(mptr, &leader);
         lines.extend(note.map(|note| Messages::overview_note(note, loc)));
-        // not modelled: tunesuffix, the castle's tune that she knows
-        // (u.uevent.uheard_tune) (M7)
         // the quest's entrance may be a big room or the Rogue level too
         if mptr.flags.quest_summons {
             lines.push(Messages::overview_note(
@@ -171,7 +169,7 @@ impl SimulationWorld {
 
     /// `print_mapseen`'s note of a special level; they exclude each other.
     // C: dungeon.c print_mapseen
-    fn overview_note<'a>(&self, mptr: &MapSeen, leader: &'a str) -> Option<OverviewNote<'a>> {
+    fn overview_note<'a>(&'a self, mptr: &MapSeen, leader: &'a str) -> Option<OverviewNote<'a>> {
         use OverviewNote as N;
         let f = &mptr.flags;
         let top = &self.dungeon.topology;
@@ -186,7 +184,7 @@ impl SimulationWorld {
         } else if f.roguelevel {
             N::Rogue
         } else if self.dungeon.is_level(mptr.lev, top.qstart_level) {
-            if self.quest_state.progress == QuestProgress::Completed {
+            if self.quest_state.qcompleted {
                 N::QuestCompleted(leader)
             } else if f.questing {
                 N::QuestGiven(leader)
@@ -198,7 +196,7 @@ impl SimulationWorld {
         } else if f.ludios {
             N::Ludios
         } else if f.castle {
-            N::Castle
+            N::Castle(self.tunesuffix(f.castletune))
         } else if f.valley {
             N::Valley
         } else if f.vibrating_square {
@@ -208,6 +206,17 @@ impl SimulationWorld {
         } else {
             return None;
         })
+    }
+
+    /// C `tunesuffix`: the tune of the drawbridge, as far as she knows it.
+    // C: dungeon.c tunesuffix
+    fn tunesuffix(&self, castletune: bool) -> Option<Option<&str>> {
+        match self.plight.uevent.uheard_tune {
+            0 => None,
+            2 if castletune => Some(Some(&self.dungeon.tune)),
+            _ if castletune => Some(None),
+            _ => None,
+        }
     }
 
     /// C `ldrname()`: the quest's leader, "the" before a name that is not

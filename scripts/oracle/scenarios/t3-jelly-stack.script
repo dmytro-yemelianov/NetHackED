@@ -1,0 +1,16 @@
+; t3-jelly-stack: one lump of a stack
+@turns
+@magic
+@forms
+@want smear royal jelly
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

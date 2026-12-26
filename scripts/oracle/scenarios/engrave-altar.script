@@ -1,7 +1,7 @@
 ; engrave-altar: an altar (the god objects)
 @turns
 @magic
-@want altar|not|write
+@want ^msg [^\n]*You make a motion towards the altar with your fingertip\.
 yn-default n
 setup
 probe

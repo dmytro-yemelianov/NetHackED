@@ -149,7 +149,7 @@ impl SimulationWorld {
         let clear = if a == self.hero_coord() {
             self.couldsee(b)
         } else {
-            self.m_at(b).is_some_and(|mon| self.m_cansee(mon, a))
+            self.clear_between(a, b)
         };
         if clear {
             return true;

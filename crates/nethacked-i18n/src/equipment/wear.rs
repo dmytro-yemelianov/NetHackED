@@ -1,6 +1,7 @@
 //! Wear batch (M3 S3, S4) texts: wearing and taking off, C do_wear.c
 //! (the commands, their refusals and the on and off lines).
 
+use crate::monster_lines::parts_uk;
 use crate::{Locale, Messages};
 
 /// C's simple garment and body-part words as the Ukrainian line needs them
@@ -165,11 +166,16 @@ impl Messages {
     }
 
     /// C `canwearobj`: "Your %s are too slippery to pull on %s." (Glib).
-    pub fn too_slippery_to_pull_on(gloves: &str, locale: Locale) -> String {
+    pub fn too_slippery_to_pull_on(fingers: &str, gloves: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("Your fingers are too slippery to pull on {gloves}."),
+            Locale::En => format!("Your {fingers} are too slippery to pull on {gloves}."),
             Locale::Uk => format!(
-                "Ваші пальці надто слизькі, щоб натягнути {}.",
+                "Ваші {} надто слизькі, щоб натягнути {}.",
+                if fingers == "fingers" {
+                    "пальці"
+                } else {
+                    parts_uk(fingers)
+                },
                 wear_word_uk(gloves)
             ),
         }
@@ -300,16 +306,6 @@ impl Messages {
             (Locale::En, true) => format!("You are now wearing {what} around your head."),
             (Locale::Uk, false) => format!("Тепер ви носите: {what}."),
             (Locale::Uk, true) => format!("Тепер ви носите на голові: {what}."),
-        }
-    }
-
-    /// C `doname`'s suffix of a worn ring: " (on left hand)".
-    pub fn on_hand(left: bool, locale: Locale) -> &'static str {
-        match (locale, left) {
-            (Locale::En, true) => " (on left hand)",
-            (Locale::En, false) => " (on right hand)",
-            (Locale::Uk, true) => " (на лівій руці)",
-            (Locale::Uk, false) => " (на правій руці)",
         }
     }
 

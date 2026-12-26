@@ -1,6 +1,6 @@
 ; mu-harp-magic-empty: the hero improvises on uncursed magic harp (0:0)
 @turns
-@want ^cmd key a
+@want \A(?=.*"otyp":254,)(?=.*^msg [^\n]*You start playing your harp\.)(?=.*^msg [^\n]*Your harp twangs\.)
 yn-default n
 setup
 probe

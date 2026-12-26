@@ -19,7 +19,7 @@ iv-healing-nothing	whole	2
 iv-heart-off	whole	4
 iv-heart-on	whole	1
 iv-heart-tired	whole	3
-iv-levtele	differs Draw	0
+iv-levtele	whole	1
 iv-nothing	whole	1
 iv-nothing-art	whole	2
 iv-orb-off	whole	4
@@ -35,7 +35,7 @@ iv-ray-2	whole	2
 iv-ray-3	whole	2
 iv-ray-4	whole	2
 iv-ray-down	whole	2
-iv-ray-gremlin	differs Message	0
+iv-ray-gremlin	whole	2
 iv-ray-self	differs Message	1
 iv-sceptre-off	whole	5
 iv-sceptre-on	whole	2

@@ -34,16 +34,15 @@ fn stash_ok(w: &SimulationWorld, index: usize) -> Fit {
 }
 
 impl AgentSession {
-    /// The answer to a question about a container; `None`: it is a plain one.
+    /// The answer to a question about a container.
     // C: pickup.c doloot_core, in_or_out_menu, menu_loot
     #[allow(clippy::result_large_err)]
     pub(crate) fn answer_loot(
         &mut self,
         q: &LootQuestion,
         answers: &mut Answers,
-    ) -> Result<Option<Plan>, Reply> {
+    ) -> Result<Plan, Reply> {
         let told = match &q.stage {
-            LootStage::Saddle(_) => return Ok(None),
             LootStage::Which(_) => self.loot_menu("loot", MenuMode::Any, answers)?,
             LootStage::Do(_) => self.loot_menu("in_or_out", MenuMode::One, answers)?,
             LootStage::Step(run) if run.steps.first() == Some(&LootStep::Stash) => {
@@ -54,7 +53,7 @@ impl AgentSession {
                 menu_loot(self.world_mut(), q, put_in, answers)?
             }
         };
-        Ok(Some(Plan::Act(ActionAst::Answer(told))))
+        Ok(Plan::Act(ActionAst::Answer(told)))
     }
 
     /// A menu whose rows are the engine's.

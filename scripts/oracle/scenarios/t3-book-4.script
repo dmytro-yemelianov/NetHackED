@@ -1,0 +1,15 @@
+; t3-book-4: flipping through uncursed spellbook of blank paper
+@turns
+@magic
+@forms
+@want ^msg This spellbook has nothing written in it\.
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

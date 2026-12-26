@@ -13,6 +13,7 @@ use nethacked_types::{Buc, ItemClass, Tile};
 use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::trap::parts::Part;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What an effect left C's `dopotion` with.
@@ -142,7 +143,8 @@ impl SimulationWorld {
             Some(_) => 3,
         };
         let dmg = self.rnd(sides) as i32;
-        let line = Messages::hit_head_on_ceiling(self.ceiling(here), self.locale);
+        let head = self.body_part(self.player_id, Part::Head);
+        let line = Messages::hit_head_on_ceiling(head, self.ceiling(here), self.locale);
         say(events, &line);
         let dmg = maybe_half_phys(dmg, self.half_physical_damage());
         self.losehp(dmg, Killer::by("colliding with the ceiling"), events);
@@ -174,12 +176,23 @@ impl SimulationWorld {
     /// holy and unholy water can burn like acid too.
     // C: potion.c peffect_acid
     pub(crate) fn peffect_acid(&mut self, buc: Buc, events: &mut Vec<GameEvent>) {
-        // not modelled: the damage and the exercise of the burn (M7)
         let (halluc, loc) = (self.hallucination(), self.locale);
         if self.acid_resistance() {
             say(events, Messages::acid_tastes(halluc, loc));
         } else {
             say(events, Messages::acid_burns(buc, loc));
+            let (n, sides) = match buc {
+                Buc::Blessed => (1, 4),
+                Buc::Uncursed => (1, 8),
+                Buc::Cursed => (2, 8),
+            };
+            let dmg = self.d(n, sides) as i32;
+            self.losehp(
+                maybe_half_phys(dmg, self.half_physical_damage()),
+                Killer::an("potion of acid"),
+                events,
+            );
+            self.exercise(Attr::Con, false, events);
         }
         if self.hero.afflictions.petrification.is_some() {
             self.fix_petrification(events);

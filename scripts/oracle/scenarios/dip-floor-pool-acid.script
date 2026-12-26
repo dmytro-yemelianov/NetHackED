@@ -1,7 +1,7 @@
 ; dip-floor-pool-acid: acid into the water she walks on
 @turns
 @magic
-@want water|wash|rust|moat|pool
+@want ^ask Dip [^\n]*into the moat\?\ncmd yn y\n(?:(?!^cmd ).)*?^msg A [^\n]*potion explodes!
 @runs 3
 yn-default n
 setup

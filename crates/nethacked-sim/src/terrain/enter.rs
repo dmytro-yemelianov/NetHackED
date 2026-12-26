@@ -10,6 +10,7 @@ use nethacked_types::{Coord, Tile};
 
 use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -28,7 +29,7 @@ impl SimulationWorld {
 
     /// C `waterbody_name(x, y)`: what the liquid or the ice at `at` is
     /// called.
-    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7)
+    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M8)
     // C: pager.c waterbody_name
     pub(crate) fn waterbody_name(&self, at: Coord) -> WaterPlace {
         let top = &self.dungeon.topology;
@@ -92,8 +93,7 @@ impl SimulationWorld {
     /// C `pooleffects(newspot)`: the hero leaves the water, or enters water
     /// or lava. `newspot` when she just came there. True to skip the rest of
     /// `spoteffects`.
-    // not modelled: the steed over or in the pool
-    // (`check_special_room` after it, M7); docrt, the frontends draw each step (M8)
+    // not modelled: docrt, the frontends draw each step (M8)
     // C: hack.c pooleffects
     pub(crate) fn pooleffects(&mut self, newspot: bool, events: &mut Vec<GameEvent>) -> bool {
         let here = self.hero_coord();
@@ -104,6 +104,11 @@ impl SimulationWorld {
         let aloft = self.levitation() || self.flying();
         if self.plight.ustuck.is_some() || aloft || !(tile.is_pool() || tile.is_lava()) {
             return false;
+        }
+        if let Some(steed) = self.usteed() {
+            // a floating or clinging steed keeps hero safe
+            return self.mdat(steed).is_some_and(|d| self.grounded(d))
+                && self.steed_enters_pool(newspot, events);
         }
         // if hiding on the ceiling then don't automatically enter the pool
         let hides = self.plight.uundetected && self.hero.upolyd();
@@ -118,6 +123,28 @@ impl SimulationWorld {
         (!self.wwalking() || tile.is_waterwall())
             && (newspot || !self.plight.uinwater || !self.safe_in_water())
             && self.drown(events)
+    }
+
+    /// `pooleffects`: the steed goes in, and she off it.
+    // C: part of hack.c pooleffects
+    fn steed_enters_pool(&mut self, newspot: bool, events: &mut Vec<GameEvent>) -> bool {
+        let reason = match self.plight.uinwater {
+            true => Dismount::Fell,
+            false => Dismount::Generic,
+        };
+        self.dismount_steed(reason, events);
+        // float_down doesn't do autopickup on Air or Water
+        if self.is_airlevel() || self.is_waterlevel() {
+            return false;
+        }
+        // even if we actually end up at same location, float_down() has
+        // already done trap and pickup actions of spoteffects()
+        if newspot && self.ending.game.is_none() {
+            let here = self.hero_coord();
+            let lines = self.check_special_room(false, here, here);
+            events.extend(lines);
+        }
+        true
     }
 
     /// `pooleffects`: whether, and how, the hero gets out of the water.

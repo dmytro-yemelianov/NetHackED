@@ -1,0 +1,16 @@
+; l1-steth-statue: a statue is in fine health
+@turns
+@magic
+@forms
+@want health for a statue
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

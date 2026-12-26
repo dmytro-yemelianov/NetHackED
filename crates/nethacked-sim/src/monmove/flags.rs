@@ -117,9 +117,11 @@ impl SimulationWorld {
         // a unicorn may not be able to avoid the hero on a noteleport level
         let shy = is_unicorn(mdat) && !self.noteleport_level(mon);
         let garlic = (is_undead(mdat) && mdat.glyph != ' ') || self.is_vampshifter(mon);
-        // one that holds the hero cannot take her through iron bars
-        // not modelled: a hero whose own form passes them (M7)
-        let bars = passes_bars(mdat) && self.plight.ustuck != Some(mon);
+        // one that holds the hero cannot take her through iron bars, but for
+        // a small part of the forms that pass them
+        let thin = |you: &MonsterDef| unsolid(you) || verysmall(you);
+        let taken_along = self.plight.ustuck != Some(mon) || self.youmonst_data().is_some_and(thin);
+        let bars = passes_bars(mdat) && taken_along;
         for (has, bits) in [
             (isshk, ALLOW_SSM),
             (ispriest, ALLOW_SSM | ALLOW_SANCT),

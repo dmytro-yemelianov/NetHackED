@@ -82,7 +82,12 @@ impl SimulationWorld {
 
     /// C `gulpmm`: the lights of `mdef` go out, but not in a flaming engulfer.
     // C: part of mhitm.c gulpmm
-    fn gulp_snuffs_lights(&mut self, magr: ActorId, mdef: ActorId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn gulp_snuffs_lights(
+        &mut self,
+        magr: ActorId,
+        mdef: ActorId,
+        events: &mut Vec<GameEvent>,
+    ) {
         if !self.mdat(magr).is_some_and(flaming) {
             for obj in self.minvent(mdef) {
                 self.snuff_lit(obj, events);

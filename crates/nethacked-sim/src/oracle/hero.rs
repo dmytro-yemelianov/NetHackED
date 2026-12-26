@@ -117,7 +117,7 @@ const NUMS: [(&str, Get, Set); 20] = [
     ),
 ];
 
-const NUMS2: [(&str, Get, Set); 13] = [
+const NUMS2: [(&str, Get, Set); 17] = [
     // T25: the five attributes after `str`, base values (C's ABASE)
     (
         "int",
@@ -195,6 +195,27 @@ const NUMS2: [(&str, Get, Set); 13] = [
         |w| w.player_max_pw as i64,
         |w, v| w.player_max_pw = v as u32,
     ),
+    // svq.quest_status and u.uevent.qcompleted
+    (
+        "leader_m_id",
+        |w| i64::from(w.quest_state.leader_m_id),
+        |w, v| w.quest_state.leader_m_id = v as u32,
+    ),
+    (
+        "leader_is_dead",
+        |w| i64::from(w.quest_state.leader_is_dead),
+        |w, v| w.quest_state.leader_is_dead = v != 0,
+    ),
+    (
+        "got_thanks",
+        |w| i64::from(w.quest_state.got_thanks),
+        |w, v| w.quest_state.got_thanks = v != 0,
+    ),
+    (
+        "qcompleted",
+        |w| i64::from(w.quest_state.qcompleted),
+        |w, v| w.quest_state.qcompleted = v != 0,
+    ),
 ];
 
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
@@ -203,25 +224,25 @@ const NUMS2: [(&str, Get, Set); 13] = [
 #[rustfmt::skip] // check-oracle-fields.py reads a key a line
 pub const SKIPPED_HERO_FIELDS: [&str; 5] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
-    // `BranchId`, its number is the dungeon's; not compared yet (M7)
+    // `BranchId`, its number is the dungeon's; not compared yet (M8)
     "dnum",
     "dlevel",
     // u.uluck: Luck (`luck`) and `moreluck` are compared, and tell it;
     // clone_mon makemon.c:912 reads u.uluck; luck changes over time in nh_timeout
-    // (timeout.c), compared once that is ported (M7)
+    // (timeout.c), compared once that is ported (M8)
     "uluck",
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
-    // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M7)
+    // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M8)
     "uhave",
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
-    // (P), goto_level (M7)
+    // (P), goto_level (M8)
     "uz0",
 ];
 
 /// More of them: C's flags that are not the hero's.
 const SKIPPED_HERO_FLAGS: [&str; 2] = [
     // u.uevent.qexpelled, udemigod: the engine's QuestState is another shape
-    // and udemigod is not loaded yet; mon_arrive dog.c:564 (P), M7 quest, M8
+    // and udemigod is not loaded yet; mon_arrive dog.c:564 (P), M8
     "qexpelled",
     "udemigod",
 ];
@@ -236,6 +257,7 @@ fn all_nums() -> impl Iterator<Item = &'static (&'static str, Get, Set)> {
         .chain(NUMS2.iter())
         .chain(super::shop_state::NUMS3.iter())
         .chain(hero_magic::NUMS4.iter())
+        .chain(super::hero_forms::NUMS5.iter())
 }
 
 fn is_known(key: &str) -> bool {
@@ -246,6 +268,7 @@ fn is_known(key: &str) -> bool {
         || super::hero_state::HELD.contains(&key)
         || hero_magic::LISTS.contains(&key)
         || key == hero_magic::ADVANCED
+        || key == super::hero_forms::TRAPINFO
         || ["track", "pack"].contains(&key)
 }
 
@@ -420,9 +443,13 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             "run",
             "travel",
             "goldoid",
+            "leader_m_id",
+            "leader_is_dead",
+            "got_thanks",
+            "qcompleted",
         ]
         .contains(field)
-            || hero_magic::NUMS4.iter().any(|n| n.0 == *field);
+            || hero_magic::added(field);
         if new && !want.contains_key(*field) {
             continue;
         }

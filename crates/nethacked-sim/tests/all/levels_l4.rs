@@ -456,83 +456,24 @@ fn gold_has_the_amount_and_the_place_of_each_form() {
     assert!(error("des.gold(1, 2)").contains("Wrong parameters"));
 }
 
-/// Where the draws of a file part for a gap that is no stub: the file (empty: any), C's place
-/// and what the engine has not.
-const OWED: [(&str, &str, &str); 10] = [
-    (
-        "",
-        "makemon.c:1666",
-        "qt_montype, the quest's own monsters (M7)",
-    ),
-    (
-        "Sam-strt",
-        "sp_lev.c:1233",
-        "a Samurai's lacquered armor (M8)",
-    ),
-    (
-        "Arc-goal",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-    (
-        "Arc-loca",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-    (
-        "Hea-filb",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-    (
-        "Hea-goal",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-    (
-        "Hea-loca",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-    (
-        "Pri-loca",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-    (
-        "Tou-goal",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-    (
-        "Tou-loca",
-        "makemon/choice.rs",
-        "qt_montype, in a hashed run (M7)",
-    ),
-];
-
 /// What differs in a file whose draws agree: the file and the difference.
-const LEFT: [(&str, &str, &str); 3] = [
+const LEFT: [(&str, &str, &str); 2] = [
     (
         "",
         "nondiggable: Rust typ=25 flags=0, C typ=25 flags=8",
         "both have the mark of a map's `B` that became floor; the comparison reads a wall's only",
     ),
     (
-        "minend-1",
-        "mon 151 minvent",
-        "the candle of a gnome burns down by begin_burn (M7)",
-    ),
-    (
-        "Ran-strt",
-        "malign: Rust Some(Number(-21))",
-        "role_init gives the quest's guardians their alignment (M7)",
+        "Sam-strt",
+        "mon 78 minvent",
+        "C's `rknown` of the lacquered mail outlives `mpickobj`: `canseemon` reads the view of the \
+         level before, which the test has not (M8)",
     ),
 ];
 
-/// Every level of `splev-<name>` draws as C for `least` draws, and up to a stub or a gap that
-/// has an owner. Where all draws agree, the level is C's too: every square, room, monster,
-/// object, trap and engraving, but for [`LEFT`].
+/// Every level of `splev-<name>` draws as C for `least` draws, and up to a stub. Where all draws
+/// agree, the level is C's too: every square, room, monster, object, trap and engraving, but for
+/// [`LEFT`].
 #[track_caller]
 pub(super) fn assert_agrees(name: &str, least: usize) {
     for made in replay(&format!("splev-{name}"), LevelMode::Load) {
@@ -552,8 +493,7 @@ pub(super) fn assert_agrees(name: &str, least: usize) {
             assert!(left.is_empty(), "{name}: {left:#?}");
         }
         if let (Some(at), Err(why)) = (&made.parted, made.verdict()) {
-            let owed = |o: &(&str, &str, &str)| of(o.0) && at.contains(o.1);
-            assert!(OWED.iter().any(owed), "{name}: {why}");
+            panic!("{name}: {at}: {why}");
         }
     }
 }

@@ -18,6 +18,7 @@ mod quiver;
 mod split;
 mod swap;
 mod tool;
+mod unweapon;
 
 /// The worn masks that `dowield` and `doquiver_core` refuse (C
 /// `W_ARMOR | W_ACCESSORY | W_SADDLE`; the saddle is not a hero slot).
@@ -94,9 +95,8 @@ impl SimulationWorld {
 
     /// `dowield` after getobj: `wep` is `None` for `-` (C `hands_obj`).
     /// Returns whether time passes. Not modelled: getobj's split of a
-    /// counted stack (see `wield_count`), `reset_remarm` (the `A`
-    /// command's list, A1) and `gu.unweapon` (the "You begin bashing"
-    /// line needs a hero flag outside this lane).
+    /// counted stack (see `wield_count`) and `reset_remarm` (the `A`
+    /// command's list, A1).
     // C: wield.c dowield
     fn dowield(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: gm.multi = 0, the count prefix's repeat (none: no repeat)
@@ -109,6 +109,11 @@ impl SimulationWorld {
         }
         if wep.is_some() && wep == self.uwep() {
             say(events, Messages::already_wielding_that(self.locale));
+            let w = wep.expect("checked above");
+            let tool = (self.weapon_obj(w)).is_some_and(|o| is_weptool(o.class, o.skill));
+            if tool || self.is_wet_towel(w) {
+                self.marks.unweapon = false;
+            }
             return false;
         } else if self.welded_learn(self.uwep()) {
             self.weldmsg(self.uwep(), events);
@@ -140,17 +145,14 @@ impl SimulationWorld {
     // C: wield.c ready_weapon
     fn ready_weapon(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         let was_twoweap = self.worn().twoweap();
-        let gloves = self.worn_in(ArmorSlot::Gloves).is_some();
         let Some(wep) = wep else {
+            let how = self.empty_handed();
             if self.uwep().is_some() {
-                say(
-                    events,
-                    &Messages::now_empty_handed(false, gloves, self.locale),
-                );
+                say(events, &Messages::now_empty_handed(false, how, self.locale));
                 self.setuwep(None, events);
                 return true;
             }
-            say(events, Messages::already_empty_handed(gloves, self.locale));
+            say(events, &Messages::already_empty_handed(how, self.locale));
             return false;
         };
         let Some(obj) = self.weapon_obj(wep) else {
@@ -260,8 +262,7 @@ impl SimulationWorld {
     }
 
     /// C `setuwep(obj)`: an artifact light let go stops shining. Not
-    /// modelled: Ogresmasher's status line, drawn every step;
-    /// `gu.unweapon` (see `dowield`).
+    /// modelled: Ogresmasher's status line, drawn every step.
     // C: wield.c setuwep
     pub(crate) fn setuwep(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
         let olduwep = self.uwep();
@@ -272,6 +273,7 @@ impl SimulationWorld {
         if let Some(old) = olduwep {
             self.stop_shining(old, events);
         }
+        self.remember_unweapon(obj);
     }
 
     /// An artifact light that is lit goes out: C `end_burn(obj, FALSE)`
@@ -362,13 +364,13 @@ impl SimulationWorld {
             .is_some_and(|d| nethacked_data::mondata::nohands(d) || d.size < MonsterSize::Small)
     }
 
-    /// `uwepgone()`: the wielded weapon is gone (destroyed, stolen). Not
-    /// modelled: `gu.unweapon`.
+    /// `uwepgone()`: the wielded weapon is gone (destroyed, stolen).
     // C: wield.c uwepgone
     pub fn uwepgone(&mut self, events: &mut Vec<GameEvent>) {
         if let Some(uwep) = self.uwep() {
             self.stop_shining(uwep, events);
             self.setworn_said(None, WornMask::W_WEP, events);
+            self.marks.unweapon = true;
         }
     }
 

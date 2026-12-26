@@ -2,8 +2,6 @@
 //! over the ruleset's data, so pack-added species with a `frequency` take part
 //! like C ones. The simulation draws among them.
 //!
-//! Not modelled: the quest's `qt_montype()` (makemon.c:1673, M7).
-//!
 //! Corpse species live in `corpses`; the objects themselves are made by the sim's `mkobj`.
 
 use crate::items::{ItemKindId, BOXIPROBS, HELLPROBS, ITEM_CATALOG, MKOBJPROBS, ROGUEPROBS};

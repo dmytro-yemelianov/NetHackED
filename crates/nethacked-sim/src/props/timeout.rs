@@ -2,11 +2,9 @@
 //! `u.uprops[]` loop, the countdown, and the expiries of levitation, speed,
 //! see invisible, sleepiness, strangling and fumbling.
 
-use nethacked_arena::ItemId;
-use nethacked_core::ac::ArmorSlot;
 use nethacked_core::inventory::EncumbranceTier as Cap;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
-use nethacked_data::{ItemKindId, MonsterSpeciesId, Prop};
+use nethacked_data::{ItemKindId, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::Tile;
 
@@ -14,6 +12,7 @@ use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::trap::parts::Part;
 use crate::turn_rest::TurnStage;
 use crate::world::{say, SimulationWorld};
 
@@ -96,9 +95,11 @@ impl SimulationWorld {
         (wtcap, moved): (Cap, bool),
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: u.ucreamed (M7), u.ugallop (M7), and was_flying for the FLYING case (timed Flying is #wizintrinsic only).
+        // not modelled: was_flying for the FLYING case (timed Flying is #wizintrinsic only, M8).
         if first == 0 {
+            self.plight.ucreamed = self.plight.ucreamed.saturating_sub(1);
             self.spellprot_dissipates(events);
+            self.gallop_winds_down(events);
         }
         for (i, p) in Prop::ALL.into_iter().enumerate().skip(first) {
             if self.tick_prop_timeout(p) == Some(true) {
@@ -110,6 +111,19 @@ impl SimulationWorld {
                     return;
                 }
             }
+        }
+    }
+
+    /// The turns `kick_steed` set her steed galloping.
+    // C: timeout.c nh_timeout
+    fn gallop_winds_down(&mut self, events: &mut Vec<GameEvent>) {
+        if self.hero.ugallop == 0 {
+            return;
+        }
+        self.hero.ugallop -= 1;
+        if let (0, Some(mount)) = (self.hero.ugallop, &self.hero.mount) {
+            let steed = self.caster_monnam(mount.steed_id);
+            say(events, &Messages::stops_galloping(&steed, self.locale));
         }
     }
 
@@ -269,17 +283,17 @@ impl SimulationWorld {
     fn choke_dialogue(&mut self, events: &mut Vec<GameEvent>) {
         let i = self.uprop(Prop::Strangled).intrinsic & TIMEOUT;
         if i > 0 && i <= 5 {
-            // not modelled: body_part(NECK) of other forms (M7); hcolor's
-            // hallucinated colour on the display RNG (M8)
+            // not modelled: hcolor's hallucinated colour on the display RNG (M8)
+            let neck = self.body_part(self.player_id, Part::Neck);
             if self.breathless() || self.rn2(50) == 0 {
                 say(
                     events,
-                    &Messages::choke_text(i, true, "neck", "blue", self.locale),
+                    &Messages::choke_text(i, true, neck, "blue", self.locale),
                 );
             } else {
                 say(
                     events,
-                    &Messages::choke_text(i, false, "neck", "blue", self.locale),
+                    &Messages::choke_text(i, false, neck, "blue", self.locale),
                 );
                 self.stop_occupation(events);
             }
@@ -291,7 +305,6 @@ impl SimulationWorld {
     /// saved by life saving loses the amulet.
     // C: timeout.c nh_timeout (STRANGLED)
     fn strangled_timed_out(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uburied, "suffocation" (a polymorphed hero who digs herself in, M7)
         // not modelled: done_timeout's I_SPECIAL, read by the final disclosure (M8)
         events.extend(self.end_game(EndHow::Died, Killer::by("strangulation")));
         if self.ending.game.is_some() {
@@ -368,94 +381,6 @@ impl SimulationWorld {
     // C: hack.c inv_weight
     pub(crate) fn inv_weight(&self) -> i64 {
         i64::from(self.hero_carried_weight()) - i64::from(self.hero_weight_capacity())
-    }
-
-    /// C `slip_or_trip`: the fumbling hero trips over the top object here,
-    /// slips on ice, or stumbles. She is always on foot: riding is not
-    /// modelled (M7).
-    // C: timeout.c slip_or_trip
-    fn slip_or_trip(&mut self, events: &mut Vec<GameEvent>) {
-        let here = self.hero_coord();
-        let tile = self.level.get_tile(here).clone();
-        let mut otmp = self.arena.items_at_floor(here).first().copied();
-        if otmp.is_some() && tile.is_pool() && !self.plight.uinwater {
-            otmp = None;
-        }
-        if let Some(id) = otmp {
-            self.trip_over(id, events);
-        } else if self.uprop(Prop::Fumbling).intrinsic & FROMOUTSIDE != 0
-            || (tile.is_ice() && self.rn2(3) == 0)
-        {
-            let slip = self.rn2(2) != 0;
-            say(
-                events,
-                Messages::slip_on_ice(slip, tile.is_ice(), self.locale),
-            );
-            // not modelled: falling from a steed (!on_foot, ice_only, rn2(3); M7)
-            let dex = self.acurr(Attr::Dex).max(0) as u32;
-            if self.rn2(10 + dex) == 0 {
-                // not modelled: a grid bug keeps its way (`NODIAG`, M7)
-                let (dx, dy) = self.confdir().delta();
-                let to = (here.x as isize + dx, here.y as isize + dy);
-                // only if that is not back where this move started
-                let u0 = self.plight.u0();
-                if to != (u0.x as isize, u0.y as isize) {
-                    self.hurtle(dx as i32, dy as i32, 1, false, events);
-                }
-            }
-        } else {
-            let case = self.rn2(4);
-            let halluc = self.hallucination();
-            say(events, Messages::fumble_on_foot(case, halluc, self.locale));
-            // not modelled: the mounted lines and dismount_steed (M7)
-        }
-    }
-
-    /// C `slip_or_trip` over the object `id` on the hero's square: by name,
-    /// or blind, a rock or "something"; a cockatrice corpse petrifies a hero
-    /// without boots.
-    // C: timeout.c slip_or_trip
-    fn trip_over(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
-        let Some(item) = self.arena.items.get(id).cloned() else {
-            return;
-        };
-        // not modelled: iflags.last_msg == PLNMSG_ONE_ITEM_HERE ("it",
-        // "they", "them").
-        let what = if item.obj.dknown || !self.blind() {
-            self.doname_observe(id)
-        } else {
-            Messages::trip_unseen(self.rocks_here(), self.locale).to_string()
-        };
-        if self.hallucination() {
-            let line = Messages::egads_bites(&what, item.quantity == 1, self.locale);
-            say(events, &line);
-        } else {
-            say(events, &Messages::trip_over(&what, self.locale));
-        }
-        let petrifies = item.is_corpse()
-            && self.corpse_def(&item).is_some_and(|m| {
-                m.id == Some(MonsterSpeciesId::COCKATRICE)
-                    || m.id == Some(MonsterSpeciesId::CHICKATRICE)
-            });
-        let bare = self.worn_in(ArmorSlot::Boots).is_none();
-        if bare && petrifies && !self.stone_resistance() {
-            let name = self
-                .corpse_def(&item)
-                .map_or(String::new(), |m| m.name.clone());
-            let killer = format!("tripping over {} corpse", nethacked_i18n::an(&name));
-            self.instapetrify(&killer, events);
-        }
-    }
-
-    /// The quantity of the first rock on the hero's square (C `sobj_at(ROCK,
-    /// u.ux, u.uy)`), if any.
-    fn rocks_here(&self) -> Option<u32> {
-        let rocks = self.arena.items_at_floor(self.hero_coord());
-        rocks.into_iter().find_map(|id| {
-            let item = self.arena.items.get(id)?;
-            let def = crate::actions::equipment::resolve_item_def(item, &self.ruleset)?;
-            (def.id == Some(ItemKindId::ROCK)).then_some(item.quantity)
-        })
     }
 
     /// C `instapetrify(str)`: unless stoning resistant, "You turn to

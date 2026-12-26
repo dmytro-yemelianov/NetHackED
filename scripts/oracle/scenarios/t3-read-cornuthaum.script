@@ -1,0 +1,16 @@
+; t3-read-cornuthaum: a cornuthaum
+@turns
+@magic
+@forms
+@role Tourist
+@want WIZZARD
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+log off
+probe

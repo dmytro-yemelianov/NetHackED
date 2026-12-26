@@ -4,8 +4,9 @@
 use nethacked_arena::{ActorId, MCoord};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::UTSZ;
-use nethacked_types::Coord;
+use nethacked_types::{BranchId, Coord};
 
+use crate::mtravel::is_migrating;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -75,6 +76,16 @@ impl SimulationWorld {
     pub fn mon_track_clear(&mut self, mon: ActorId) {
         if let Some(m) = self.arena.actors.get_mut(mon) {
             m.mon.mtrack = [MCoord::default(); 4];
+            if !is_migrating(m) {
+                return;
+            }
+            // C keeps where it arrives and whence it came in the same array
+            let m_id = m.mon.m_id;
+            let mut away = self.migrating.iter_mut();
+            if let Some(mig) = away.find(|mig| mig.actor.mon.m_id == m_id) {
+                (mig.mtrack0, mig.mtrack1) = (MCoord::default(), MCoord::default());
+                mig.mtrack2 = (BranchId::DungeonsOfDoom, 0);
+            }
         }
     }
 }

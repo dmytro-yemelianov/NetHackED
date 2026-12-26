@@ -1,0 +1,17 @@
+; s1-dismount-crowded: dismounting among monsters
+@turns
+@magic
+@forms
+@nowizard
+@want (dismount|dungeon on)
+@retry 4
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key #
+ext ride
+log off
+probe

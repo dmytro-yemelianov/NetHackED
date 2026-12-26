@@ -151,6 +151,9 @@ orc_obj(OSB *b, struct obj *o)
     OF(no_charge); OF(recharged); OF(oeaten); OF(age); OF(usecount);
     OF(owornmask); OF(invlet); OF(timed); OF(nomerge); OF(opoisoned);
 #undef OF
+    /* O1 (M7c): the monster a leash or a saddle is on (C keeps it in corpsenm) */
+    if ((o->otyp == LEASH || o->otyp == SADDLE) && o->leashmon && getenv("NH_ORACLE_FORMS"))
+        osb_f(b, ",\"leashmon\":%d", o->leashmon);
     if (o->timed) { /* O7: each timer of the object, as [function, turn it runs out] (F135) */
         int k, nt = 0;
 
@@ -869,6 +872,8 @@ orc_set_hero(const char *key, const char *val, const char *val2)
     return 1;
 }
 
+#include "orcforms.h"
+
 int
 oracle_stage(const char *item)
 {
@@ -878,6 +883,8 @@ oracle_stage(const char *item)
 
     if ((got = sscanf(item, "set %31s %63s %63s", key, val, val2)) >= 2) {
         n = atoi(val);
+        if ((x = orc_set_forms(key, val, got == 3 ? val2 : (char *) 0)) >= 0)
+            return x;
         if ((x = orc_set_hero(key, val, got == 3 ? val2 : (char *) 0)) >= 0)
             return x;
         if (orc_set_magic(key, val, got == 3 ? val2 : (char *) 0))
@@ -1264,6 +1271,8 @@ orc_hero_magic(OSB *b)
     osb_f(b, " umconf=%u", u.umconf);
 }
 
+static void orc_hero_forms(OSB *b); /* orcforms.h */
+
 static void
 orc_hero_text(OSB *b)
 {
@@ -1368,6 +1377,7 @@ orc_hero_text(OSB *b)
     }
     osb_put(b, "]}");
     orc_hero_magic(b);
+    orc_hero_forms(b);
     osb_put(b, " pack=");
     orc_chain(b, gi.invent, FALSE);
 }
@@ -2393,6 +2403,18 @@ oracle_monset(const char *args)
             m->msleeping = (unsigned) v;
         else if (!strcmp(f, "peaceful"))
             m->mpeaceful = (unsigned) v;
+        else if (!strcmp(f, "frozen")) /* O1 (M7c): cannot move for v turns */
+            m->mfrozen = (unsigned) v, m->mcanmove = !v;
+        else if (!strcmp(f, "stun"))
+            m->mstun = (unsigned) v;
+        else if (!strcmp(f, "conf"))
+            m->mconf = (unsigned) v;
+        else if (!strcmp(f, "blind"))
+            m->mcansee = !v, m->mblinded = 0;
+        else if (!strcmp(f, "can"))
+            m->mcan = (unsigned) v;
+        else if (!strcmp(f, "trapped"))
+            m->mtrapped = (unsigned) v;
         else if (!strcmp(f, "traps"))
             m->mtrapseen = (unsigned long) v;
         else if (!strcmp(f, "flee")) { /* O6: flees for v turns (0: until it stops by itself) */

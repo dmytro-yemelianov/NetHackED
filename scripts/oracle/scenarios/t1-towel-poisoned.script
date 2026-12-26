@@ -1,0 +1,16 @@
+; t1-towel-poisoned: a worn towel and a poisoned dart
+@turns
+@magic
+@forms
+@want \A(?=.*^msg You are now wearing a wet towel \(\d\) around your head\.)(?=.*^msg The dart was poisoned!)
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+key l
+log off
+probe

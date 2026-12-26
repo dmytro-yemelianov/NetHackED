@@ -62,12 +62,12 @@ impl SimulationWorld {
     }
 
     /// C `reset_occupations()`: she has moved, or dropped something, and what
-    /// she had begun cannot go on: the `A` command's list, a lock.
-    // not modelled: reset_trapset, with apply.c's set_trap (M7)
+    /// she had begun cannot go on: the `A` command's list, a lock, a trap.
     // C: cmd.c reset_occupations
     pub(crate) fn reset_occupations(&mut self) {
         self.worn.reset_remarm();
         self.reset_pick();
+        self.reset_trapset();
     }
 
     /// C `maybe_reset_pick(container)`: the context goes with a container that

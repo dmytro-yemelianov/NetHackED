@@ -1,0 +1,21 @@
+; s1-mount-levitating: levitating, cannot reach
+@turns
+@magic
+@forms
+@nowizard
+@want cannot reach
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key P
+yn a
+yn r
+key #
+ext ride
+yn l
+log off
+probe

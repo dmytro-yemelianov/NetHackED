@@ -1,0 +1,31 @@
+; t1-towel-gas: a worn towel in a poison cloud
+@turns
+@magic
+@forms
+@want \A(?=.*^msg You are now wearing a wet towel \(\d\) around your head\.)(?=.*^msg [^\n]*cloud of noxious gas)
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

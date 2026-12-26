@@ -131,7 +131,9 @@ impl SimulationWorld {
         if self.worn.uchain == Some(obj) || self.obj_resists(obj, 0, 0) {
             return (otmp2, false);
         }
-        // not modelled: o_unleash of a leash in use, which no state tells (M7c)
+        if self.leash_in_use(obj) {
+            self.o_unleash(obj);
+        }
         if self.arena.items[obj].obj.lamplit && self.otyp(obj) != Some(K::POT_OIL) {
             self.end_burn(obj, true);
         }
@@ -250,8 +252,9 @@ impl SimulationWorld {
             let hides = mon.filter(|m| self.mdat(*m).is_some_and(mondata::hides_under));
             if let Some(mon) = hides.filter(|_| self.arena.items_at_floor(at).is_empty()) {
                 self.arena.actors[mon].mon.mundetected = false;
+            } else {
+                self.hidden_hero_at(at, events);
             }
-            // not modelled: a hero who hides under it, in another form (M7)
         }
     }
 

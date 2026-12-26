@@ -1,7 +1,7 @@
 ; unt-camera: the hero takes a picture, using a charge of the camera
 @turns
 @nowizard
-@want (?i)^ask
+@want \A(?=.*"otyp":229,).*?^ask In what direction\?\ncmd yn l\n
 yn-default y
 setup
 probe

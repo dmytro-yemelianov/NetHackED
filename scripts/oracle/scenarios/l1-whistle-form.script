@@ -1,0 +1,15 @@
+; l1-whistle-form: a form that cannot blow
+@turns
+@magic
+@forms
+@want able to use
+@retry 8
+yn-default n
+setup
+identify
+set form jackal
+probe
+log on
+key a
+log off
+probe

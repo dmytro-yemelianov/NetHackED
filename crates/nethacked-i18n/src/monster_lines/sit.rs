@@ -1,7 +1,7 @@
 //! The lines of sitting: on a throne, on what lies there, in a trap (sit.c),
 //! card F2.
 // not modelled: hliquid, a hallucinating hero's liquid, for "water" and
-// "lava" (M7)
+// "lava" (M8)
 
 use crate::grammar::vtense;
 use crate::monnam::{mon_nam, monnam_cap, MonsterView, Sex};

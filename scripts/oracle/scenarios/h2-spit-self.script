@@ -1,0 +1,19 @@
+; h2-spit-self: spitting at herself
+@turns
+@magic
+@forms
+@want ^cmd yn \.\n.*?^msg Splash!
+@retry 6
+yn-default n
+setup
+identify
+set form cobra
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+yn .
+log off
+probe

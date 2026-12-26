@@ -245,10 +245,10 @@ impl Messages {
     }
 
     /// C `dig` in a bear trap that holds the hero: her foot is hit.
-    pub fn hit_your_foot(locale: Locale) -> &'static str {
+    pub fn hit_your_foot(foot: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "You hit yourself in the foot.",
-            Locale::Uk => "Ви влучаєте собі в ногу.",
+            Locale::En => format!("You hit yourself in the {foot}."),
+            Locale::Uk => "Ви влучаєте собі в ногу.".into(),
         }
     }
 

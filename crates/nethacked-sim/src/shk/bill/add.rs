@@ -290,7 +290,9 @@ impl SimulationWorld {
         shkp: ActorId,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: SchroedingersBox, whose cat the engine has not (M7)
+        if self.is_schroedingers_box(obj) {
+            return;
+        }
         for otmp in self.arena.items_in_container(obj) {
             if self.arena.items[otmp].class == ItemClass::Coin {
                 continue;

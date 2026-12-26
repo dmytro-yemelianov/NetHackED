@@ -42,27 +42,35 @@ pub use discoveries::{
     DiscoClass, FoodSense, GlowColor, GoldLack, HandGlow, LevelDistance, QuaffLine, RechargeGlow,
     Unreadable,
 };
-pub(crate) use equipment::surface_uk;
+pub use equipment::FormRefusal; // what a form cannot wear (M7c Y2)
+pub use equipment::QuantumCat;
+pub(crate) use equipment::{surface_onto_uk, surface_uk};
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
-pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
+pub use equipment::{CannotLoot, Fixture, HornGift, LiftFrom, LootRow, SpillEnd, Spillage};
+pub use equipment::{LootAt, LootBack}; // #loot towards a direction
 pub use gait::Gait;
 pub use hero::{
-    ArtiBlow, BallLine, Brand, Candles, ChangeLine, Conveyed, DeadInside, EggBlow, FormLine,
-    GlobLine, Glowing, HatchedFrom, HolyDrink, InvokeLine, LightAt, MbVerb, MealLine, MealRisk,
-    Nausea, NoSuchClass, PulledOutOf, Sailor, Seared, Splash, StairPassage, StickyEscape, Taste,
-    TinLine, TinMeat, VomitLine, WontBeHeld,
+    ArtiBlow, BallLine, Brand, Candles, CantSetTrap, ChangeLine, Conveyed, DeadInside, DropsFrom,
+    EggBlow, Eyewear, FigurineLine, FigurineSet, FoodToolLine, FormLine, GlobLine, Glowing,
+    HatchedFrom, Hides, HolyDrink, InvokeLine, LightAt, MarkedLine, MbVerb, MealLine, MealRisk,
+    Nausea, NoSuchClass, PulledOutOf, Pushed, Sailor, Seared, Splash, StairPassage, StickyEscape,
+    Streak, Taste, TinLine, TinMeat, ToolLine, TrapWork, VomitLine, WontBeHeld,
 };
+pub use hero::{CantHide, GazeLine, HeroFound, Hiding, PowerLine}; // #monster
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::MirrorSelf; // the mirror (M7a W1)
+pub use monster_lines::Wail; // what a hero near her death is told (M7c Y3)
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
-pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use monster_lines::{
+    AdjPit, ChewDone, ChewTarget, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing,
+};
 pub use monster_lines::{AngelVoice, SmokeColor, TooSoon}; // the end of the game (M6c E1)
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
-pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd, Squeeze};
+pub use monster_lines::{ArmorDust, Bumped, Lapidify, RiderRise, SafeCmd, Squeeze};
 pub use monster_lines::{AskName, BranchWay, DungeonSpan, EntranceAt, HereMark, LevelPlace};
 pub use monster_lines::{
     Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
@@ -70,6 +78,7 @@ pub use monster_lines::{
 pub use monster_lines::{BackUp, DipInto, DrinkFrom, SinkLine, Tap}; // sinks (F1)
 pub use monster_lines::{BearMisses, Gush, Homesick, Lethargy}; // the traps (T1)
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
+pub use monster_lines::{BodySize, StatusFigures, StatusNote}; // the status lines
 pub use monster_lines::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
 pub use monster_lines::{
     BoxVerb, CantUntrap, ChestLine, Disarmed, DoorHands, Forcing, GasLook, LetGoBy, LockAct,
@@ -79,8 +88,10 @@ pub use monster_lines::{BridgeFate, BridgeSound}; // the drawbridge (M6c B1)
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{CasterLine, JumpLine, LegWork, ThrowLine}; // spells (M7a S1)
 pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (M7a Q1)
+pub use monster_lines::{DeadJim, FoundOut, StatueHealth, SteSound, SteWords, TipLine};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
+pub use monster_lines::{DismountLine, KickSteed, MountLine, SaddleLine}; // riding
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
 pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
 pub use monster_lines::{DoorMagic, Fleshier, LitField, Revealed, Shatters}; // zaps (M7a W1)
@@ -92,19 +103,27 @@ pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
+pub use monster_lines::{
+    HeldByPet, LeashLine, LeashedTo, MagicSound, NoLeash, WhistleLine, Whistled,
+};
+pub use monster_lines::{HookEnd, LeaderLine, ReachLine, WhipBlow, WhipWrap, Yank};
 pub use monster_lines::{LessWorn, PotionDipLine}; // dipping (M7a Q1)
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
 pub use monster_lines::{OverviewFeatures, OverviewNote, OverviewWay}; // the overview (V1)
 pub use monster_lines::{PlayMode, Riff, ShakenPlace, Topples}; // music (U1)
+pub use monster_lines::{Plucks, RiderLine, SaddleGlow}; // a rider
 pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{BlowVerb, BreakLine, GoldThanks, Slipping, TossUpHead};
+pub use weapons::{
+    BlowVerb, BodyBlow, BreakLine, EmptyHands, GoldThanks, Grip, GulpLine, SilverRings, Slipping,
+    TossUpHead,
+};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
@@ -721,34 +740,6 @@ impl Messages {
         match locale {
             Locale::En => "There are no stairs leading up here.",
             Locale::Uk => "Тут немає сходів, що ведуть вгору.",
-        }
-    }
-
-    pub fn mount_steed(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You mount the steed.",
-            Locale::Uk => "Ви сідаєте на скакуна.",
-        }
-    }
-
-    pub fn cannot_mount(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You cannot mount this monster.",
-            Locale::Uk => "Ви не можете осідлати цю істоту.",
-        }
-    }
-
-    pub fn dismount_steed(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You dismount.",
-            Locale::Uk => "Ви спішуєтесь.",
-        }
-    }
-
-    pub fn not_mounted(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You are not mounted.",
-            Locale::Uk => "Ви не верхи.",
         }
     }
 

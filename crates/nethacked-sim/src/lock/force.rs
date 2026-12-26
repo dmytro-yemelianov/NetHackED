@@ -76,7 +76,7 @@ impl SimulationWorld {
     }
 
     /// C `cant_reach_floor(u.ux, u.uy, FALSE, TRUE, FALSE)`.
-    // not modelled: its wand of digging and an unskilled rider's line (M7)
+    // its wand that engraves is `engrave`'s own line
     // C: engrave.c cant_reach_floor
     pub(crate) fn cant_reach_floor_line(&mut self, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();

@@ -2,7 +2,7 @@
 //! `VAULT_GUARD_TIME` turns in the vault he breaks in by its wall and asks
 //! the hero who she is; her answer decides what he does.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, MApType};
 use nethacked_data::mondata::is_silent;
 use nethacked_data::monsters::pmname;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
@@ -254,7 +254,7 @@ impl SimulationWorld {
         let mut bcnt = 0;
         loop {
             bcnt += 1;
-            self.fracture_rock(otmp);
+            self.fracture_rock(otmp, events);
             match self.sobj_here(K::BOULDER, at) {
                 Some(next) => otmp = next,
                 None => break,
@@ -278,10 +278,9 @@ impl SimulationWorld {
 
     /// `invault`: the guard leaves at once a hero who is engulfed, hidden,
     /// or cannot speak. Whether he stays to ask.
-    // not modelled: a hero who mimics an object (U_AP_TYPE, mimic_obj_name,
-    // "Hey!  Who left that %s in here?"), which the engine does not keep (M7)
     // C: vault.c invault
     fn guard_stays(&mut self, guard: ActorId, spotted: bool, events: &mut Vec<GameEvent>) -> bool {
+        let posing = self.u_ap_type() == MApType::Object;
         if self.plight.uswallow {
             // can't interrogate hero, don't interrogate engulfer
             self.gd_say_unless_deaf(GuardSays::WhatsGoingOn, events);
@@ -291,7 +290,12 @@ impl SimulationWorld {
                     Messages::vault_line(VaultLine::OtherPresenceVanishes, self.locale),
                 );
             }
-        } else if self.plight.uundetected {
+        } else if posing || self.plight.uundetected {
+            let gold = self.hero_poses_as(Some(K::GOLD_PIECE));
+            if posing && !gold && !self.deaf() {
+                let what = self.hero_mimic_obj_name();
+                say(events, &Messages::who_left_that(&what, self.locale));
+            }
             // You're mimicking some object or you're hidden.
             let he = self.gd_mhe(guard);
             say(events, &Messages::puzzled_leaves(he, self.locale));
@@ -423,8 +427,8 @@ impl SimulationWorld {
     /// `invault`: the guard's door, an empty doorway in the wall at `door`,
     /// is the first square of his corridor; a doorway the hero dug is a
     /// wall again first.
-    // not modelled: spot_stop_timers(MELT_ICE_AWAY), a wall or doorway
-    // holding no ice (M7)
+    // C's spot_stop_timers(MELT_ICE_AWAY) has nothing to stop: a wall or a
+    // doorway holds no ice
     // C: vault.c invault
     fn guard_fake_door(&mut self, guard: ActorId, door: Coord, goal: Coord) {
         let mut typ = typ::typ_of(self.level.get_tile(door)).0;

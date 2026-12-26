@@ -1,0 +1,18 @@
+; h2-summon: a werejackal calls her brethren
+@turns
+@magic
+@forms
+@want @were_summon
+@retry 20
+yn-default n
+setup
+identify
+set form werejackal
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

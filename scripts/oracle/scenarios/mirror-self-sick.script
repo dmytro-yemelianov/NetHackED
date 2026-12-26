@@ -1,7 +1,7 @@
 ; mirror-self-sick: looking peaked
 @turns
 @magic
-@want peaked|look
+@want ^msg [^\n]*You look peaked\.
 yn-default n
 setup
 key #

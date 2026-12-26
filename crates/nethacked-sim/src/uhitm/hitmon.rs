@@ -8,7 +8,7 @@ use nethacked_i18n::Messages;
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
-use crate::weapon::{is_ammo, is_missile, WeaponObj};
+use crate::weapon::{is_ammo, is_missile, is_pole, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
 /// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
@@ -21,9 +21,19 @@ pub(crate) enum Hmon {
     Kicked,
     /// `HMON_DRAGGED`: the iron ball a punished hero drags.
     Dragged,
+    /// `HMON_APPLIED`: a polearm, applied at a distance.
+    Applied,
 }
 
 impl SimulationWorld {
+    /// C `hmd.hand_to_hand`: a blow, or a polearm applied at a distance (not
+    /// a grapnel, which is no pole; applied implies `uwep`).
+    // C: part of `hmon_hitmon` (uhitm.c)
+    pub(super) fn hand_to_hand(&self, thrown: Hmon) -> bool {
+        let uwep = || self.uwep().and_then(|id| self.weapon_obj(id));
+        thrown == Hmon::Melee || (thrown == Hmon::Applied && uwep().as_ref().is_some_and(is_pole))
+    }
+
     /// C `troll_baned(m, o)`: a troll struck with Trollsbane, whose corpse
     /// will not revive.
     // C: monst.h troll_baned
@@ -78,7 +88,6 @@ impl SimulationWorld {
     /// The end of C `hmon_hitmon`: a weapon blow of the hero's own form may
     /// knock its target back (`maybe_knockback`). Returns whether the target
     /// died of it.
-    // not modelled: jousting, which comes first (M7)
     // C: uhitm.c hmon_hitmon
     pub(super) fn hero_knockback(
         &mut self,
@@ -90,12 +99,7 @@ impl SimulationWorld {
         if dmg <= 1 || self.hero.upolyd() || twoweap || self.uwep().is_none() {
             return false;
         }
-        let Some(mattk) = self
-            .youmonst_data()
-            .and_then(|d| d.attacks.first().copied())
-        else {
-            return false;
-        };
+        let mattk = self.hero_first_attack();
         let mut hitflags = MAttk::HIT;
         self.mhitm_knockback(self.player_id, mon, &mattk, &mut hitflags, true, events)
             && hitflags.contains(MAttk::DEF_DIED)
@@ -104,7 +108,6 @@ impl SimulationWorld {
     /// C `hmon_hitmon_splitmon`: a black or brown pudding the hero hits hand
     /// to hand with a wielded iron or metal weapon, not ammunition nor a
     /// missile, divides. Whether it did (C `hmd->hittxt`).
-    // not modelled: hmd->offmap, a pudding jousted off the level (M7)
     // C: uhitm.c hmon_hitmon_splitmon
     pub(super) fn hmon_hitmon_splitmon(
         &mut self,

@@ -1,0 +1,16 @@
+; t3-read-cookie-blind: a cookie read blind
+@turns
+@magic
+@forms
+@want break up the cookie
+@retry 10
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key r
+yn a
+log off
+probe

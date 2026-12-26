@@ -1,0 +1,22 @@
+; t2-chain-drag: dragging a ball and chain
+@turns
+@magic
+@forms
+@want ^sq 10 5 pile=\[\]\nsq 11 5 pile=\[\{"o_id":\d+,"otyp":477,
+@retry 2
+yn-default n
+setup
+identify
+set punished 1
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

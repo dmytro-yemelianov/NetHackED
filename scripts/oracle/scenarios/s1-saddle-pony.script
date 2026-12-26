@@ -1,0 +1,19 @@
+; s1-saddle-pony: a saddle on a tame pony
+@turns
+@magic
+@forms
+@nowizard
+@want You put the saddle on
+@retry 10
+yn-default n
+setup
+identify
+monset pony tame 1
+set level 10
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

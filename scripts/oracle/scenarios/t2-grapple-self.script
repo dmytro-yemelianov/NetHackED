@@ -1,0 +1,20 @@
+; t2-grapple-self: hooking herself
+@turns
+@magic
+@forms
+@want hook yourself
+@retry 300
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key a
+yn a
+key l
+key l
+key .
+log off
+probe

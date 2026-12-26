@@ -1,0 +1,16 @@
+; t1-figurine-boulder: on a boulder
+@turns
+@magic
+@forms
+@want on the boulder
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

@@ -49,14 +49,19 @@ impl Messages {
 
     /// C `mhitm_ad_wrap` (uhitm.c:3367-3371): "You brush against the newt."
     /// (`part` `None`: a coiling hero who did not miss), else "You brush
-    /// against the newt's leg." or "tail" (`Some(true)`).
-    // not modelled: mbodypart(mdef, LEG) of other bodies (M7)
-    pub fn you_brush_against(mon: &MonsterView, part: Option<bool>, locale: Locale) -> String {
+    /// against the newt's leg." or "tail" (`Some(true)`). `leg` is its
+    /// `mbodypart`.
+    pub fn you_brush_against(
+        mon: &MonsterView,
+        part: Option<bool>,
+        leg: &str,
+        locale: Locale,
+    ) -> String {
         let whom = mon_nam(mon, locale);
         match (locale, part) {
             (Locale::En, None) => format!("You brush against {whom}."),
             (Locale::En, Some(tail)) => {
-                let part = if tail { "tail" } else { "leg" };
+                let part = if tail { "tail" } else { leg };
                 format!("You brush against {} {part}.", s_suffix(&whom))
             }
             (Locale::Uk, None) => format!("Ви зачіпаєте {whom}."),
@@ -90,14 +95,13 @@ impl Messages {
 
     /// C `mhitm_ad_wrap` (uhitm.c:3409, 3412): "The python brushes against
     /// you." (`coil`), else "against your leg".
-    // not modelled: body_part(LEG) of a polymorphed form (M7)
-    pub fn brushes_against_you(mon: &MonsterView, coil: bool, locale: Locale) -> String {
+    pub fn brushes_against_you(mon: &MonsterView, leg: Option<&str>, locale: Locale) -> String {
         let who = monnam_cap(mon, locale);
-        match (locale, coil) {
-            (Locale::En, true) => format!("{who} brushes against you."),
-            (Locale::En, false) => format!("{who} brushes against your leg."),
-            (Locale::Uk, true) => format!("{who} зачіпає вас."),
-            (Locale::Uk, false) => format!("{who} зачіпає вашу ногу."),
+        match (locale, leg) {
+            (Locale::En, None) => format!("{who} brushes against you."),
+            (Locale::En, Some(leg)) => format!("{who} brushes against your {leg}."),
+            (Locale::Uk, None) => format!("{who} зачіпає вас."),
+            (Locale::Uk, Some(_)) => format!("{who} зачіпає вашу ногу."),
         }
     }
 

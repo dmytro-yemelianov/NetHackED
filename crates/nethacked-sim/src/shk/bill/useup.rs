@@ -24,10 +24,12 @@ impl SimulationWorld {
 
     /// C `obfree(obj, merge)`: `obj` is gone, into `merge` if it merged:
     /// `merge` takes its place on the bill, or its dearer `o_id`.
-    // not modelled: o_unleash and next_boulder, whose state the engine
-    // keeps elsewhere or not at all (M7)
+    // C's `next_boulder` is an argument here (`moverock`), never on the object
     // C: shk.c obfree
     pub(crate) fn obfree_into(&mut self, obj: ItemId, merge: Option<ItemId>) {
+        if self.leash_in_use(obj) {
+            self.o_unleash(obj);
+        }
         match self.arena.items[obj].class {
             ItemClass::Food => self.food_disappears(obj),
             ItemClass::Spellbook => self.book_disappears(obj),
@@ -52,12 +54,7 @@ impl SimulationWorld {
             let Some(merge) = merge else {
                 self.bill_mut(shkp, bp).useup = true;
                 self.arena.items[obj].obj.unpaid = false; // only for doinvbill
-                                                          // a used up glob gets back its original weight
-                if is_pudding(self.otyp(obj)) && self.arena.items[obj].weight == 0 {
-                    if let Some(owt) = self.arena.items[obj].obj.omid {
-                        self.arena.items[obj].weight = owt;
-                    }
-                }
+                self.glob_weighs_again(obj);
                 self.add_to_billobjs(obj);
                 return;
             };
@@ -88,6 +85,16 @@ impl SimulationWorld {
         self.forget_rot_corpse_references(obj);
     }
 
+    /// A used up glob gets back its original weight.
+    // C: part of shk.c obfree
+    fn glob_weighs_again(&mut self, obj: ItemId) {
+        let glob = is_pudding(self.otyp(obj));
+        let item = &mut self.arena.items[obj];
+        if let Some(owt) = item.obj.omid.filter(|_| glob && item.weight == 0) {
+            item.weight = owt;
+        }
+    }
+
     /// C `delete_contents(obj)`: what is in `obj` is gone.
     // C: shk.c delete_contents
     pub fn delete_contents(&mut self, obj: ItemId) {
@@ -99,7 +106,8 @@ impl SimulationWorld {
 
     /// C `bill_dummy_object(otmp)`: a used-up copy of `otmp` takes its place
     /// on the bill; `otmp` itself is no charge.
-    // not modelled: the copy's share of otmp's contents (C copies cobj) (M7)
+    // not modelled: the copy's share of otmp's contents (C copies cobj): only
+    // food, tools and potions used up by one get here, none that holds (M8)
     // C: mkobj.c bill_dummy_object
     pub fn bill_dummy_object(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let mut cost = 0;

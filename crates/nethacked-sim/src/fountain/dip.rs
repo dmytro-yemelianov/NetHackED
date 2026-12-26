@@ -87,6 +87,8 @@ impl SimulationWorld {
             // Ha!  Trying to cheat her.
             say(events, Line::FreezingMist.text(self.locale));
             say(events, Line::FountainDisappears.text(self.locale));
+            // in two-weapon combat her second sword falls into the fountain,
+            // where it lasts
             self.buc_of_lit(obj, Self::curse, events);
             if self.arena.items[obj].enchantment > -6 && self.rn2(3) == 0 {
                 self.arena.items[obj].enchantment -= 1;

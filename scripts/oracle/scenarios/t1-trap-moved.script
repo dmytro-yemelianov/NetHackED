@@ -1,0 +1,27 @@
+; t1-trap-moved: she steps away and begins anew
+@turns
+@magic
+@forms
+@want begin setting
+@retry 40
+yn-default n
+setup
+identify
+set str 6
+probe
+log on
+key a
+yn a
+key h
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

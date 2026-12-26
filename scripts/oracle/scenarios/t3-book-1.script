@@ -1,0 +1,15 @@
+; t3-book-1: flipping through uncursed spellbook of healing
+@turns
+@magic
+@forms
+@want ^msg You flip through the pages of the spellbook of healing\.
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

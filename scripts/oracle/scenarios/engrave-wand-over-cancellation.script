@@ -1,7 +1,7 @@
 ; engrave-wand-over-cancellation: a wand of cancellation over an old text (rloc_engr, wipeout)
 @turns
 @magic
-@want vanish|engraving|write|bugs|fading|now
+@want \A(?=.*"otyp":423,)(?=.*^msg [^\n]*The engraving on the floor vanishes!)
 yn-default n
 setup
 probe

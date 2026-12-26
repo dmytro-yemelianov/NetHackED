@@ -342,6 +342,21 @@ hmon_hitmon_misc_obj = { rust = "SimulationWorld::hmon_hitmon_misc_obj", seen = 
 glibr = { rust = "SimulationWorld::glibr", seen = "crates/nethacked-sim/src/wear/slippery.rs glibr" }
 dry_a_towel = { rust = "SimulationWorld::dry_a_towel", seen = "crates/nethacked-sim/src/terrain/towel.rs dry_a_towel" }
 mimic_hit_msg = { rust = "SimulationWorld::mimic_hit_msg", seen = "crates/nethacked-sim/src/actions/wand/bhitm_life.rs mimic_hit_msg" }
+# From the `map:` lines of report T2
+finish_quest = { rust = "SimulationWorld::finish_quest", seen = "crates/nethacked-sim/src/throw/leader.rs finish_quest" }
+special_obj_hits_leader = { rust = "SimulationWorld::special_obj_hits_leader", seen = "crates/nethacked-sim/src/throw/leader.rs special_obj_hits_leader" }
+calc_pole_range = { rust = "SimulationWorld::calc_pole_range", seen = "crates/nethacked-sim/src/apply_reach/pole.rs calc_pole_range" }
+grapple_range = { rust = "SimulationWorld::reach_max", seen = "crates/nethacked-sim/src/apply_reach/pole.rs reach_max" }
+# From the `map:` lines of report Y3
+quest_talk = { rust = "SimulationWorld::quest_talk", seen = "crates/nethacked-sim/src/quest.rs quest_talk" }
+quest_chat = { rust = "SimulationWorld::quest_chat", seen = "crates/nethacked-sim/src/quest.rs quest_chat" }
+quest_stat_check = { rust = "SimulationWorld::quest_stat_check", seen = "crates/nethacked-sim/src/quest.rs quest_stat_check" }
+leaddead = { rust = "quest_state.killed_leader = true", seen = "crates/nethacked-sim/src/mdeath/detach.rs m_detach" }
+qt_montype = { rust = "SimulationWorld::qt_montype", seen = "crates/nethacked-sim/src/makemon/choice.rs qt_montype" }
+maybe_wail = { rust = "SimulationWorld::maybe_wail", seen = "crates/nethacked-sim/src/wail.rs maybe_wail" }
+see_monster_closeup = { rust = "SimulationWorld::see_monster_closeup", seen = "crates/nethacked-sim/src/mtravel/notice.rs see_monster_closeup" }
+tunesuffix = { rust = "tunesuffix", seen = "crates/nethacked-sim/src/overview/print.rs tunesuffix" }
+artifact_score = { rust = "SimulationWorld::artifact_points", seen = "crates/nethacked-sim/src/identify.rs artifact_points" }
 
 [call]
 # M4 object state (X1)
@@ -847,6 +862,9 @@ num_genocides = { rust = "self.num_genocides()", seen = "crates/nethacked-sim/sr
 # From the `map:` lines of report R1
 URIGHTY = { rust = "!self.lefty()", seen = "crates/nethacked-sim/src/worn/access.rs lefty" }
 ULEFTY = { rust = "self.lefty()", seen = "crates/nethacked-sim/src/worn/access.rs lefty" }
+# From the `map:` lines of report T1T3
+make_familiar = { rust = "self.make_familiar(..)", seen = "crates/nethacked-sim/src/pets/familiar.rs make_familiar" }
+pick_familiar_pm = { rust = "self.pick_familiar_pm(..)", seen = "crates/nethacked-sim/src/pets/familiar.rs pick_familiar_pm" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

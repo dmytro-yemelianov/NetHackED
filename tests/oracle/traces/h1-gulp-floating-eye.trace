@@ -1,0 +1,129 @@
+# scenario: h1-gulp-floating-eye
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/100
+# Dx: 11
+# Co: 18
+# In: 8
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: h1-gulp-floating-eye.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1020391103
+# now: 1797163200
+# script-hash: 4517caf5b72e4f5b
+# end-St: 18/100
+# end-Dx: 11
+# end-Co: 18
+# end-In: 8
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 905
+# end-moves: 10
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 99:100 100:99 146:149 148:146 149:148 166:167 167:166 168:171 169:170 170:168 171:172 172:169 173:179 174:178 175:200 176:199 177:175 178:183 179:186 180:198 181:188 182:194 183:181 184:176 185:195 186:184 187:177 188:191 189:190 190:174 191:196 192:182 194:187 195:189 196:192 197:173 198:180 199:197 200:185 201:211 202:210 203:207 204:206 205:208 206:203 207:202 208:205 209:204 210:201 211:209 297:308 298:315 299:305 300:309 301:320 302:297 303:316 304:310 305:303 306:301 307:321 308:311 309:317 310:298 311:312 312:300 313:306 314:304 315:307 316:299 317:318 318:313 320:314 321:302 323:333 324:356 325:332 326:334 327:353 328:337 329:324 330:329 331:336 332:339 333:351 334:327 335:343 336:361 337:349 338:335 339:341 340:360 341:338 342:323 343:340 344:342 345:362 346:325 347:357 348:359 349:331 350:354 351:363 352:347 353:346 354:330 355:350 356:345 357:355 358:348 359:358 360:344 361:328 362:352 363:326 366:406 367:370 368:395 369:400 370:389 371:366 372:391 373:368 374:401 375:378 376:367 377:392 378:369 379:404 380:393 381:383 382:380 383:374 384:379 385:390 386:398 387:377 389:372 390:397 391:371 392:382 393:405 394:385 395:384 397:381 398:403 399:375 400:402 401:387 402:399 403:376 404:394 405:386 406:373 410:430 411:431 412:420 413:412 414:424 415:435 416:421 417:418 418:422 419:429 420:413 421:423 422:410 423:433 424:427 425:434 426:416 427:414 428:417 429:411 430:437 431:425 432:415 433:432 434:426 435:419 436:428 437:436 446:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 34 mnum=28 species=28 cham=-1 x=11 y=5 mux=0 muy=0 mhp=400 mhpmax=400 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=35 umovement=9 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=115 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=31 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=9 dex=11 con=18 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[32,0,0,33554432]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[19,8,9,11,18,10] mamax=[19,8,9,11,18,10] amax=[118,8,9,11,18,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
+vitals 28 born=1 died=0 flags=0
+vitals 115 born=0 died=0 flags=8
+cmd key l
+rng rnd(20)=11 @hmonas uhitm.c:5571
+msg You bite the floating eye.
+rng d(2,8)=6 @damageum uhitm.c:4842
+rng d(2,70)=101 @passive uhitm.c:5888
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @hmonas uhitm.c:5773
+rng d(1,10)=1 @gulpum uhitm.c:4962
+msg You swallow the floating eye whole!
+msg You kill the floating eye!
+rng rn2(2)=0 @corpse_chance mon.c:3261
+msg You digest the floating eye.
+rng d(2,70)=108 @passive uhitm.c:5888
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=43 @moveloop_core allmain.c:360
+msg You totally digest the floating eye.
+rng rn2(1)=0 @corpse_intrinsic eat.c:1363
+rng rn2(1)=0 @should_givit eat.c:988
+msg You feel a strange mental acuity.
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=64 @moveloop_core allmain.c:360
+mongone 34
+hero moves=3 umovement=15 uhunger=905 ux0=10 uy0=5 uexp=3 props=[[2,0,0,83886080],[30,0,0,67108864],[32,0,0,33554432]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} mtimedone=898 hero_seq=25
+vitals 28 born=1 died=1 flags=0
+cmd key l
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=50 @moveloop_core allmain.c:360
+hero x=11 moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[11,5]]} mtimedone=897 hero_seq=33
+cmd key l
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=63 @moveloop_core allmain.c:360
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=17 @moveloop_core allmain.c:360
+hero x=12 moves=6 umovement=18 ux0=11 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[11,5],[12,5],[12,5]]} mtimedone=895 hero_seq=49
+cmd key l
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=31 @moveloop_core allmain.c:360
+hero x=13 moves=7 umovement=15 ux0=12 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[11,5],[12,5],[12,5],[13,5]]} mtimedone=894 hero_seq=57
+cmd key l
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=60 @moveloop_core allmain.c:360
+hero x=14 moves=8 umovement=12 ux0=13 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[11,5],[12,5],[12,5],[13,5],[14,5]]} mtimedone=893 hero_seq=65
+cmd key l
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=8 @moveloop_core allmain.c:360
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=43 @moveloop_core allmain.c:360
+hero x=15 moves=10 umovement=18 ux0=14 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[11,5],[12,5],[12,5],[13,5],[14,5],[15,5],[15,5]]} mtimedone=891 hero_seq=81

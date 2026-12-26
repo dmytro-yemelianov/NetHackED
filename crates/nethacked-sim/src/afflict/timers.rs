@@ -7,6 +7,7 @@
 //! `hero.afflictions` (`petrification`, `sliming`), as it keeps the other
 //! affliction timers. `Sick` is `u.uprops[SICK]`, with `plight.usick_type`.
 
+use nethacked_arena::MApType;
 use nethacked_data::mondata::{nolimbs, type_is_pname};
 use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::MonsterSpeciesId as M;
@@ -105,7 +106,10 @@ impl SimulationWorld {
                 // C nomul(-3), "getting stoned", You_can_move_again
                 self.nomul_wake(3, true);
                 self.moveloop.multi_reason = Some(MultiReason::GettingStoned);
-                // not modelled: heal_legs(2) of Wounded_legs (M7)
+                // "your limbs have turned to stone"; a rider's wounded legs are her steed's
+                if self.usteed().is_none() {
+                    self.heal_legs(2, events);
+                }
             }
             2 => {
                 self.hold_deafness();
@@ -124,7 +128,11 @@ impl SimulationWorld {
     pub(crate) fn slime_dialogue(&mut self, events: &mut Vec<GameEvent>) {
         let t = self.slimed_left();
         let i = t / 2;
-        // not modelled: at t 1 the hero looks like a green slime (display, M8)
+        if t == 1 {
+            // display as green slime during "You have become green slime."
+            let you = &mut self.arena.actors[self.player_id].mon;
+            you.pose(MApType::Monster, u32::from(M::GREEN_SLIME.0));
+        }
         if t % 2 != 0 && (0..5).contains(&i) {
             let what = match i {
                 // not modelled: hcolor's hallucinated colour (display RNG, M8)

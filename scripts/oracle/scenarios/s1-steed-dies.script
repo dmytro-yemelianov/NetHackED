@@ -1,0 +1,76 @@
+; s1-steed-dies: the steed is killed under her
+@turns
+@magic
+@forms
+@nowizard
+@want usteed=[1-9].*?^msg The saddled pony is killed!
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+monset pony hp 2
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,6 +1,6 @@
 ; mu-bugle: the hero improvises on uncursed bugle
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*You extract a loud noise from your bugle\.
 yn-default n
 setup
 probe

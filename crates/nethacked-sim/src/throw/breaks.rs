@@ -8,6 +8,7 @@ use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{BreakLine, Messages};
 use nethacked_types::{Coord, ItemClass};
 
+use crate::elements::{ErodeResult, ErodeType, EF_DESTROY, EF_VERBOSE};
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -79,13 +80,22 @@ impl SimulationWorld {
             )
     }
 
-    /// The breaking message. Not modelled: crackable glass armor, which
-    /// `erode_obj` cracks instead (M7).
+    /// C `is_crackable(obj)`: glass armor, which cracks before it breaks.
+    // C: objclass.h is_crackable
+    fn is_crackable(&self, obj: ItemId) -> bool {
+        let class = self.arena.items[obj].class;
+        self.damageable(class, self.otyp(obj)).crackable
+    }
+
+    /// The breaking message; for glass armor `erode_obj` has its own.
     // C: dothrow.c breakmsg
     pub(crate) fn breakmsg(&mut self, obj: ItemId, in_view: bool, events: &mut Vec<GameEvent>) {
         let Some(o) = self.weapon_obj(obj) else {
             return;
         };
+        if self.is_crackable(obj) {
+            return; // breakobj() will call erode_obj() for message
+        }
         // only the "shatters" lines name it, by Doname2 (dothrow.c:2637)
         let shatters = in_view
             && (o.class == ItemClass::Potion
@@ -112,7 +122,7 @@ impl SimulationWorld {
 
     /// Break `obj` at `at`: what breaking it does, the shop's charge for it,
     /// and the object is gone; a boulder or a statue its caller disposes of.
-    // not modelled: crackable glass armor (`erode_obj`) (M7c)
+    /// Glass armor cracks one step instead: false while it is still there.
     // C: dothrow.c breakobj
     pub(crate) fn breakobj(
         &mut self,
@@ -125,6 +135,13 @@ impl SimulationWorld {
         let Some(o) = self.weapon_obj(obj) else {
             return false;
         };
+        if self.is_crackable(obj) {
+            // if erodeproof, erode_obj() will say so
+            let name = self.armor_simple_name(obj);
+            let flags = EF_DESTROY | EF_VERBOSE;
+            return self.erode_obj(obj, Some(name), ErodeType::Crack, flags, events)
+                == ErodeResult::Destroyed;
+        }
         let potion = o.class == ItemClass::Potion;
         if potion {
             self.potion_breaks(obj, at, events);

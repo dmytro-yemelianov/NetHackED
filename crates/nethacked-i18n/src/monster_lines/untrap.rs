@@ -72,7 +72,7 @@ fn the_your(yours: bool) -> &'static str {
 }
 
 /// The parts of a body that `#untrap` speaks of, many, in the accusative.
-pub(super) fn parts_uk(parts: &str) -> &str {
+pub(crate) fn parts_uk(parts: &str) -> &str {
     match parts {
         "arms" => "руки",
         "hands" => "руки",

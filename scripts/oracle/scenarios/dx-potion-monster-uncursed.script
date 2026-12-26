@@ -1,7 +1,7 @@
 ; dx-potion-monster-uncursed: a uncursed potion of monster detection
 @turns
 @magic
-@want (?i)monster|threaten|lonely
+@want \A(?=.*"otyp":311,)(?=.*^msg [^\n]*You sense the presence of monsters\.)
 @retry 3
 yn-default n
 setup

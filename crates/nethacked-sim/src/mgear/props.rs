@@ -5,6 +5,7 @@ use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 /// C `res_to_mr(r)`: the `MR_*` bit of a resistance, 0 of any other property.
@@ -188,8 +189,10 @@ impl SimulationWorld {
             m.invis_blkd = on;
             m.minvis = !on && m.perminvis;
         }
-        // not modelled: dismount_steed of u.usteed whose saddle goes (M7);
-        // newsym, the map is drawn every step
+        if !on && self.is_usteed(mon) && self.otyp(obj) == Some(K::SADDLE) {
+            self.dismount_steed(Dismount::Fell, events);
+        }
+        // not modelled: newsym (M8): the map is drawn every step
     }
 
     /// Whether `mon` wears something else than `obj` that confers `which`.

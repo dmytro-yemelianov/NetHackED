@@ -5,6 +5,7 @@ mod boulder;
 mod bury;
 mod cave;
 pub(crate) mod check;
+mod chew;
 mod deliver;
 mod flow;
 mod grave;

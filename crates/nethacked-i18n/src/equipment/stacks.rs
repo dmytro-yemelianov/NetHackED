@@ -20,9 +20,29 @@ pub enum Fixture {
     Stairs,
 }
 
+/// Where the thing lies that she may not be able to lift (pickup.c
+/// `carry_count`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LiftFrom<'a> {
+    Here,
+    /// She takes it by something else than her hands (`telekinesis`).
+    Afar,
+    Bag(&'a str),
+}
+
+impl LiftFrom<'_> {
+    fn verb(self) -> &'static str {
+        match self {
+            LiftFrom::Here => "lift",
+            LiftFrom::Afar => "acquire",
+            LiftFrom::Bag(_) => "carry",
+        }
+    }
+}
+
 impl Messages {
     /// C `pickup_checks` (hack.c:3830-3843) where no object lies.
-    // not modelled: hliquid, a hallucinating hero's liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's liquid (M8)
     pub fn stays_where_it_is(what: Fixture, locale: Locale) -> &'static str {
         let (en, uk) = match what {
             Fixture::Throne { looted: false } => {
@@ -94,22 +114,31 @@ impl Messages {
     }
 
     /// C `carry_count` (pickup.c:1679): "You can only lift some of the 300
-    /// daggers lying here.", or "carry" out of the container `from`; `one`
-    /// when it is one of them.
-    pub fn can_only_lift(one: bool, what: &str, from: Option<&str>, locale: Locale) -> String {
+    /// daggers lying here.", or "carry" out of a container, or "acquire" from
+    /// afar; `one` when it is one of them.
+    pub fn can_only_lift(one: bool, what: &str, from: LiftFrom, locale: Locale) -> String {
         match (locale, from) {
             (Locale::En, _) => {
                 let some = if one { "one" } else { "some" };
                 match from {
-                    Some(bag) => format!("You can only carry {some} of the {what} in {bag}."),
-                    None => format!("You can only lift {some} of the {what} lying here."),
+                    LiftFrom::Bag(bag) => {
+                        format!("You can only carry {some} of the {what} in {bag}.")
+                    }
+                    _ => {
+                        let verb = from.verb();
+                        format!("You can only {verb} {some} of the {what} lying here.")
+                    }
                 }
             }
-            (Locale::Uk, Some(bag)) => {
+            (Locale::Uk, LiftFrom::Bag(bag)) => {
                 let some = if one { "одне" } else { "частину" };
                 format!("Всередині ({bag}) є {what}, але ви можете понести лише {some}.")
             }
-            (Locale::Uk, None) => {
+            (Locale::Uk, LiftFrom::Afar) => {
+                let some = if one { "одне" } else { "частину" };
+                format!("Тут є {what}, але ви можете здобути лише {some}.")
+            }
+            (Locale::Uk, LiftFrom::Here) => {
                 let some = if one { "одне" } else { "частину" };
                 format!("Тут є {what}, але ви можете підняти лише {some}.")
             }
@@ -122,12 +151,15 @@ impl Messages {
     pub fn cannot_lift(
         what: &str,
         plural: bool,
-        from: Option<&str>,
+        from: LiftFrom,
         empty_handed: bool,
         locale: Locale,
     ) -> String {
         if locale == Locale::Uk {
-            let place = from.map_or("Тут".into(), |bag| format!("Всередині ({bag})"));
+            let place = match from {
+                LiftFrom::Bag(bag) => format!("Всередині ({bag})"),
+                _ => "Тут".into(),
+            };
             let why = match (empty_handed, plural) {
                 (false, _) => "ви більше нічого не подужаєте",
                 (true, false) => "це для вас заважко",
@@ -135,8 +167,11 @@ impl Messages {
             };
             return format!("{place} є {what}, але {why}.");
         }
-        let place = from.map_or("here".into(), |bag| format!("in {bag}"));
-        let verb = if from.is_some() { "carry" } else { "lift" };
+        let place = match from {
+            LiftFrom::Bag(bag) => format!("in {bag}"),
+            _ => "here".into(),
+        };
+        let verb = from.verb();
         let why = match (empty_handed, plural) {
             (false, _) => format!("you cannot {verb} any more"),
             (true, false) => format!("it is too heavy for you to {verb}"),
@@ -168,19 +203,20 @@ impl Messages {
         }
     }
 
-    /// C `lift_object` (pickup.c:1714), for a boulder in Sokoban, with a
-    /// humanoid's `body_part(HAND)`.
-    pub fn cannot_get_hands_around(what: &str, locale: Locale) -> String {
+    /// C `lift_object`, for a boulder in Sokoban, with `body_part(HAND)`.
+    pub fn cannot_get_hands_around(hand: &str, what: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("You cannot get your hand around this {what}."),
+            Locale::En => format!("You cannot get your {hand} around this {what}."),
             Locale::Uk => format!("Ви не можете обхопити це рукою: {what}."),
         }
     }
 
     /// C `pickup_object` (pickup.c:1854): the scroll of scare monster picked up
-    /// once too often.
-    pub fn scroll_turns_to_dust(quan: u32, locale: Locale) -> &'static str {
+    /// once too often, or raised with a whip (`telekinesis`).
+    pub fn scroll_turns_to_dust(quan: u32, telekinesis: bool, locale: Locale) -> &'static str {
         match (locale, quan) {
+            (Locale::En, 1) if telekinesis => "The scroll turns to dust as you raise it up.",
+            (Locale::En, _) if telekinesis => "The scrolls turn to dust as you raise them up.",
             (Locale::En, 1) => "The scroll turns to dust as you pick it up.",
             (Locale::En, _) => "The scrolls turn to dust as you pick them up.",
             (Locale::Uk, 1) => "Сувій розсипається на порох, щойно ви його піднімаєте.",

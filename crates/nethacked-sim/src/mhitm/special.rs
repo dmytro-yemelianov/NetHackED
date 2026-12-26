@@ -87,7 +87,9 @@ impl SimulationWorld {
             }
             return made(false);
         }
-        // not modelled: the hero's steed as the defender (u.usteed, M7)
+        if self.is_usteed(mdef) {
+            return made(false);
+        }
         if self.distmin_mm(magr, mdef) > 1 {
             return Slot::Skip;
         }

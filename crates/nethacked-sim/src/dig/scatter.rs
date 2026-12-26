@@ -91,7 +91,7 @@ impl SimulationWorld {
             }
         }
         let total = self.scattered_land(chain, at, shkp, events);
-        // not modelled: `hideunder` of a hero in the form of a hider (M7)
+        self.hidden_hero_at(at, events);
         if let Some(mtmp) = self.m_at(at) {
             self.arena.actors[mtmp].mon.mtrapped = false;
         }
@@ -140,8 +140,6 @@ impl SimulationWorld {
     }
 
     /// `scatter`: a boulder or a statue becomes the rocks on `at`.
-    // not modelled: break_statue's guilt of an archeologist about a historic
-    // statue (M7)
     // C: explode.c scatter
     fn stone_falls_apart(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
         let boulder = self.otyp(obj) == Some(K::BOULDER);
@@ -156,15 +154,11 @@ impl SimulationWorld {
         } else if let Some(hears) = self.you_hear() {
             say(events, &Messages::hears_stone(hears, boulder, self.locale));
         }
-        if !boulder {
-            // zap.c break_statue: drop any objects contained inside the statue
-            for item in self.arena.items_in_container(obj) {
-                self.obj_extract_self(item);
-                self.place_object_with(item, at, events);
-            }
-            self.arena.items[obj].enchantment = 0;
+        if boulder {
+            self.fracture_rock(obj, events);
+        } else {
+            self.break_statue(obj, at, events);
         }
-        self.fracture_rock(obj);
         self.place_object_with(obj, at, events);
         if let Some(other) = self.sobj_here(K::BOULDER, at).filter(|_| boulder) {
             // another boulder here, restack it to the top

@@ -1,7 +1,7 @@
 ; spell-learn-novel: a novel (study_book: SPE_NOVEL)
 @turns
 @magic
-@want .
+@want @noveltitle do_name\.c:1633
 @role Wizard
 yn-default n
 setup

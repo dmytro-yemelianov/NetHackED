@@ -1,0 +1,18 @@
+; s1-saddle-demon: an amorous demon
+@turns
+@magic
+@forms
+@nowizard
+@want Shame on you
+@retry 10
+yn-default n
+setup
+identify
+monset amorous_demon tame 1
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

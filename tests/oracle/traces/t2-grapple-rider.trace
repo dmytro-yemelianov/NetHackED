@@ -1,0 +1,111 @@
+# scenario: t2-grapple-rider
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 18
+# In: 8
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: t2-grapple-rider.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1819508337
+# now: 1797163200
+# script-hash: 97af4b9d5a763716
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 99:100 100:99 146:147 147:148 148:146 160:162 162:160 166:170 167:172 168:169 169:171 170:166 171:168 172:167 174:198 175:177 176:189 177:174 178:200 179:182 180:197 181:188 182:176 183:192 184:195 185:175 186:185 187:183 188:191 189:187 190:199 191:179 192:194 193:184 194:181 195:196 196:186 197:193 198:190 199:180 200:178 201:202 202:206 203:201 204:209 205:207 206:210 207:208 208:203 209:211 210:204 211:205 297:321 298:315 299:302 300:307 301:311 302:297 303:304 304:312 305:318 307:320 308:303 309:305 310:319 311:308 312:300 313:301 314:317 315:314 316:298 317:309 318:310 319:316 320:299 321:313 323:354 324:362 325:342 326:329 327:335 328:360 329:341 330:357 331:344 332:347 333:346 334:325 335:350 336:363 337:345 338:348 339:330 340:337 341:332 342:326 343:338 344:343 345:340 346:356 347:327 348:359 349:336 350:324 351:358 352:331 353:328 354:334 355:353 356:349 357:352 358:355 359:323 360:361 361:333 362:339 363:351 366:393 367:369 368:375 369:371 370:374 371:404 372:366 373:372 374:386 375:401 376:395 377:400 378:379 379:367 380:397 381:380 383:394 384:368 385:406 386:403 387:388 388:373 389:398 390:399 391:392 392:389 393:377 394:396 395:385 396:391 397:370 398:378 399:381 400:383 401:405 402:376 403:402 404:390 405:387 406:384 410:421 411:414 412:434 413:416 414:417 415:430 416:431 417:424 418:415 419:432 421:423 423:413 424:425 425:433 426:427 427:412 428:419 429:435 430:426 431:411 432:436 433:428 434:429 435:418 436:410 446:443 448:443 457:440 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor 39
+level regions n=0 list=[]
+level timers n=1 list=[{"kind":3,"func":2,"when":8,"o_id":39}]
+sq 12 5 typ=25 flags=0 lit=1 pile=[{"o_id":39,"otyp":265,"quan":1,"spe":0,"corpsenm":311,"owt":1450,"known":1,"age":1,"timed":1,"timers":[[2,8]]}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=42 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=12 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=9 dex=11 con=18 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[19,8,9,11,18,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":40,"otyp":260,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+cmd key w
+ask What do you want to wield? [- a or ?*]
+cmd yn a
+msg a - a +0 grappling hook (weapon in right hand).
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=51 @moveloop_core allmain.c:360
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} hero_seq=17 pack=[{"o_id":40,"otyp":260,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+msg Where do you want to hit?
+menu Tip: Farlooking or selecting a map location
+menu
+menu You are now in a "farlook" mode - the movement keys move the cursor,
+menu not your character.  Game time does not advance.  This mode is used
+menu to look around the map, or to select a location on it.
+menu
+menu When in this mode, you can press ESC to return to normal game mode,
+menu and pressing ? will show the key help.
+msg (For instructions type a '?')
+msg Move cursor to the spot to hit:
+cmd key l
+msg floor of a room
+cmd key l
+msg Death's corpse
+cmd key .
+rng rn2(5)=1 @use_grapple apply.c:3776
+rng rn2(2)=1 @use_grapple apply.c:3809
+msg You snag an object from the floor!
+msg At your touch, the corpse suddenly moves...
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(8,8)=41 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(7)=6 @select_newcham_form mon.c:5180
+rng rn2(3)=2 @select_newcham_form mon.c:5182
+rng rn2(13)=7 @tt_doppel topten.c:1446
+rng rnd(10)=10 @get_rnd_toptenentry topten.c:1395
+rng rn2(13)=3 @tt_doppel topten.c:1450
+rng rn2(10)=4 @mgender_from_permonst mon.c:5282
+rng d(9,8)=33 @newmonhp makemon.c:1042
+rng rn2(10)=2 @mgender_from_permonst mon.c:5282
+rng d(10,8)=43 @newmonhp makemon.c:1024
+msg Death rises from the dead in a whirl of spectral skulls!
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(6)=5 @decide_to_shapeshift mon.c:4894
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=50 @moveloop_core allmain.c:360
+sq 12 5 pile=[]
+level timers n=0 list=[]
+mon 42 mnum=311 species=311 cham=270 x=12 y=5 mux=0 muy=0 mhp=43 mhpmax=43 m_lev=29 movement=12 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mrevived=1 meverseen=1 misc_worn_check=536870912
+hero moves=3 ident=43 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} hero_seq=25
+vitals 270 born=1 died=0 flags=0

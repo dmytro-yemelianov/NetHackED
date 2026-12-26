@@ -1,7 +1,7 @@
 ; wand-self-make-invisible: a wand of make invisible zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":418,)(?=.*^msg [^\n]*Gee!  All of a sudden, you can't see yourself\.).*?^ask In what direction\?\ncmd yn \.
 @runs 2
 yn-default n
 setup

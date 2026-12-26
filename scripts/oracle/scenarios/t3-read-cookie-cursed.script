@@ -1,0 +1,15 @@
+; t3-read-cookie-cursed: a cursed cookie
+@turns
+@magic
+@forms
+@want break up the cookie
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+log off
+probe

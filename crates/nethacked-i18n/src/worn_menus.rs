@@ -4,6 +4,7 @@
 
 use nethacked_types::{ItemClass, Locale};
 
+use crate::monster_lines::parts_uk;
 use crate::objnam::ObjView;
 use crate::Messages;
 
@@ -112,12 +113,13 @@ impl Messages {
 
     /// The in-use menu's line for empty hands (invent.c:3314): "%s %s (no
     /// weapon)" with "gloved" or "bare" and `makeplural(body_part(HAND))`.
-    pub fn no_weapon_hands(gloves: bool, locale: Locale) -> &'static str {
+    pub fn no_weapon_hands(gloves: bool, hands: &str, locale: Locale) -> String {
         match (locale, gloves) {
-            (Locale::En, true) => "gloved hands (no weapon)",
-            (Locale::En, false) => "bare hands (no weapon)",
-            (Locale::Uk, true) => "руки в рукавицях (без зброї)",
-            (Locale::Uk, false) => "голі руки (без зброї)",
+            (Locale::En, true) => format!("gloved {hands} (no weapon)"),
+            (Locale::En, false) => format!("bare {hands} (no weapon)"),
+            (Locale::Uk, true) => "руки в рукавицях (без зброї)".into(),
+            (Locale::Uk, false) if hands == "hands" => "голі руки (без зброї)".into(),
+            (Locale::Uk, false) => format!("голі {} (без зброї)", parts_uk(hands)),
         }
     }
 

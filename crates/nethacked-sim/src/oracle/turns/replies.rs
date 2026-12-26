@@ -201,9 +201,6 @@ fn loot_reply<'a>(
     world: &SimulationWorld,
     answers: &mut impl Iterator<Item = &'a String>,
 ) -> Reply {
-    if !q.is_menu() {
-        return yes_no_quit(answers).unwrap_or(Reply::Quit);
-    }
     let mut picked = || answers.next().and_then(|a| a.strip_prefix("pick "));
     let mut rows: Vec<usize> = (0..q.rows.len()).collect();
     let mut letters: Vec<char> = q.rows.iter().map(|r| r.letter).collect();
@@ -262,4 +259,25 @@ fn yes_no_quit<'a>(answers: &mut impl Iterator<Item = &'a String>) -> Option<Rep
         Some("yn n") => Reply::No,
         _ => Reply::Quit,
     })
+}
+
+/// C's line without what its debug mode adds (the kit's C has it, the engine has not):
+/// priest.c:649's " (base %ld)" and insight.c:3284's " (%d; hungry %ld; apport %d)". And
+/// eat.c:2184's line of an apple on macOS where the engine says UNIX's "Core dumped.".
+pub(super) fn without_debug(msg: &str) -> String {
+    if msg == "Delicious!  Must be a Macintosh!" {
+        return "Core dumped.".into();
+    }
+    if let Some((who, rest)) = msg.split_once(", tame (") {
+        if let Some((_, rest)) = rest
+            .split_once(')')
+            .filter(|_| who.starts_with("Status of "))
+        {
+            return format!("{who}, tame{rest}");
+        }
+    }
+    match msg.split_once(" (base ") {
+        Some((line, _)) if msg.ends_with(").") => format!("{line}."),
+        _ => msg.to_string(),
+    }
 }

@@ -2,8 +2,8 @@
 //! `do_attack`'s safe monster, hack.c `domove_swap_with_pet`).
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::{bigmonst, is_longworm, verysmall};
-use nethacked_data::{ItemKindId as K, MonsterSound, MonsterSpeciesId as M};
+use nethacked_data::mondata::{bigmonst, is_longworm, passes_walls, verysmall};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_i18n::monnam::swapped_nam;
 use nethacked_i18n::{Messages, Stop};
@@ -25,7 +25,6 @@ impl SimulationWorld {
     /// step in seven she stops (a shopkeeper she sees is paid instead) and a
     /// pet flees `rnd(6)`; a frozen or sleeping one "doesn't seem to move!";
     /// else she goes on. Whether she stopped, which takes the time.
-    // not modelled: the hero in a wall (M7)
     // C: uhitm.c do_attack
     pub(crate) fn bump_safemon(
         &mut self,
@@ -36,7 +35,10 @@ impl SimulationWorld {
         // C's foo: a pet with a tail does not change places
         let tail =
             self.mdat(mon).is_some_and(is_longworm) && self.arena.actors[mon].mon.wormno != 0;
-        let stop = self.punished() || self.rn2(7) == 0 || tail;
+        // she stands in a wall, where it cannot follow
+        let walled = self.level.get_tile(self.hero_coord()).is_obstructed()
+            && !self.mdat(mon).is_some_and(passes_walls);
+        let stop = self.punished() || self.rn2(7) == 0 || tail || walled;
         if stop || self.in_tended_shop(to) {
             if !self.move_ctx.travel
                 && self.move_ctx.run == 0
@@ -126,6 +128,7 @@ impl SimulationWorld {
         }
         self.arena.actors[mon].mon.mtrapped = false;
         events.extend(self.swap_hero_with(mon, from, to));
+        self.exercise_steed(events);
         let peaceful = self.arena.actors[mon].is_peaceful || tame(&self.arena.actors[mon]);
         let who = swapped_nam(&self.monster_view(mon), peaceful, self.locale);
         let line = if peaceful {
@@ -204,11 +207,7 @@ impl SimulationWorld {
     // C: monst.h mundisplaceable
     fn mundisplaceable(&self, mon: ActorId, ptr: &nethacked_data::ruleset::MonsterDef) -> bool {
         let m = &self.arena.actors[mon].mon;
-        m.ispriest
-            || m.isshk
-            || m.isgd
-            || ptr.id == Some(M::ORACLE)
-            || ptr.msound == MonsterSound::Leader
+        m.ispriest || m.isshk || m.isgd || ptr.id == Some(M::ORACLE) || self.is_quest_leader(m.m_id)
     }
 
     /// What the square does to the monster that was put there: water and

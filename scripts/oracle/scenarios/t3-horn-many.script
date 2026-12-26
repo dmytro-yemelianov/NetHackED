@@ -1,0 +1,21 @@
+; t3-horn-many: many troubles at once, shuffled
+@turns
+@magic
+@forms
+@want @use_unicorn_horn
+@retry 10
+yn-default n
+setup
+identify
+set sick 50
+set blind 100
+set confused 100
+set stunned 100
+set hallu 100
+set deaf 100
+probe
+log on
+key a
+yn a
+log off
+probe

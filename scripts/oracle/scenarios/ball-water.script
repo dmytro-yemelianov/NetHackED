@@ -2,7 +2,7 @@
 @turns
 @magic
 @nowizard
-@want water
+@want \A(?=.*^msg [^\n]*You are being punished)(?=.*^msg [^\n]*You fall into the moat!)
 yn-default n
 setup
 identify

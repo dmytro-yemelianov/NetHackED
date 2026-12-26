@@ -79,7 +79,26 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # `hitval` and `dmgval` read their Target's `hates_blessings`, which `weapon_target` fills (weapon.c:164, 327);
 # an engraving is a part of the ground she remembers, which `map_background`'s port records (display.c:461);
 # `flashburn` says the words of `doengrave`'s flash and blinds her as it does (engrave.c:1248, zap.c)
-NO_CALL = {("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "dospellmenu"),
+# the filter of `use_stone`'s question is the agent crate's, in `filters.rs` (apply.c, invent.c)
+# `jims_patient` tells a person from an it as `pronoun_gender` does; `simpleonames` serves a named fruit only, which the
+# engine has not; inside a swallower `loot_mon` and `dopickup` are one step, as no swallower bears a saddle; the
+# purse is a number, never quivered; `trapname` is handed over as a function; C says "impossible" of a leashed
+# monster that is caught up and of a steed that `keepdogs` leaves behind
+# `use_whip` queues itself again by `canned_rub`, where C puts `doapply` in the command queue
+# the question of `use_grease` takes `grease_ok` as a field of its `getobj` table; `set_trap` is run as an occupation
+# (`Occupation`), where C hands over its address; `unsplitobj` finds no stack for a lump that `freeinv` took out, and
+# does nothing (mkobj.c); an item's weight is computed when it is read, `hornoplenty` has no `owt` to set
+# `gulpum` puts the lights out by `gulp_snuffs_lights` and names `Finish_digestion` as an `AfterNmv`; the breath and
+# the spit go on from the direction's answer (`dobreathe_aimed`, `dospit_aimed`); `dogaze` asks between two monsters,
+# and its blow is five calls deep (`fiery_gaze`, `gazed_back`); the words of `tiphat` take the gender from the view
+NO_CALL = {("gulpum", "snuff_lit"), ("gulpum", "Finish_digestion"), ("domonability", "dospit"),
+           ("dobreathe", "ubreatheu"), ("dobreathe", "ubuzz"), ("dogaze", "destroy_items"),
+           ("dogaze", "ignite_items"), ("dogaze", "killed"), ("dogaze", "done"), ("tiphat", "pronoun_gender"),
+           ("use_stone", "any_obj_ok"), ("use_grease", "grease_ok"), ("use_trap", "set_trap"), ("doapply", "set_trap"),
+           ("use_royal_jelly", "unsplitobj"), ("hornoplenty", "weight"), ("use_whip", "doapply"),
+           ("its_dead", "pronoun_gender"), ("use_stethoscope", "simpleonames"), ("loot_mon", "pickup"),
+           ("dopickup", "loot_mon"), ("reverse_loot", "remove_worn_item"), ("mount_steed", "trapname"),
+           ("mon_catchup_elapsed_time", "m_unleash"), ("keepdogs", "dismount_steed"), ("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "dospellmenu"),
            ("dodip", "dip_hands_ok"), ("hold_potion", "near_capacity"), ("dig", "altar_wrath"),
            ("hitval", "mon_hates_blessings"), ("dmgval", "mon_hates_blessings"),
            ("map_location", "engr_at"), ("doengrave", "make_blinded"),
@@ -550,7 +569,7 @@ def card_meta(plan):
     return out
 
 
-MILESTONES_AHEAD = ("M7b", "M7c", "M7", "M8")  # the milestones not shipped, in order
+MILESTONES_AHEAD = ("M7c", "M7", "M8")  # the milestones not shipped, in order
 # A marker of before M7 was cut in three says only `M7`: it stands for the last part, and it excuses
 # no call of a function a card of the plan ports (`excuses`).
 WHOLE = {"M7": "M7c"}
@@ -1235,7 +1254,7 @@ def main(argv=None):
     if a.owners:
         roots = set().union(*t.plan_tree().values()) if t.card_ports else set()
         clo = t.closure(roots)
-        bad = sorted(g for g in clo if t.owner(g) is None)
+        bad = sorted(g for g in clo if t.owner(g) is None and (clo[g][1][1], g[1]) not in NO_CALL)
         for g in bad:
             d, par, how = clo[g]
             print(f"no owner: {g[0]} {g[1]} (depth {d}, from {par[1]}, {how})")

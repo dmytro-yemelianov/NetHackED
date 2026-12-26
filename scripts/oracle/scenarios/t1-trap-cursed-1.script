@@ -1,0 +1,31 @@
+; t1-trap-cursed-1: a cursed trap may go off
+@turns
+@magic
+@forms
+@want finish arming
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

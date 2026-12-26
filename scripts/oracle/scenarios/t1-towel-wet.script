@@ -1,0 +1,16 @@
+; t1-towel-wet: a wet towel wipes and dries
+@turns
+@magic
+@forms
+@want \A(?=.*"otyp":234,"quan":1,"spe":[3-5],)(?=.*^msg You wipe off your hands\.)
+@retry 10
+yn-default n
+setup
+identify
+set glib 30
+probe
+log on
+key a
+yn a
+log off
+probe

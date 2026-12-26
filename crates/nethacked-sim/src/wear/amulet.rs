@@ -101,12 +101,11 @@ impl SimulationWorld {
     /// `Amulet_on`'s amulet of change: the hero's sex flips, then the
     /// amulet crumbles.
     fn amulet_of_change(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: poly_gender's neuter and non-humanoid forms (M7)
-        let orig_sex = self.flags_female();
+        let orig_sex = self.poly_gender();
         if !self.unchanging() {
             self.change_sex(events);
         }
-        let new_sex = self.flags_female();
+        let new_sex = self.poly_gender();
         if new_sex != orig_sex {
             self.makeknown(ItemKindId::AMULET_OF_CHANGE);
         }
@@ -114,13 +113,16 @@ impl SimulationWorld {
         let loc = self.locale;
         if new_sex != orig_sex {
             // not modelled: newsym and disp.botl (the frontends draw each step)
-            say(events, Messages::suddenly_very(new_sex, loc));
+            say(events, Messages::suddenly_very(self.flags_female(), loc));
         } else {
+            // a form of one sex: only her own sex changed
             say(events, Messages::not_like_yourself(loc));
-            self.trycall(amul);
         }
         // not modelled: livelog_newform (M8)
         say(events, Messages::amulet_disintegrates(loc));
+        if new_sex == orig_sex {
+            self.trycall(amul);
+        }
         self.setnotworn_said(amul, events);
         self.arena.destroy_item(amul);
     }

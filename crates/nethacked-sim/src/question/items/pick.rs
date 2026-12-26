@@ -48,6 +48,7 @@ pub(crate) const FLOOR_EAT: Getobj = Getobj {
     word: "eat",
     ok: SimulationWorld::eat_ok,
     gold: GetobjOk::Exclude,
+    hands: GetobjOk::Exclude,
     allowcnt: false,
 };
 
@@ -56,6 +57,7 @@ pub(crate) const FLOOR_TIN: Getobj = Getobj {
     word: "tin",
     ok: SimulationWorld::tin_ok,
     gold: GetobjOk::Exclude,
+    hands: GetobjOk::Exclude,
     allowcnt: false,
 };
 
@@ -64,6 +66,7 @@ pub(crate) const OPEN_TIN: Getobj = Getobj {
     word: "open",
     ok: SimulationWorld::tinopen_ok,
     gold: GetobjOk::Exclude,
+    hands: GetobjOk::Exclude,
     allowcnt: false,
 };
 
@@ -72,5 +75,6 @@ pub(crate) const DESTROY_ARMOR: Getobj = Getobj {
     word: "destroy",
     ok: SimulationWorld::any_worn_armor_ok,
     gold: GetobjOk::Exclude,
+    hands: GetobjOk::Exclude,
     allowcnt: false,
 };

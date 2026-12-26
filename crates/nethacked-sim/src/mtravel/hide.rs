@@ -62,25 +62,49 @@ impl SimulationWorld {
     /// C `maybe_unhide_at(x, y)` (mon.c:4698): a hider at `c` shows itself
     /// when nothing it can hide under lies there any more, or it is trapped,
     /// and an eel out of water.
-    // not modelled: the hero who hides (M7)
     // C: mon.c maybe_unhide_at
     pub fn maybe_unhide_at(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
-        let Some(mon) = self.mon_at(c) else {
+        let found = self.mon_at(c);
+        let Some(mon) = found.or_else(|| (c == self.hero_coord()).then_some(self.player_id)) else {
             return;
         };
-        let m = &self.arena.actors[mon];
-        if !m.mon.mundetected {
+        let (undetected, trapped) = match mon == self.player_id {
+            true => (self.plight.uundetected, self.plight.utrap != 0),
+            false => {
+                let m = &self.arena.actors[mon].mon;
+                (m.mundetected, m.mtrapped)
+            }
+        };
+        if !undetected {
             return;
         }
+        let mdat = match mon == self.player_id {
+            true => self.youmonst_data(),
+            false => self.mdat(mon),
+        };
         let top = self.arena.items_at_floor(c).first().copied();
-        let under = self.mdat(mon).is_some_and(hides_under)
-            && (top.is_none()
-                || m.mon.mtrapped
-                || !top.is_some_and(|o| self.can_hide_under_obj(o)));
-        let eel =
-            self.mdat(mon).is_some_and(|d| d.glyph == ';') && !self.level.get_tile(c).is_pool();
+        let under = mdat.is_some_and(hides_under)
+            && (top.is_none() || trapped || !top.is_some_and(|o| self.can_hide_under_obj(o)));
+        let eel = mdat.is_some_and(|d| d.glyph == ';') && !self.level.get_tile(c).is_pool();
         if under || eel {
             self.hideunder(mon, events);
+        }
+    }
+
+    /// `if (u_at(x, y) && u.uundetected && hides_under(gy.youmonst.data))
+    /// (void) hideunder(&gy.youmonst);`: what she hid under may be gone.
+    // C: part of dig.c rot_corpse, explode.c scatter, invent.c useupf
+    pub(crate) fn hidden_hero_at(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        if at == self.hero_coord() && self.plight.uundetected {
+            self.hides_under_what_is_left(events);
+        }
+    }
+
+    /// `if (hides_under(gy.youmonst.data)) (void) hideunder(&gy.youmonst);`
+    // C: part of pickup.c pickup
+    pub(crate) fn hides_under_what_is_left(&mut self, events: &mut Vec<GameEvent>) {
+        if self.youmonst_data().is_some_and(hides_under) {
+            self.hideunder(self.player_id, events);
         }
     }
 

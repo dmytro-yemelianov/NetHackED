@@ -1,7 +1,7 @@
 ; spell-clairvoyance-skilled: Skilled clairvoyance also shows monsters (do_vicinity_map: blessed)
 @turns
 @magic
-@want .
+@want \A(?=.*^menu clairvoyance )(?=.*\[30,4,4,).*?^cmd pick a\n
 @role Wizard
 yn-default n
 setup

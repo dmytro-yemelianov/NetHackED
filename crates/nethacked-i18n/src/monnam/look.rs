@@ -41,6 +41,8 @@ pub enum Still {
 pub enum Hidden {
     /// The furniture or object it plays, with its article.
     Mimicking(String),
+    /// The monster it plays, with its article (C `MHID_ALTMON`).
+    Masquerading(String),
     Hiding,
     /// Under the object the map remembers there, with its article;
     /// `None`: "something".
@@ -218,10 +220,12 @@ fn still_text(still: Still, locale: Locale) -> &'static str {
 }
 
 /// C `mhidden_description` with `MHID_PREFIX | MHID_ARTICLE` (pager.c:204-260).
-fn hidden_text(hidden: &Hidden, locale: Locale) -> String {
+pub(crate) fn hidden_text(hidden: &Hidden, locale: Locale) -> String {
     match (locale, hidden) {
         (Locale::En, Hidden::Mimicking(what)) => format!(", mimicking {what}"),
         (Locale::Uk, Hidden::Mimicking(what)) => format!(", прикидається: {what}"),
+        (Locale::En, Hidden::Masquerading(what)) => format!(", masquerading as {what}"),
+        (Locale::Uk, Hidden::Masquerading(what)) => format!(", удає: {what}"),
         (_, Hidden::Hiding) => pick(locale, ", hiding", ", ховається").into(),
         (Locale::En, Hidden::Under(what)) => {
             format!(", hiding under {}", what.as_deref().unwrap_or("something"))

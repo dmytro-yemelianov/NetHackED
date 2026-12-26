@@ -4,7 +4,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_dungeon::room::MAXNROFROOMS;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, Tile, TrapType};
 use serde::{Deserialize, Serialize};
 
 /// C's `u.urooms` family (you.h:384-390), `u.uinvault` (you.h:490) and the travel goal
@@ -93,12 +93,27 @@ pub struct MoveContext {
     /// `iflags.in_lava_effects`, while `safe_teleds` takes her out of the lava.
     #[serde(skip)]
     pub in_lava_effects: bool,
+    /// The statics of `spoteffects`, while it works on a square.
+    #[serde(skip)]
+    pub spot: Option<SpotGuard>,
     /// C's `u.umoved` where it is no step's own: she pulls at the lava that
     /// holds her (hack.c:1629) or falls into the trap she disarms
     /// (trap.c:5410); and of a step whose energy waits in a question it came
     /// to (a trap that asks where to go), until the answer pays that energy.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub umoved: bool,
+}
+
+/// C's statics of `spoteffects`, which keep it from the hero's square a second
+/// time while it works on it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpotGuard {
+    /// `spotloc`.
+    pub at: Coord,
+    /// `spotterrain`.
+    pub terrain: std::mem::Discriminant<Tile>,
+    /// `spottrap` and `spottraptyp`, while the trap springs.
+    pub trap: Option<TrapType>,
 }
 
 impl MoveContext {

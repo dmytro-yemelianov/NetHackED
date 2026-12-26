@@ -1,7 +1,7 @@
 ; spell-chain-alone: chain lightning with nothing near (cast_chain_lightning)
 @turns
 @magic
-@want .
+@want \A(?=.*^menu chain lightning )(?!.*^msg ).*?^cmd pick a\n
 @role Wizard
 yn-default n
 setup

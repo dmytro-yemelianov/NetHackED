@@ -383,24 +383,6 @@ impl Messages {
         }
     }
 
-    /// C `toss_up` (dothrow.c:1338, 1387, 1396, 1416).
-    pub fn toss_up_head(line: TossUpHead<'_>, locale: Locale) -> String {
-        match (locale, line) {
-            (Locale::En, TossUpHead::DoesntHurt) => "It doesn't hurt.".into(),
-            (Locale::En, TossUpHead::HardHelmet) => {
-                "Fortunately, you are wearing a hard helmet.".into()
-            }
-            (Locale::En, TossUpHead::NoProtect(helm)) => {
-                format!("Your {helm} does not protect you.")
-            }
-            (Locale::En, TossUpHead::SilverSears) => "The silver sears you!".into(),
-            (Locale::Uk, TossUpHead::DoesntHurt) => "Не боляче.".into(),
-            (Locale::Uk, TossUpHead::HardHelmet) => "На щастя, на вас твердий шолом.".into(),
-            (Locale::Uk, TossUpHead::NoProtect(helm)) => format!("{helm} вас не захищає."),
-            (Locale::Uk, TossUpHead::SilverSears) => "Срібло обпікає вас!".into(),
-        }
-    }
-
     /// C `breakmsg` (dothrow.c:2635-2650).
     pub fn breakmsg(line: BreakLine<'_>, locale: Locale) -> String {
         match (locale, line) {
@@ -434,15 +416,6 @@ impl Messages {
             Locale::Uk => "Ви відчуваєте дивний запах...",
         }
     }
-}
-
-/// A line of `toss_up` about the hero's head.
-#[derive(Debug, Clone, Copy)]
-pub enum TossUpHead<'a> {
-    DoesntHurt,
-    HardHelmet,
-    NoProtect(&'a str),
-    SilverSears,
 }
 
 /// A line of `breakmsg`.

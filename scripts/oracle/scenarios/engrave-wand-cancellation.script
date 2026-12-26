@@ -1,7 +1,7 @@
 ; engrave-wand-cancellation: a wand of cancellation (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":423,)(?=.*^msg [^\n]*You write in the dust with a short wand\.)
 yn-default n
 setup
 probe

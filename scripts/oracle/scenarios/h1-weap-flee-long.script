@@ -1,0 +1,35 @@
+; h1-weap-flee-long: a target that flees for a while
+@turns
+@magic
+@forms
+@want @known_hitum uhitm\.c:628\b
+@retry 60
+yn-default n
+setup
+identify
+monset hill_giant hp 600
+monset hill_giant hpmax 600
+set form ettin
+set mh 600
+set mtimedone 900
+monset hill_giant hp 90
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

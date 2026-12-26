@@ -1,0 +1,29 @@
+; h1-kill-troll: a troll killed by Trollsbane stays dead
+@turns
+@magic
+@forms
+@want You kill the troll
+@retry 6
+yn-default n
+setup
+identify
+monset troll hp 8
+monset troll hpmax 8
+set form ettin
+set mh 600
+set mtimedone 900
+set artifact a Trollsbane
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

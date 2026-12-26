@@ -1,7 +1,7 @@
 ; spell-nodir: remove curse, identify, detect monsters, detect food, detect treasure, haste, levitation, restore ability, invisibility, cause fear, confuse monster, charm monster, magic mapping, create monster, create familiar, cure blindness (the undirected arms)
 @turns
 @magic
-@want You
+@want \A(?=.*^msg [^\n]*You feel like someone is helping you\.)(?=.*^msg [^\n]*That's enough tries!)
 @role Wizard
 @nowizard
 yn-default n

@@ -1,0 +1,26 @@
+; h1-elec: the attacks of a grid bug
+@turns
+@magic
+@forms
+@want is zapped!
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form grid_bug
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

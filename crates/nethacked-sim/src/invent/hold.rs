@@ -330,7 +330,6 @@ impl SimulationWorld {
     }
 
     /// The hero touches a cockatrice corpse she feels for, and turns to stone.
-    /// Not modelled: `body_part(HAND)` of a form that has no hands (M7).
     // C: invent.c feel_cockatrice
     pub fn feel_cockatrice(&mut self, obj: ItemId, force_touch: bool, events: &mut Vec<GameEvent>) {
         if !self.will_feel_cockatrice(obj, force_touch) {
@@ -341,10 +340,10 @@ impl SimulationWorld {
             ..Default::default()
         };
         let kbuf = self.corpse_xname(obj, "", pfx_the);
-        let golem = self.u_poly_when_stoned();
+        let hands = self.u_poly_when_stoned().then(|| self.hands_word());
         say(
             events,
-            &Messages::touched_cockatrice(&kbuf, golem, self.locale),
+            &Messages::touched_cockatrice(&kbuf, hands.as_deref(), self.locale),
         );
         let killer = format!("touching {} bare-handed", self.killer_xname_observe(obj));
         self.instapetrify(&killer, events);
@@ -381,9 +380,9 @@ impl SimulationWorld {
     }
 
     /// What the hero loses with `obj`. `u.uhave` is read from the pack.
-    // not modelled: the figurine's timer (M7)
     // C: invent.c freeinv_core
     pub(crate) fn freeinv_core(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.stop_fig_transform(obj);
         self.set_artifact_intrinsic(obj, false, WornMask::W_ART, events);
         self.tin_leaves(obj);
         if self.otyp(obj) == Some(K::LOADSTONE) {

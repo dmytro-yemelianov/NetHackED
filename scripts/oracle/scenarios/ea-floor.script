@@ -1,7 +1,7 @@
 ; ea-floor: she eats what lies on the floor
 @turns
 @magic
-@want eat it|real
+@want ^msg [^\n]*You're having a hard time getting all of it down\.
 yn-default n
 setup
 identify

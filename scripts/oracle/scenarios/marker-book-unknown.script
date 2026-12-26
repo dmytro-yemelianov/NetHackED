@@ -1,7 +1,7 @@
 ; marker-book-unknown: writing fireball (dowrite)
 @turns
 @magic
-@want spellbook|fail|know
+@want ^ask What type of spellbook do you want to write\?\ncmd line fireball\n
 @role Wizard
 @runs 4
 yn-default n

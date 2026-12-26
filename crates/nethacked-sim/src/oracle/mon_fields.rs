@@ -226,7 +226,12 @@ const INTS: [(&str, Get, Set); 49] = [
 ];
 
 /// More numbers of the record (the table above is at its length).
-const INTS2: [(&str, Get, Set); 5] = [
+const INTS2: [(&str, Get, Set); 6] = [
+    (
+        "mleashed",
+        |a| a.mon.mleashed as i64,
+        |a, v| a.mon.mleashed = v != 0,
+    ),
     // C `wormno`: the slot of a long worm (worm.c)
     (
         "wormno",
@@ -253,14 +258,11 @@ const INTS2: [(&str, Get, Set); 5] = [
 
 /// Fields the engine has no place for: neither applied nor compared, and
 /// every report names them. Each has a note: who needs it and what is lacking.
-pub const SKIPPED_MON_FIELDS: [&str; 3] = [
+pub const SKIPPED_MON_FIELDS: [&str; 2] = [
     // C `mburied`: nobody reads it in the files of M5a; engine: mon_state.rs
     // leaves it out (`bury_monst`, which C has under `#if 0`)
     "mburied",
-    // C `mleashed`: dog_move dogmove.c:1093,:1199 (P2), mon_arrive dog.c:436 (P);
-    // engine: mon_state.rs leaves it out for M7 (leashes)
-    "mleashed",
-    // C `mtemplit`: nothing in the C files of M5a reads it; light sources of monsters, M7
+    // C `mtemplit`: nothing in the C files of M5a reads it; light sources of monsters, M8
     "mtemplit",
 ];
 

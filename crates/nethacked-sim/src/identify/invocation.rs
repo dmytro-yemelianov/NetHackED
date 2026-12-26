@@ -75,7 +75,7 @@ impl SimulationWorld {
         }
         let at = Coord::new_unchecked(x as usize, y as usize);
         self.deltrap(at, events);
-        self.clear_boulders(at, !matches!(dist, 1 | 4 | 5));
+        self.clear_boulders(at, !matches!(dist, 1 | 4 | 5), events);
 
         // fake out saved state
         self.level.set_seenv(at, 0);
@@ -128,10 +128,10 @@ impl SimulationWorld {
     /// `mkinvpos`'s boulders of a square: they go, and with `make_rocks` the
     /// first leaves rocks.
     // C: part of `mkinvpos` (mklev.c)
-    fn clear_boulders(&mut self, at: Coord, mut make_rocks: bool) {
+    fn clear_boulders(&mut self, at: Coord, mut make_rocks: bool, events: &mut Vec<GameEvent>) {
         while let Some(otmp) = self.floor_boulder_at(at) {
             if make_rocks {
-                self.fracture_rock(otmp);
+                self.fracture_rock(otmp, events);
                 make_rocks = false; // don't bother with more rocks
             } else {
                 self.obj_extract_self(otmp);

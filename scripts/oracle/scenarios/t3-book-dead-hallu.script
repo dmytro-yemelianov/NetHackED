@@ -1,0 +1,16 @@
+; t3-book-dead-hallu: the Book of the Dead chuckles
+@turns
+@magic
+@forms
+@want chuckling
+@retry 10
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key a
+yn a
+log off
+probe

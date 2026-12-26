@@ -31,8 +31,8 @@
 {"Apply":12}
 {"Quiver":{"idx":10,"version":1}}
 {"Fire":"SouthWest"}
-{"Mount":{"idx":1,"version":1}}
-"Dismount"
+{"Ride":null}
+"Monster"
 "Search"
 {"Untrap":{"x":5,"y":6}}
 {"PutOn":{"item":2,"hand":"Left"}}

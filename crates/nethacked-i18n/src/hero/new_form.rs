@@ -49,17 +49,30 @@ impl Messages {
         }
     }
 
+    /// C `urace.individual` of her sex, which only the human race has, or the noun.
+    // C: role.c races
+    pub fn race_individual(race: RaceId, female: bool) -> &'static str {
+        match race {
+            RaceId::Human if female => "woman",
+            RaceId::Human => "man",
+            RaceId::Elf => "elf",
+            RaceId::Dwarf => "dwarf",
+            RaceId::Gnome => "gnome",
+            RaceId::Orc => "orc",
+        }
+    }
+
     /// C `newman`'s `polyman("You feel like a new %s!", newform)`.
     // C: polyself.c newman
     pub fn new_man(race: RaceId, female: bool, locale: Locale) -> String {
-        // C urace.individual, which only the human race has, or its noun
-        let (en, uk) = match race {
-            RaceId::Human if female => ("woman", "жінкою"),
-            RaceId::Human => ("man", "чоловіком"),
-            RaceId::Elf => ("elf", "ельфом"),
-            RaceId::Dwarf => ("dwarf", "дворфом"),
-            RaceId::Gnome => ("gnome", "гномом"),
-            RaceId::Orc => ("orc", "орком"),
+        let en = Self::race_individual(race, female);
+        let uk = match race {
+            RaceId::Human if female => "жінкою",
+            RaceId::Human => "чоловіком",
+            RaceId::Elf => "ельфом",
+            RaceId::Dwarf => "дворфом",
+            RaceId::Gnome => "гномом",
+            RaceId::Orc => "орком",
         };
         match locale {
             Locale::En => format!("You feel like a new {en}!"),

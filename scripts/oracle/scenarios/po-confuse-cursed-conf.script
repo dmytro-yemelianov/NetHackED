@@ -1,7 +1,7 @@
 ; po-confuse-cursed-conf: a confused cursed confuse monster
 @turns
 @magic
-@want (?i)confus|less|steady|dizzy
+@want \A(?=.*"otyp":325,(?=[^{}]*"cursed":1))(?=.*^msg [^\n]*Being confused, you mispronounce)(?!.*^msg [^\n]*glow)
 @retry 3
 yn-default n
 setup

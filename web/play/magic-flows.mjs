@@ -12,7 +12,8 @@ const WORDS = {
     jump: 'Where do you want to jump?', dust: 'write in the dust', again: 'add to the writing',
     addto: 'Do you want to add to the current engraving?', engraved: 'You engrave', rust: 'rusts',
     wand: 'really sure you want to break', on: 'What do you want to write on?', what: 'What type of scroll',
-    written: 'scroll of light', monster: 'Become what kind of monster?', form: 'the Jackal',
+    written: 'scroll of light', monster: 'Become what kind of monster?', form: 'the Jackal', web: 'spin a web',
+    bars: 'iron bars here',
   },
   uk: {
     cast: 'Оберіть закляття', direction: 'У якому напрямку?', known: 'Відомі закляття',
@@ -20,7 +21,8 @@ const WORDS = {
     jump: 'Куди ви хочете стрибнути?', dust: 'написати тут у пилу', again: 'дописати до напису',
     addto: 'Дописати до того, що тут уже написано?', engraved: 'Ви різьбите', rust: 'іржавіє',
     wand: 'хочете зламати', on: 'використати під напис', what: 'Який сувій',
-    written: 'сувій світла', monster: 'На яку істоту', form: 'Шакал',
+    written: 'сувій світла', monster: 'На яку істоту', form: 'Шакал', web: 'сплести павутину',
+    bars: 'залізні ґрати',
   },
 };
 
@@ -150,5 +152,48 @@ export function runMagicFlows(t, lang) {
     }
     assert.ok(title.includes(words.form), title);
     assert.match(numbers, lang === 'uk' ? / КЗ:\d/ : / HD:\d/);
+  });
+
+  // Takes the form `name` under polymorph control, as above, and stages `ground` for it.
+  const become = (name, ground) => {
+    for (let skip = 0n; skip < 8n; skip++) {
+      hero({ intrinsics: [{ prop: 'PolymorphControl' }], items: [{ name: 'potion of polymorph' }] }, 'valkyrie', { skip });
+      keys('q', letterOf('Potion'));
+      asked(words.monster);
+      keys(name, '<Enter>');
+      through();
+      if (JSON.parse(state.session.statusJson(false, false)).lines[1].match(/HD:|КЗ:\d/)) {
+        if (ground) assert.ok(!JSON.parse(state.session.step('stage', JSON.stringify(ground))).error);
+        return;
+      }
+    }
+    assert.fail(`never ${name}`);
+  };
+
+  test(tag('#monster of a spider asks one key: hide or spin (C cmd.c domonability)'), () => {
+    become('cave spider');
+    keys('#monster', '<Enter>');
+    asked(words.web);
+    said('[hsq]');
+    keys('s');
+    done();
+  });
+
+  test(tag('e asks of the iron bars a xorn stands in (C eat.c floorfood)'), () => {
+    become('xorn', { terrain: [{ kind: 'iron_bars' }] });
+    keys('e');
+    asked(words.bars);
+    keys('n');
+    through();
+  });
+
+  test(tag('the first-person scene shows the monsters a detection finds'), () => {
+    hero({ items: [{ name: 'potion of monster detection' }] }, 'wizard');
+    keys('q', letterOf('Potion'));
+    through();
+    assert.equal(state.pending.kind, 'Position');
+    const scene = JSON.parse(state.session.sceneJson(false, false));
+    assert.ok(scene.creatures.some((c) => JSON.stringify(c.sense).toLowerCase().includes('detected')), JSON.stringify(scene.creatures));
+    keys('<Escape>');
   });
 }

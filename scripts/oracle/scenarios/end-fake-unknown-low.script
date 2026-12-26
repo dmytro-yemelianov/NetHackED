@@ -1,7 +1,7 @@
 ; end-fake-unknown-low: a plastic Amulet, unknown, offered on a low altar
 @turns
 @endgame
-@want ^cmd yn a
+@want \A(?=.*"otyp":212,)(?=.*^msg [^\n]*You feel an urge to return to the surface\.)
 yn-default n
 setup
 key l

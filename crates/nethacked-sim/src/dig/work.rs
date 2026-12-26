@@ -2,7 +2,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{RaceId, WornMask};
+use nethacked_data::{ItemKindId as K, RaceId, WornMask};
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::monnam::mon_nam;
 use nethacked_i18n::{DigDone, Fumble, Messages};
@@ -17,6 +17,7 @@ use crate::mtrap::mintrapflags;
 use crate::mtravel::is_pit;
 use crate::occupation::Occupation;
 use crate::shk::SHOP_DOOR_COST;
+use crate::trap::parts::Part;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What a finished dig did: its line, and the damage to a shop.
@@ -226,10 +227,10 @@ impl SimulationWorld {
             } else if self.worn_in(ArmorSlot::Boots).is_some() {
                 dmg = (dmg + 1) / 2;
             }
-            // not modelled: body_part of a polymorphed hero's foot (M7)
-            say(events, Messages::hit_your_foot(self.locale));
+            let foot = self.body_part(self.player_id, Part::Foot);
+            say(events, &Messages::hit_your_foot(foot, self.locale));
             let his = self.uhis();
-            let killer = Killer::by(format!("chopping off {his} own foot"));
+            let killer = Killer::by(format!("chopping off {his} own {foot}"));
             let dmg = maybe_half_phys(dmg, self.half_physical_damage());
             self.losehp(dmg, killer, events);
         } else {
@@ -242,7 +243,7 @@ impl SimulationWorld {
 
     /// C `uhis()`.
     // C: hack.h uhis
-    pub(super) fn uhis(&self) -> &'static str {
+    pub(crate) fn uhis(&self) -> &'static str {
         if self.flags_female() {
             "her"
         } else {
@@ -340,17 +341,14 @@ impl SimulationWorld {
     ) -> Option<Opened> {
         let loc = self.locale;
         if typ == DIGTYP_STATUE {
-            // not modelled: break_statue, its rocks and its line (M7)
-            return Some((None, None));
+            let statue = self.sobj_here(K::STATUE, at)?;
+            // a statue trap told of itself and updated the screen
+            let broke = self.break_statue(statue, at, events);
+            let line = broke.then(|| Messages::statue_shatters("statue", loc));
+            return Some((line, None));
         }
         if typ == DIGTYP_BOULDER {
-            let boulder = self.floor_boulder_at(at)?;
-            self.fracture_rock(boulder);
-            if let Some(another) = self.floor_boulder_at(at) {
-                // another boulder here, restack it to the top
-                self.obj_extract_self(another);
-                self.place_object_with(another, at, events);
-            }
+            self.dig_breaks_boulder(at, events)?;
             return Some((Some(Messages::boulder_falls_apart(loc).into()), None));
         }
         let shopedge = !self.in_rooms(at, SHOPBASE).is_empty();
@@ -389,6 +387,18 @@ impl SimulationWorld {
             _ => return None,
         };
         Some((Some(Messages::dig_done(done, loc)), dmgtxt))
+    }
+
+    // C: part of dig (dig.c)
+    fn dig_breaks_boulder(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> Option<()> {
+        let boulder = self.floor_boulder_at(at)?;
+        self.fracture_rock(boulder, events);
+        if let Some(another) = self.floor_boulder_at(at) {
+            // another boulder here, restack it to the top
+            self.obj_extract_self(another);
+            self.place_object_with(another, at, events);
+        }
+        Some(())
     }
 
     /// `dig`: a door that is not trapped is broken.

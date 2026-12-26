@@ -9,23 +9,69 @@ use crate::objnam::{
 };
 use crate::{makeplural, Messages};
 
+/// How a hero without a weapon is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EmptyHands {
+    /// Gloves imply hands.
+    Gloved,
+    /// Hands, but no weapon and no gloves.
+    Bare,
+    /// The phrasing for paws or a lack of hands.
+    Nothing,
+}
+
+impl EmptyHands {
+    /// C `empty_handed()`.
+    // C: wield.c empty_handed
+    fn en(self) -> &'static str {
+        match self {
+            EmptyHands::Gloved => "empty handed",
+            EmptyHands::Bare => "bare handed",
+            EmptyHands::Nothing => "not wielding anything",
+        }
+    }
+}
+
 impl Messages {
+    /// C `ready_weapon(NULL)` with nothing wielded: "You are already %s."
+    // C: wield.c ready_weapon
+    pub fn already_empty_handed(how: EmptyHands, locale: Locale) -> String {
+        match (locale, how) {
+            (Locale::En, _) => format!("You are already {}.", how.en()),
+            (Locale::Uk, EmptyHands::Gloved) => "Ваші руки в рукавицях і так порожні.".into(),
+            (Locale::Uk, EmptyHands::Bare) => "Ваші руки і так порожні.".into(),
+            (Locale::Uk, EmptyHands::Nothing) => "Ви і так нічого не тримаєте.".into(),
+        }
+    }
+
+    /// C `do_takeoff` (W_WEP): "You are no longer wielding either weapon."
+    /// (two-weapon) or "You are %s." (`empty_handed()`), `doprwep`'s too.
+    // C: do_wear.c do_takeoff; invent.c doprwep
+    pub fn unwielded(twoweap: bool, how: EmptyHands, locale: Locale) -> String {
+        match (locale, how) {
+            (Locale::En, _) if twoweap => "You are no longer wielding either weapon.".into(),
+            (Locale::En, _) => format!("You are {}.", how.en()),
+            (Locale::Uk, _) if twoweap => "Ви більше не тримаєте жодної зброї.".into(),
+            (Locale::Uk, EmptyHands::Gloved) => "Ваші руки порожні.".into(),
+            (Locale::Uk, EmptyHands::Bare) => "Ви з голими руками.".into(),
+            (Locale::Uk, EmptyHands::Nothing) => "Ви нічого не тримаєте.".into(),
+        }
+    }
+
     /// C `ready_weapon` (wield.c:178) and `doquiver_core` (wield.c:672):
     /// `You("are %s.", empty_handed())`, or "are now" after readying the
-    /// wielded weapon. `gloves`: C's `uarmg`.
-    pub fn now_empty_handed(now: bool, gloves: bool, locale: Locale) -> String {
+    /// wielded weapon.
+    pub fn now_empty_handed(now: bool, how: EmptyHands, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let now = if now { "now " } else { "" };
-                let how = if gloves {
-                    "empty handed"
-                } else {
-                    "bare handed"
-                };
-                format!("You are {now}{how}.")
+                format!("You are {now}{}.", how.en())
             }
-            Locale::Uk if gloves => "Ваші руки в рукавицях тепер порожні.".into(),
-            Locale::Uk => "Ваші руки тепер порожні.".into(),
+            Locale::Uk => match how {
+                EmptyHands::Gloved => "Ваші руки в рукавицях тепер порожні.".into(),
+                EmptyHands::Bare => "Ваші руки тепер порожні.".into(),
+                EmptyHands::Nothing => "Тепер ви не тримаєте нічого.".into(),
+            },
         }
     }
 
@@ -99,6 +145,24 @@ impl Messages {
         match locale {
             Locale::En => "You are already wielding that!",
             Locale::Uk => "Ви вже тримаєте це в руках!",
+        }
+    }
+
+    /// C `do_attack` (uhitm.c:543): the first blow with an odd weapon.
+    pub fn begin_bashing(name: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You begin bashing monsters with {name}."),
+            Locale::Uk => "Ви починаєте бити чудовиськ тим, що тримаєте в руках.".into(),
+        }
+    }
+
+    /// C `do_attack` (uhitm.c:545): the first blow with no weapon.
+    pub fn begin_bare_handed(monk: bool, gloved: bool, hands: &str, locale: Locale) -> String {
+        let verb = crate::ing_suffix(if monk { "strike" } else { "bash" });
+        let how = if gloved { "gloved" } else { "bare" };
+        match locale {
+            Locale::En => format!("You begin {verb} monsters with your {how} {hands}."),
+            Locale::Uk => "Ви починаєте бити чудовиськ голими руками.".into(),
         }
     }
 

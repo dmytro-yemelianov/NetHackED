@@ -1,9 +1,11 @@
 //! M7a's and M7b's traces (those with the `@magic` fields), each replayed by
 //! `replay_turns_from`: how far it goes and what stops it, against
 //! `tests/oracle/magic/<card>.tsv` (the choice of a hero by `replay_choice`), a file a card so that the lanes of wave 1
-//! change their own. A row is the trace, then `whole`, `stub <C function>`
-//! (a stub it entered, or a command the engine does not have) or
-//! `differs <kind>` (before any stub: a finding), then the command, from 0.
+//! change their own. A row is the trace, then `whole`, `dies` (agrees up to
+//! the death C's debug hero outlives, and the trace goes on: the rest is not
+//! played), `stub <C function>` (a stub it entered, or a command the engine
+//! does not have) or `differs <kind>` (before any stub: a finding), then the
+//! number of commands (`whole`, `dies`) or the command, from 0.
 //!
 //! A port that changes a row writes the tables anew:
 //! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`.
@@ -25,7 +27,7 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
 /// The card of a trace, by the first word of its name.
 fn card_of(name: &str) -> &'static str {
     let first = name.split('-').next().unwrap_or(name);
-    let cards: [(&str, &[&str]); 17] = [
+    let cards: [(&str, &[&str]); 24] = [
         ("B1", &["ball", "field", "moon"]),
         ("S1", &["spell", "jump"]),
         ("P1", &["pray", "angry"]),
@@ -44,6 +46,14 @@ fn card_of(name: &str) -> &'static str {
         ("A2", &["iv"]),
         ("D2", &["po"]),
         ("D1", &["dx"]),
+        // M7c's, by the card of wave 1; S1 and L1 are taken above
+        ("H1", &["h1"]),
+        ("H2", &["h2"]),
+        ("M7c-L1", &["l1"]),
+        ("M7c-S1", &["s1"]),
+        ("T1", &["t1"]),
+        ("T2", &["t2"]),
+        ("T3", &["t3"]),
     ];
     let found = cards.iter().find(|c| c.1.contains(&first));
     found
@@ -61,6 +71,7 @@ fn outcome(r: &TurnReport) -> String {
     match (r.not_ported, &r.stopped) {
         (Some(function), _) => format!("stub {function}\t{}", r.commands - 1),
         (None, Some(why)) => format!("unplayed {why}"),
+        (None, None) if r.outlived.is_some() => format!("dies\t{}", r.commands),
         (None, None) => format!("whole\t{}", r.commands),
     }
 }
@@ -128,11 +139,12 @@ fn saddle_letter(name: &str, w: &mut SimulationWorld) {
 }
 
 /// The types of what she carries, known without the exercise C gave before
-/// the log, and her artifacts, which ^I discovers too.
+/// the log, and her artifacts, which ^I discovers too: `artifacts` is false
+/// when the script made hers after it.
 // C: invent.c fully_identify_obj
-fn discover_pack(w: &mut SimulationWorld) {
+fn discover_pack(artifacts: bool, w: &mut SimulationWorld) {
     for id in w.invent() {
-        if w.arena.items[id].artifact_id.is_some() {
+        if artifacts && w.arena.items[id].artifact_id.is_some() {
             w.fully_identify_obj(id);
         }
         if let Some(kind) = w.otyp(id) {
@@ -162,7 +174,8 @@ fn before_the_log(name: &str, w: &mut SimulationWorld) {
     let script = script(name);
     let has = |line: &str| script.iter().any(|l| l == line);
     if has("identify") {
-        discover_pack(w);
+        let made = script.iter().position(|l| l.starts_with("set artifact "));
+        discover_pack(made < script.iter().position(|l| l == "identify"), w);
     }
     if has("pickrow wounded legs") {
         w.progress.atemp[nethacked_sim::progress::A_DEX] = 0;
@@ -229,8 +242,27 @@ fn choice_row(trace: &Trace) -> Option<String> {
     })
 }
 
+/// The trace without the `impossible` of a hero whom the script made a light:
+/// `polymon` gives her none, C's `polyself` does, and `rehumanize` misses it.
+// C: light.c del_light_source
+fn without_lost_light(trace: &str) -> String {
+    if !trace.contains("msg del_light_source: not found") {
+        return trace.to_string();
+    }
+    let noise = [
+        "msg del_light_source: not found",
+        "msg Program in disorder!",
+        "msg Please report these messages",
+    ];
+    let lines = trace.split_inclusive('\n');
+    lines
+        .filter(|l| !noise.iter().any(|n| l.starts_with(n)))
+        .collect()
+}
+
 fn replay(name: &str) -> String {
     let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
+    let trace = without_lost_light(&trace);
     let parsed = oracle::parse(&trace).expect("a trace");
     if let Some(row) = choice_row(&parsed) {
         return row;
@@ -308,4 +340,14 @@ fn every_magic_trace_replays_up_to_the_stub_its_table_names() {
         "{count} rows differ:\n{}",
         wrong.join("\n")
     );
+}
+
+/// A replay that ends at a death C's debug hero outlives, with commands of the trace
+/// left, has not played the whole of it.
+// C: end.c done
+#[test]
+fn a_replay_that_ends_at_die_is_not_whole() {
+    assert_eq!(replay("ea-cockatrice-die"), "dies\t1");
+    // her apply comes before the death: the trace ends there
+    assert_eq!(replay("t2-pole-swallowed"), "whole\t4");
 }

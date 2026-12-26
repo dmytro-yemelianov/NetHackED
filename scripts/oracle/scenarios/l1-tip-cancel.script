@@ -1,0 +1,19 @@
+; l1-tip-cancel: no direction
+@turns
+@magic
+@forms
+@want cmd ext tip
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn 
+log off
+probe

@@ -1,0 +1,16 @@
+; t3-glass-strike: a wand of striking at crystal mail on the floor
+@turns
+@magic
+@forms
+@want (crack|shatter)
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

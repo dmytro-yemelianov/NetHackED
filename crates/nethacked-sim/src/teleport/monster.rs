@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::generation::is_home_elemental;
 use nethacked_data::mondata::{control_teleport, is_dlord, is_dprince};
 use nethacked_i18n::monnam::monnam_cap;
-use nethacked_i18n::{Messages, MonLeavesBy};
+use nethacked_i18n::{LeashLine, Messages, MonLeavesBy};
 use nethacked_types::{BranchId, Coord, TrapType};
 
 use super::goto::branch_of;
@@ -27,17 +27,28 @@ impl SimulationWorld {
 
     /// C `teleport_pet(mtmp, force_it)`: whether `mon` may be teleported; the
     /// steed may not.
-    // not modelled: m_unleash and `yelp` of a pet on a leash, and the
-    // `Monnam` of one without its leash (M7)
     // C: teleport.c teleport_pet
-    #[allow(clippy::ptr_arg)] // m_unleash will speak
     pub(crate) fn teleport_pet(
         &mut self,
         mon: ActorId,
-        _force_it: bool,
-        _events: &mut Vec<GameEvent>,
+        force_it: bool,
+        events: &mut Vec<GameEvent>,
     ) -> bool {
-        !self.is_usteed(mon)
+        if self.is_usteed(mon) {
+            return false;
+        }
+        if !self.arena.actors[mon].mon.mleashed {
+            return true;
+        }
+        if let Some(otmp) = self.get_mleash(mon) {
+            if self.is_cursed(otmp) && !force_it {
+                self.yelp(mon, events);
+                return false;
+            }
+            self.leash_says(LeashLine::GoesSlack, events);
+        }
+        self.m_unleash(mon, false, events);
+        true
     }
 
     /// C `mvault_tele(mtmp)`: into the vault, or anywhere.
@@ -142,7 +153,7 @@ impl SimulationWorld {
             Some(TrapType::MagicPortal) => migr::PORTAL,
             _ => migr::RANDOM,
         };
-        self.migrate_to_level(mon, to, typ as i16, None);
+        self.migrate_to_level(mon, to, (typ as i16, None), events);
         TRAP_MOVED_MON
     }
 

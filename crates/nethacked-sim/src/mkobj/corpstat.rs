@@ -247,7 +247,9 @@ impl SimulationWorld {
             return None;
         }
         let spe = corpse_gender(mtmp, def);
-        let keep = undead || nethacked_data::corpses::keep_monster_traits(mtmp, def);
+        let keep = undead
+            || nethacked_data::corpses::keep_monster_traits(mtmp, def)
+            || self.is_quest_leader(mtmp.mon.m_id);
         let flags = CorpstatFlags { init: true, spe };
         let id = self.mkcorpstat(
             K::CORPSE,
@@ -322,7 +324,6 @@ impl SimulationWorld {
                         Recipe::Revive { sampled_at, delay } => {
                             (sampled_at, delay, ObjectTimerKind::ReviveMonster)
                         }
-                        Recipe::UnsupportedRider => continue,
                     };
                     self.start_object_timer_at(target, kind, sampled_at.checked_add_signed(delay))?;
                 }

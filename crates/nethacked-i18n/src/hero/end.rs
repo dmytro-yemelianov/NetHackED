@@ -276,6 +276,8 @@ const KILLERS: &[(&str, &str)] = &[
         "телепортувалася з підземелля й розбилася",
     ),
     ("dangerous winds", "небезпечні вітри"),
+    ("riding accident", "нещасний випадок під час їзди верхи"),
+    ("falling off a ladder", "падіння з драбини"),
     ("squished under a boulder", "розчавлений валуном"),
     ("rusting away", "іржавіння"),
     ("molten lava", "розплавлена лава"),

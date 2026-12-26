@@ -1,0 +1,26 @@
+; h1-touch: the attacks of a lich
+@turns
+@magic
+@forms
+@want is covered in frost!
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form lich
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

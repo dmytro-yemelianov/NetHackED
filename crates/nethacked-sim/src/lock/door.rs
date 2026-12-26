@@ -64,9 +64,11 @@ impl SimulationWorld {
         }
         if self.hero_moves_at_random() {
             let (x, y) = self.confdir().delta();
+            self.plight.udz = 0;
             return Some((x as i32, y as i32));
         }
         let (dx, dy) = (at.x as i32 - here.x as i32, at.y as i32 - here.y as i32);
+        self.plight.set_udir(dx, dy, 0);
         Some((dx, dy))
     }
 
@@ -76,7 +78,6 @@ impl SimulationWorld {
     }
 
     /// The `#open` command, C `doopen()`, toward `target`.
-    // not modelled: doloot, for the hero's own square (M7)
     // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -93,7 +94,12 @@ impl SimulationWorld {
             return events;
         };
         let shut = crate::throw::flight::closed_door(self.level.get_tile(here));
-        if (at != here || shut) && self.doopen_indir(at, &mut events) {
+        if at == here && !shut {
+            // open at yourself: switch to loot
+            self.doloot(&mut events);
+            return events;
+        }
+        if self.doopen_indir(at, &mut events) {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
@@ -101,7 +107,7 @@ impl SimulationWorld {
 
     /// C `doopen_indir(x, y)`: she opens the door at `at`; whether it took
     /// time. A locked door asks for her key (autounlock).
-    // not modelled: a flowing amorphous form (M7); the kick of autounlock (M8);
+    // not modelled: the kick of autounlock (M8);
     // `newsym` of the door, which shows nothing new here: the map of a hero who
     // sees is drawn after each of her moves, and a blind one learns nothing
     // C: lock.c doopen_indir
@@ -161,7 +167,7 @@ impl SimulationWorld {
 
     /// C `container_at(x, y, FALSE)`: whether a container lies there.
     // C: pickup.c container_at
-    fn container_at(&self, at: Coord) -> bool {
+    pub(crate) fn container_at(&self, at: Coord) -> bool {
         let pile = self.arena.items_at_floor(at);
         (pile.into_iter()).any(|o| self.otyp(o).is_some_and(crate::identify::is_container))
     }
@@ -286,7 +292,6 @@ impl SimulationWorld {
     }
 
     /// `doclose` once she knows where; whether it took time.
-    // not modelled: a steed, which pushes for her (M7)
     // C: lock.c doclose
     fn doclose_at(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         let loc = self.locale;
@@ -316,7 +321,7 @@ impl SimulationWorld {
                 say(events, Messages::door_already_closed(loc));
             }
             DoorState::Open if bare => {
-                if !self.youmonst_data().is_some_and(verysmall) {
+                if !self.youmonst_data().is_some_and(verysmall) || self.usteed().is_some() {
                     self.push_door(at, events);
                     return true;
                 }
@@ -333,7 +338,8 @@ impl SimulationWorld {
     /// `DoorToggled` event.
     // C: lock.c doclose
     fn push_door(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        if (self.rn2(25) as i32) >= self.door_pull_strength() {
+        let resists = self.usteed().is_none() && (self.rn2(25) as i32) >= self.door_pull_strength();
+        if resists {
             self.exercise(Attr::Str, true, events);
             say(events, Messages::door_resists(self.locale));
             return;

@@ -1,7 +1,7 @@
 ; po-confuse-blessed-conf: a confused blessed confuse monster
 @turns
 @magic
-@want (?i)confus|less|steady|dizzy
+@want \A(?=.*^msg [^\n]*Being confused, you mispronounce)(?=.*^msg [^\n]*A red glow surrounds your head\.)
 @retry 3
 yn-default n
 setup

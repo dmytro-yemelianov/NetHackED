@@ -1,0 +1,17 @@
+; t3-jelly-rub-egg-generic: rubbing royal jelly on uncursed egg
+@turns
+@magic
+@forms
+@want (briefly|seems to happen)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext rub
+yn a
+yn b
+log off
+probe

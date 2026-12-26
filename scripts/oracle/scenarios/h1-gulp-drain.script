@@ -1,0 +1,24 @@
+; h1-gulp-drain: an energy vortex drains a kobold shaman's energy
+@turns
+@magic
+@forms
+@want seems lethargic\.
+@retry 25
+yn-default n
+setup
+identify
+monset kobold_shaman hp 300
+monset kobold_shaman hpmax 300
+set form energy_vortex
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

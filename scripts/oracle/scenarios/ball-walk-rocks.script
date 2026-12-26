@@ -1,7 +1,7 @@
 ; ball-walk-rocks: she walks round walls with her ball
 @turns
 @magic
-@want cmd key l
+@want ^cmd key y\n(?:(?!^cmd ).)*?^cmd key k\n
 yn-default n
 setup
 identify

@@ -1,7 +1,7 @@
 ; marker-unknown-wiz: writing remove curse (dowrite)
 @turns
 @magic
-@want scroll|fail|know
+@want ^cmd line remove curse\n
 @role Wizard
 @runs 4
 yn-default n

@@ -1,0 +1,16 @@
+; l1-steth-cursed: a cursed stethoscope hears her own heart
+@turns
+@magic
+@forms
+@want your heart beat
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

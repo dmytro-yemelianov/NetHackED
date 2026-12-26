@@ -24,6 +24,7 @@ pub(crate) const CHARGE: Getobj = Getobj {
     word: "charge",
     ok: SimulationWorld::charge_ok,
     gold: GetobjOk::ExcludeSelectable,
+    hands: GetobjOk::Exclude,
     allowcnt: true,
 };
 

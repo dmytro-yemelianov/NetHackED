@@ -49,8 +49,7 @@ impl SimulationWorld {
         let merged = self.mpickobj(mon, saddle, events);
         debug_assert!(!merged, "merged saddle?");
         self.arena.actors[mon].mon.misc_worn_check |= WornMask::W_SADDLE.bits();
-        // C: saddle->leashmon = mtmp->m_id; not modelled: leashmon, which only
-        // a leash reads (M7)
+        self.arena.items[saddle].obj.leashmon = self.arena.actors[mon].mon.m_id;
         self.arena.items[saddle].obj.owornmask = WornMask::W_SADDLE.bits();
         self.update_mon_extrinsics(mon, saddle, true, false, events);
     }

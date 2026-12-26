@@ -61,7 +61,6 @@ impl SimulationWorld {
 
     /// `polymon` with C's `gs.sex_change_ok`, which only `polyself` sets.
     // not modelled: the livelog of the first form (M8)
-    // not modelled: `instapetrify` by the touch of her steed (M7c)
     // C: polyself.c polymon
     pub(crate) fn polymon_sexed(
         &mut self,
@@ -115,7 +114,7 @@ impl SimulationWorld {
     }
 
     /// C `pmname(ptr, flags.female ? FEMALE : MALE)`.
-    pub(super) fn form_name(&self, ptr: &MonsterDef) -> &'static str {
+    pub(crate) fn form_name(&self, ptr: &MonsterDef) -> &'static str {
         let sex = if self.flags_female() {
             MonGender::Female
         } else {
@@ -289,8 +288,10 @@ impl SimulationWorld {
             self.learn_egg_type(laid as usize);
         }
         let expelled = self.form_changes_hold(mdat, was, events);
-        // not modelled: u.usteed, a steed whose touch petrifies and
-        // `dismount_steed` (M7c)
+        self.form_on_steed(events);
+        if self.ending.game.is_some() {
+            return;
+        }
         self.find_ac();
         let sinks = !self.levitation()
             && self.plight.ustuck.is_none()

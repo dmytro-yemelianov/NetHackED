@@ -5,22 +5,27 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::props::intrinsic::TIMEOUT;
-use nethacked_data::{ItemKindId as K, Prop};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_i18n::monnam::a_monnam;
 use nethacked_i18n::Messages;
 use nethacked_types::Buc;
 
 use crate::events::GameEvent;
+use crate::helpless::NoMoveMsg;
+use crate::makemon::ClassPick;
 use crate::mon_types::MmFlags;
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// `use_bell` of the Bell of Opening; `invoking` at the vibrating square.
-    // C: part of `use_bell` (apply.c)
+    /// C `use_bell(optr)`; `invoking` at the vibrating square.
+    // C: apply.c use_bell
     pub(crate) fn use_bell(&mut self, obj: ItemId, invoking: bool, events: &mut Vec<GameEvent>) {
         let name = self.xname_observe(obj);
         say(events, &Messages::you_ring(&name, self.locale));
-        let ordinary = self.spe(obj) <= 0;
+        let of_opening = self.otyp(obj) == Some(K::BELL_OF_OPENING);
+        let ordinary = !of_opening || self.spe(obj) == 0;
+        let invoking = of_opening && invoking;
         let wakem = if self.plight.uinwater || (self.plight.uswallow && ordinary) {
             say(events, Messages::sound_is_muffled(self.locale));
             false
@@ -30,13 +35,53 @@ impl SimulationWorld {
             self.learns_bell(obj);
             false
         } else if ordinary {
-            // not modelled: the nymph that a cursed one lures (M7)
+            self.bell_lures_nymph(obj, events);
             true
         } else {
             self.charged_bell(obj, invoking, &name, events)
         };
         if wakem {
             self.wake_nearby(true, events);
+        }
+    }
+
+    /// A cursed bell may bring a nymph to her, while all three kinds are
+    /// left: the bell breaks, or the nymph is fast, or she cannot move.
+    // C: part of `use_bell` (apply.c)
+    fn bell_lures_nymph(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if self.arena.items[obj].buc != Buc::Cursed || self.rn2(4) != 0 {
+            return;
+        }
+        // note: once any of them are gone, we stop all of them
+        if [M::WOOD_NYMPH, M::WATER_NYMPH, M::MOUNTAIN_NYMPH]
+            .into_iter()
+            .any(|m| self.species_gone(m))
+        {
+            return;
+        }
+        let species = self.mkclass('n', ClassPick::default());
+        let (here, flags) = (self.hero_coord(), MmFlags::NO_MINVENT | MmFlags::NOMSG);
+        let Some(mtmp) = self.makemon(species, Some(here), flags, events) else {
+            return;
+        };
+        let who = a_monnam(&self.monster_view(mtmp), self.locale);
+        say(events, &Messages::you_summon(&who, self.locale));
+        if !self.obj_resists(obj, 93, 100) {
+            let has = self.tobjnam_en(obj, "have");
+            say(events, &Messages::bell_shattered(&has, self.locale));
+            self.useup(obj);
+            return;
+        }
+        match self.rn2(3) {
+            1 => self.mon_adjust_speed(mtmp, 2, None, events),
+            2 => {
+                // no explanation; it just happens...
+                let turns = self.rnd(2);
+                self.nomul_wake(turns, false);
+                self.moveloop.multi_reason = None;
+                self.moveloop.nomovemsg = Some(NoMoveMsg::Silent);
+            }
+            _ => {}
         }
     }
 

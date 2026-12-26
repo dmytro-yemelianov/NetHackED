@@ -1,7 +1,7 @@
 ; sit-water: a hero who breathes water walks into a moat and sits
 @turns
 @nowizard
-@want (water|sit)
+@want \A(?=.*^msg [^\n]*You fall into the moat\.)(?=.*^msg [^\n]*But you aren't drowning\.)
 yn-default y
 setup
 probe

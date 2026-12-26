@@ -247,8 +247,9 @@ impl SimulationWorld {
             }
         }
         self.delobj(otmp, events);
-        // not modelled: a hero hidden under the stack, in the form of a hider,
-        // hides again (`hideunder`, M7)
+        if let Some(at) = at {
+            self.hidden_hero_at(at, events);
+        }
     }
 
     /// `burn_floor_objects`'s names of one and of two of `obj` (zap.c:4625-4632).

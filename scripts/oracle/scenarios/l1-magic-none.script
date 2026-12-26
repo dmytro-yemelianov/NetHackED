@@ -1,0 +1,15 @@
+; l1-magic-none: a magic whistle with no pet
+@turns
+@magic
+@forms
+@want strange whistling
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

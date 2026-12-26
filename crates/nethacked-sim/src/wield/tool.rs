@@ -12,7 +12,7 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// Wield `obj` to `verb` it ("wield" when `None`); whether it is
-    /// wielded after. Not modelled: `gu.unweapon` (see `dowield`, M7).
+    /// wielded after.
     // not modelled: the option `pushweapon`, off, and its `setuswapwep` (M8)
     // C: wield.c wield_tool
     pub fn wield_tool(
@@ -88,6 +88,9 @@ impl SimulationWorld {
         }
         // applying weapon or tool that gets wielded ends two-weapon combat
         self.untwoweapon(events);
+        if self.arena.items.get(obj).map(|i| i.class) != Some(ItemClass::Weapon) {
+            self.marks.unweapon = true;
+        }
         true
     }
 }

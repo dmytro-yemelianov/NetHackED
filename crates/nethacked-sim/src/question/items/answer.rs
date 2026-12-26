@@ -22,8 +22,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         use ItemsAsk as A;
-        let ask = &q.ask;
-        let kept = q.rows.first().map(|row| row.item);
+        let (ask, kept) = (&q.ask, q.rows.first().map(|row| row.item));
         match ask {
             A::InvokePortal { obj, dungeons } => {
                 let row = match reply {
@@ -72,6 +71,7 @@ impl SimulationWorld {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             A::Terrain => self.reveal_terrain(terrain_of(reply), events),
+            _ => return self.give_tool_answer(q, reply, events),
         }
         true
     }
@@ -106,7 +106,7 @@ impl SimulationWorld {
         match self.getobj_answer(q, reply, events) {
             Chosen::Again => None,
             Chosen::Object(obj) => Some(Some(obj)),
-            Chosen::Gold | Chosen::Nothing => Some(None),
+            Chosen::Hands | Chosen::Gold | Chosen::Nothing => Some(None),
         }
     }
 
@@ -148,7 +148,7 @@ impl SimulationWorld {
             Chosen::Again => return false,
             Chosen::Object(otmp) => self.invoke_charge_obj(obj, Some(otmp), events),
             Chosen::Gold => self.invoke_charge_obj(obj, None, events),
-            Chosen::Nothing => self.set_invoke_age(obj, 0),
+            Chosen::Hands | Chosen::Nothing => self.set_invoke_age(obj, 0),
         }
         true
     }

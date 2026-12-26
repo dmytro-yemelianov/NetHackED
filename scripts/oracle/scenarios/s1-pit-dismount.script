@@ -1,0 +1,19 @@
+; s1-pit-dismount: dismounting in a pit
+@turns
+@magic
+@forms
+@nowizard
+@want (dismount|dungeon on)
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+key #
+ext ride
+log off
+probe

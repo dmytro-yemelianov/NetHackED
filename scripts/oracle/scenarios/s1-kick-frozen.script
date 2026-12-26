@@ -1,0 +1,24 @@
+; s1-kick-frozen: kicking a frozen steed
+@turns
+@magic
+@forms
+@nowizard
+@want (stirs|rouses|does not respond)
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+monset pony frozen 20
+probe
+log on
+key ^D
+yn y
+key ^D
+yn y
+key ^D
+yn y
+key ^D
+yn y
+log off
+probe

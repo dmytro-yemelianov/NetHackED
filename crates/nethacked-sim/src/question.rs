@@ -57,7 +57,7 @@ mod wish_history;
 
 pub use crate::untrap::GetobjOk;
 pub use annotate::AnnotateQuestion;
-pub use attack::AttackQuestion;
+pub use attack::{Asker, AttackQuestion};
 pub use call::CallQuestion;
 pub use candle::CandleQuestion;
 pub use charge::ChargeQuestion;
@@ -79,7 +79,7 @@ pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use music::{MusicQuestion, MusicStage};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
-pub use pay_damage::PayDamageQuestion;
+pub use pay_damage::{PayDamageQuestion, ZapRest};
 pub use position::{PositionPurpose, PositionQuestion};
 pub use priest::PriestQuestion;
 pub(crate) use sell::Sale;

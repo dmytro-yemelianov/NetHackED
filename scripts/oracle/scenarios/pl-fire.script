@@ -1,7 +1,7 @@
 ; pl-fire: twenty turns on the Plane of Fire with a jackal and a dagger by the hero
 @turns
 @endgame
-@want ^level begin
+@want ^level begin dnum=7 
 @cap 3000
 @timeout 60
 yn-default n

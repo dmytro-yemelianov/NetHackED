@@ -1,7 +1,7 @@
 ; poly-control-orc: controlled polymorph, typed orc (polyself)
 @turns
 @magic
-@want turn|new
+@want ^msg [^\n]*You turn into a hill orc!
 @runs 3
 yn-default n
 setup

@@ -7,13 +7,14 @@ use nethacked_data::items::objclass_of;
 use nethacked_data::mondata::{is_floater, is_flyer, unsolid};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_i18n::monnam::{monnam_cap, y_monnam};
-use nethacked_i18n::{Messages, Squeeze};
+use nethacked_i18n::{Messages, RiderLine, Squeeze};
 use nethacked_types::{Attack, AttackType, Coord, DamageType, ItemClass, Tile};
 
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
 use crate::mon_types::MAttk;
+use crate::steed::Dismount;
 use crate::throw::isok;
 use crate::travel::TEST_MOVE;
 use crate::weapon::is_weptool;
@@ -41,7 +42,7 @@ impl SimulationWorld {
                 .mdat(mtmp)
                 .is_some_and(|d| is_flyer(d) || is_floater(d)),
         };
-        // not modelled: the Planes of Air and Water (M7)
+        // not modelled: the Planes of Air and Water (M8)
         if airborne {
             return false;
         }
@@ -73,8 +74,6 @@ impl SimulationWorld {
     /// C `mhitm_knockback(magr, mdef, mattk, hitflags, weapon_used)`: the
     /// attacker, much larger, hits `mdef` hard enough to knock it back.
     /// Draws its chances for every attack it is asked about.
-    // not modelled: the steed, its cursed saddle and the hero knocked out of
-    // it (M7)
     // C: uhitm.c mhitm_knockback
     pub fn mhitm_knockback(
         &mut self,
@@ -92,15 +91,8 @@ impl SimulationWorld {
             (true, true) => self.uwep(),
             (true, false) => self.arena.actors[magr].mon.mw,
         };
-        let chance = if self.is_art(wep, "ART_OGRESMASHER") {
-            2
-        } else {
-            6
-        };
-        if self.rn2(chance) != 0 {
-            return false;
-        }
-        if !self.knockback_attack(magr, mattk) {
+        let ogre = self.is_art(wep, "ART_OGRESMASHER");
+        if self.rn2(if ogre { 2 } else { 6 }) != 0 || !self.knockback_attack(magr, mattk) {
             return false;
         }
         let (def, agr) = (self.arena.actors[mdef].coord, self.arena.actors[magr].coord);
@@ -111,6 +103,12 @@ impl SimulationWorld {
         if !self.knockback_can_move((u_agr, u_def), def, agr, (dx, dy), events) {
             return false;
         }
+        // if hero is stuck to a cursed saddle, knock the steed back
+        let stuck = self.usteed().filter(|_| u_def && !self.saddle_lets_go());
+        let mdef = stuck.unwrap_or(mdef);
+        let (was_u, u_def) = (stuck.is_some(), u_def && stuck.is_none());
+        // saddle is not cursed; knock hero out of it
+        let dismount = u_def && self.usteed().is_some();
         if !self.knockback_qualifies((magr, mdef), wep, *hitflags) {
             return false;
         }
@@ -121,19 +119,38 @@ impl SimulationWorld {
         }
         let to = isok(def.x as isize + dx, def.y as isize + dy);
         // subtly vary the message text if monster won't actually move
-        let moves = self.will_hurtle(mdef, to);
-        self.knockback_message((magr, mdef), moves, events);
+        let moves = !dismount && self.will_hurtle(mdef, to);
+        let how = Messages::knocked_how(dismount, moves, self.locale);
+        self.knockback_message((magr, mdef), was_u, how, events);
         if let Some(ustuck) = self.plight.ustuck.filter(|_| u_def || u_agr) {
             self.unstuck(ustuck, events);
         }
-        self.knockback_moves(
-            (magr, mdef),
-            (dx as i32, dy as i32),
-            knockdistance,
-            hitflags,
-            events,
-        );
+        let way = (dx as i32, dy as i32);
+        match dismount {
+            true => self.knocked_off(magr, way, knockdistance, events),
+            false => self.knockback_moves((magr, mdef), way, knockdistance, hitflags, events),
+        }
+        if was_u {
+            hitflags.0 &= !MAttk::DEF_DIED.0; // of the steed, not of her
+        }
         true
+    }
+
+    /// The blow takes the hero out of her saddle, `way`.
+    // C: part of uhitm.c mhitm_knockback
+    fn knocked_off(
+        &mut self,
+        magr: ActorId,
+        way: (i32, i32),
+        distance: i32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        // the direction in which she would land
+        self.plight.set_udir(way.0, way.1, self.plight.udz.into());
+        self.dismount_steed(Dismount::Knocked, events);
+        if self.ending.game.is_none() {
+            self.knocked_silly(magr, distance, events);
+        }
     }
 
     /// Whether the attack is one that knocks back: a physical claw, kick,
@@ -187,28 +204,33 @@ impl SimulationWorld {
         !(door && def.x != m_at.x && def.y != m_at.y && !doorless)
     }
 
-    /// C `doorless_door(x, y)`: a broken door or an empty doorway.
+    /// C `doorless_door(x, y)`: a broken door or an empty doorway. The Rogue
+    /// level's doorways count as doors, which nobody enters at a diagonal.
     // C: hack.c doorless_door
     pub(crate) fn doorless_door(&self, at: Coord) -> bool {
         use nethacked_types::DoorState;
-        matches!(
-            self.level.get_tile(at),
-            Tile::Door {
-                state: DoorState::Broken | DoorState::NoDoor,
-                ..
-            }
-        )
+        !self.is_rogue_level()
+            && matches!(
+                self.level.get_tile(at),
+                Tile::Door {
+                    state: DoorState::Broken | DoorState::NoDoor,
+                    ..
+                }
+            )
     }
 
     /// C `cant_squeeze_thru(&youmonst)`, nonzero.
-    // not modelled: can_fog, the hero as fog (M7)
     // C: hack.c cant_squeeze_thru
     pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> Option<Squeeze> {
         use nethacked_data::mondata::{amorphous, bigmonst, is_whirly, noncorporeal, slithy};
         if passes {
             return None;
         }
-        let soft = amorphous(you) || is_whirly(you) || noncorporeal(you) || slithy(you);
+        let soft = amorphous(you)
+            || is_whirly(you)
+            || noncorporeal(you)
+            || slithy(you)
+            || self.can_fog(self.player_id);
         if bigmonst(you) && !soft {
             return Some(Squeeze::Body);
         }
@@ -270,10 +292,13 @@ impl SimulationWorld {
     }
 
     /// A steadfast target is not moved (C `mhitm_knockback`).
-    // not modelled: the steed (M7), "and %s " of `you_dont_budge`
     // C: uhitm.c mhitm_knockback
     fn knockback_holds(&mut self, mdef: ActorId, u_def: bool, events: &mut Vec<GameEvent>) {
-        if u_def {
+        let steed = self.usteed().filter(|&s| u_def || s == mdef);
+        if let Some(steed) = steed {
+            let who = y_monnam(&self.monster_view(steed), self.locale);
+            self.rider_says(RiderLine::DontBudge(&who), events);
+        } else if u_def {
             say(events, &Messages::you_dont_budge(None, self.locale));
         } else if self.canseemon(&self.arena.actors[mdef]) {
             let view = self.monster_view(mdef);
@@ -283,18 +308,23 @@ impl SimulationWorld {
 
     /// "The red dragon knocks you back with a forceful blow!" (C
     /// `mhitm_knockback`), or the feel of an unseen foe knocked back.
+    /// `was_u`: her steed is, for she is stuck in its cursed saddle.
     // C: uhitm.c mhitm_knockback
     fn knockback_message(
         &mut self,
         (magr, mdef): (ActorId, ActorId),
-        moves: bool,
+        was_u: bool,
+        how: &str,
         events: &mut Vec<GameEvent>,
     ) {
         let (u_agr, u_def) = (magr == self.player_id, mdef == self.player_id);
-        let how = Messages::knocked_how(false, moves, self.locale);
         if u_def || self.canseemon(&self.arena.actors[mdef]) {
             let agr = (!u_agr).then(|| monnam_cap(&self.monster_view(magr), self.locale));
             let def = (!u_def).then(|| y_monnam(&self.monster_view(mdef), self.locale));
+            let def = match was_u {
+                true => def.map(|steed| Messages::you_and_steed(&steed, self.locale)),
+                false => def,
+            };
             let forceful = self.rn2(2) != 0;
             let blow = self.rn2(2) != 0;
             let line = Messages::knocks_back(
@@ -328,11 +358,7 @@ impl SimulationWorld {
         if mdef == self.player_id {
             self.hurtle(dx, dy, knockdistance, false, events);
             *hitflags = *hitflags | MAttk::HIT;
-            self.set_apparxy(magr); // update magr's idea of where you are
-            let stunned = self.stunned();
-            if !stunned && self.rn2(4) == 0 {
-                self.make_stunned((knockdistance + 1) as u32, true, events); // 2 or 3
-            }
+            self.knocked_silly(magr, knockdistance, events);
         } else {
             self.mhurtle(mdef, dx, dy, knockdistance, events);
             if !u_agr {
@@ -345,10 +371,23 @@ impl SimulationWorld {
                 if let Some(m) = self.arena.actors.get_mut(mdef) {
                     m.mon.mstun = true;
                 }
+                if self.is_usteed(mdef) {
+                    self.set_apparxy(magr);
+                }
             }
         }
         if !u_agr && self.arena.actors[magr].is_dead {
             *hitflags = *hitflags | MAttk::AGR_DIED;
+        }
+    }
+
+    /// The hero is elsewhere now, and may be stunned.
+    // C: part of uhitm.c mhitm_knockback
+    fn knocked_silly(&mut self, magr: ActorId, distance: i32, events: &mut Vec<GameEvent>) {
+        self.set_apparxy(magr); // update magr's idea of where you are
+        let stunned = self.stunned();
+        if !stunned && self.rn2(4) == 0 {
+            self.make_stunned((distance + 1) as u32, true, events); // 2 or 3
         }
     }
 }

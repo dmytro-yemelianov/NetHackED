@@ -1,0 +1,23 @@
+; s1-loot-confused-2: confused looting
+@turns
+@magic
+@forms
+@nowizard
+@want @doloot_core pickup\.c:220
+@retry 8
+yn-default n
+setup
+identify
+set confused 100
+probe
+log on
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+log off
+probe

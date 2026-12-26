@@ -89,6 +89,7 @@ impl SimulationWorld {
     /// it saves the bones level; the engine, when the next hero comes.
     // not modelled: the sex of the dead hero, `mextra->ebones`, and what C
     // does first, `clear_bypasses` and `unpunish` (M8)
+    // not modelled: `unleash_all`, `dismount_steed` for bones (M8)
     // C: bones.c savebones
     fn make_bones_ghost(&mut self, bones: &BonesData, events: &mut Vec<GameEvent>) {
         let Some(species) = self.species_named("ghost") else {

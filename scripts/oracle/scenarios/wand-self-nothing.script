@@ -1,7 +1,7 @@
 ; wand-self-nothing: a wand of nothing zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":416,).*?^ask In what direction\?\ncmd yn \.\n
 @runs 2
 yn-default n
 setup

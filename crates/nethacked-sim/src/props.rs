@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use nethacked_data::mondata::is_flyer;
 use nethacked_data::props::intrinsic::{INTRINSIC, I_SPECIAL, TIMEOUT};
 use nethacked_data::{Prop, WornMask};
 use serde::{Deserialize, Serialize};
@@ -13,6 +14,7 @@ mod brief;
 pub(crate) mod effects;
 mod float;
 mod timeout;
+mod trip;
 pub(crate) use timeout::accessible_at;
 
 /// C `struct prop` (include/prop.h): one property's three words.
@@ -306,7 +308,7 @@ impl SimulationWorld {
         self.invis() && !self.see_invisible()
     }
 
-    /// C `Stealth` (a steed's `BStealth` is not modelled).
+    /// C `Stealth`; `steed_vs_stealth` keeps what a steed blocks of it.
     // C: youprop.h Stealth
     pub fn stealth(&self) -> bool {
         self.unblocked(Prop::Stealth)
@@ -329,10 +331,12 @@ impl SimulationWorld {
             && w.extrinsic & !arti == 0
     }
 
-    /// C `Flying` (a flying steed is not modelled).
+    /// C `Flying`; her steed's own flight counts.
     // C: youprop.h Flying
     pub fn flying(&self) -> bool {
-        self.unblocked(Prop::Flying)
+        let steed = self.usteed().and_then(|s| self.mdat(s));
+        let blocked = self.uprop(Prop::Flying).blocked != 0;
+        self.unblocked(Prop::Flying) || (!blocked && steed.is_some_and(is_flyer))
     }
 
     /// C `Very_fast`: speed from anything but an intrinsic source.

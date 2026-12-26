@@ -2,7 +2,7 @@
 //! `attack_checks`, "Really attack %s?"): its state, its prompt and its
 //! answer.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::Reply;
 use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
@@ -21,9 +21,30 @@ pub struct AttackQuestion {
     /// The energy of the command: the blow takes it, and a refusal is free
     /// (C `context.move = 0`).
     pub spent: u32,
-    /// She kicks at this square (dokick.c), and does not strike.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub kick: Option<Coord>,
+    /// What asked.
+    #[serde(default, skip_serializing_if = "Asker::is_blow")]
+    pub asker: Asker,
+}
+
+/// Who attacks the monster that the question is about.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Asker {
+    /// A blow (uhitm.c `do_attack`).
+    #[default]
+    Blow,
+    /// A kick at this square (dokick.c).
+    Kick(Coord),
+    /// A pick or an axe swung to `(dx, dy)` (dig.c `use_pick_axe2`): a refusal
+    /// takes the move, and a target that dodges leaves her to dig.
+    Dig { tool: ItemId, way: (i32, i32) },
+    /// A polearm (apply.c `use_pole`).
+    Pole { pole: ItemId },
+}
+
+impl Asker {
+    fn is_blow(&self) -> bool {
+        *self == Asker::Blow
+    }
 }
 
 impl AttackQuestion {
@@ -54,15 +75,28 @@ impl SimulationWorld {
             self.pending = Some(PendingQuestion::Attack(q));
             return events;
         }
-        if reply == Reply::Yes {
-            match q.kick {
-                Some(at) => {
-                    // C asks inside dokick, which keeps the square
-                    (self.kickedloc, self.moveloop.kicked_now) = (Some(at), true);
-                    self.kick_agreed(q.target, at, &mut events);
-                }
-                None => _ = self.attack_blow(q.target, false, &mut events),
+        let yes = reply == Reply::Yes;
+        match q.asker {
+            Asker::Kick(at) if yes => {
+                // C asks inside dokick, which keeps the square
+                (self.kickedloc, self.moveloop.kicked_now) = (Some(at), true);
+                self.kick_agreed(q.target, at, &mut events);
             }
+            Asker::Blow if yes => _ = self.attack_blow(q.target, false, &mut events),
+            Asker::Dig { tool, way } => {
+                if yes && !self.attack_blow(q.target, false, &mut events) {
+                    self.dig_where_dodged(tool, way, &mut events);
+                }
+            }
+            Asker::Pole { pole } => {
+                // the rest of use_pole and of doapply say what it takes
+                self.pole_attack_agreed(pole, yes.then_some(q.target), &mut events);
+                return events;
+            }
+            Asker::Kick(_) | Asker::Blow => {}
+        }
+        // do_attack's TRUE, which use_pick_axe2 answers with ECMD_TIME
+        if yes || matches!(q.asker, Asker::Dig { .. }) {
             self.scheduler.hero_act(q.spent);
         }
         events

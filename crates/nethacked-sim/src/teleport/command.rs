@@ -51,7 +51,6 @@ impl SimulationWorld {
     /// C `tele_to_rnd_pet()`: the hero goes next to a pet of hers picked at
     /// random, if the square there is good.
     // C: teleport.c tele_to_rnd_pet
-    #[allow(dead_code)] // apply.c use_magic_whistle is M7's
     pub(crate) fn tele_to_rnd_pet(&mut self, events: &mut Vec<GameEvent>) {
         if self.noteleport_level(self.player_id) {
             return; // impossible()
@@ -137,7 +136,6 @@ impl SimulationWorld {
     }
 
     /// `dotele` with a teleportation trap underfoot.
-    // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c dotele
     fn dotele_by_trap(
         &mut self,
@@ -150,6 +148,10 @@ impl SimulationWorld {
             events,
             &Messages::onto_the_teleportation_trap(&verb, self.locale),
         );
+        if !self.next_to_u(events) {
+            say(events, Messages::you_shudder(self.locale));
+            return 0;
+        }
         if trap_once {
             self.vault_tele(events);
         } else if let Some(c) = teledest {
@@ -158,11 +160,11 @@ impl SimulationWorld {
             self.move_ctx.travelcc = (0, 0);
             self.tele(events);
         }
+        let _ = self.next_to_u(events);
         1
     }
 
     /// `dotele` without a trap: teleportitis at a level that masters it.
-    // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c dotele
     fn dotele_at_will(&mut self, break_the_rules: bool, events: &mut Vec<GameEvent>) -> i32 {
         if !break_the_rules {
@@ -181,8 +183,13 @@ impl SimulationWorld {
                 return self.spelleffects(K::SPE_TELEPORT_AWAY, true, false, events);
             }
         }
+        if !self.next_to_u(events) {
+            say(events, Messages::you_shudder(self.locale));
+            return 0;
+        }
         self.move_ctx.travelcc = (0, 0);
         if !self.scrolltele(None, PositionPurpose::TeleportAtWill, events) {
+            let _ = self.next_to_u(events);
             self.more_hungry(100, events);
         }
         1

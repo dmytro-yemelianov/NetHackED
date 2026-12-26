@@ -1,7 +1,7 @@
 ; poly-control-elf: controlled polymorph, typed elf (polyself)
 @turns
 @magic
-@want turn|new
+@want ^msg [^\n]*You turn into a Grey-elf!
 yn-default n
 setup
 identify

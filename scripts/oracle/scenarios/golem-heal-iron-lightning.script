@@ -1,7 +1,7 @@
 ; golem-heal-iron-lightning: a iron golem zaps itself with lightning (ugolemeffects)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":434,)(?=.*^msg [^\n]*You zap yourself, but seem unharmed\.).*?^ask In what direction\?\ncmd yn \.
 @runs 3
 yn-default n
 setup

@@ -4,23 +4,34 @@
 //! `float_up`, `float_down`; do.c `dodown`; fountain.c `floating_above`)
 //! and strangling (timeout.c `choke_dialogue`).
 
+use crate::commands::ring_prefix;
 use crate::{Locale, Messages};
 
 impl Messages {
     /// C `doputon`: "Your %s%s are full, and you're already wearing an
     /// amulet and %s." ("ring-", `fingers_or_gloves(FALSE)`, "some lenses"
     /// or "a blindfold").
-    pub fn puton_full(lenses: bool, locale: Locale) -> &'static str {
-        match (locale, lenses) {
-            (Locale::En, true) => {
-                "Your ring-fingers are full, and you're already wearing an amulet and some lenses."
+    pub fn puton_full(ring: bool, fingers: &str, lenses: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let eyes = if lenses { "some lenses" } else { "a blindfold" };
+                format!(
+                    "Your {}{fingers} are full, and you're already wearing an amulet and {eyes}.",
+                    ring_prefix(ring)
+                )
             }
-            (Locale::En, false) => {
-                "Your ring-fingers are full, and you're already wearing an amulet and a blindfold."
-            }
-            (Locale::Uk, true) => "Ваші пальці для каблучок зайняті, а ще на вас амулет і лінзи.",
-            (Locale::Uk, false) => {
-                "Ваші пальці для каблучок зайняті, а ще на вас амулет і пов'язка."
+            Locale::Uk => {
+                let eyes = if lenses {
+                    "лінзи"
+                } else {
+                    "пов'язка"
+                };
+                match ring {
+                    true => {
+                        format!("Ваші пальці для каблучок зайняті, а ще на вас амулет і {eyes}.")
+                    }
+                    false => format!("На вас уже дві каблучки, а ще амулет і {eyes}."),
+                }
             }
         }
     }
@@ -228,14 +239,27 @@ impl Messages {
     /// "You can see again." (hallucinating, "Far out!  Everything is all
     /// cosmic again!"), or under a blindfold `Your(eyemsg, eyes, "itch")`,
     /// "Your eyes momentarily itch." (`sees`: the hero sees now).
-    pub fn blinded_timeout(sees: bool, hallu: bool, locale: Locale) -> &'static str {
-        match (locale, sees, hallu) {
-            (Locale::En, true, false) => "You can see again.",
-            (Locale::En, true, true) => "Far out!  Everything is all cosmic again!",
-            (Locale::En, false, _) => "Your eyes momentarily itch.",
-            (Locale::Uk, true, false) => "Ви знову бачите.",
-            (Locale::Uk, true, true) => "Отакої!  Усе знову космічне!",
-            (Locale::Uk, false, _) => "Ваші очі на мить сверблять.",
+    pub fn sees_again(hallu: bool, locale: Locale) -> &'static str {
+        match (locale, hallu) {
+            (Locale::En, false) => "You can see again.",
+            (Locale::En, true) => "Far out!  Everything is all cosmic again!",
+            (Locale::Uk, false) => "Ви знову бачите.",
+            (Locale::Uk, true) => "Отакої!  Усе знову космічне!",
+        }
+    }
+
+    /// C `make_blinded`, `make_hallucinated`: `eyemsg`, "Your %s momentarily %s.", of a
+    /// hero who is blindfolded; her eyes twitch or itch.
+    // C: potion.c make_blinded, make_hallucinated
+    pub fn eyes_momentarily(eyes: &str, twitch: bool, locale: Locale) -> String {
+        let verb = if twitch { "twitch" } else { "itch" };
+        match (locale, twitch) {
+            (Locale::En, _) => {
+                let verb = crate::grammar::vtense(Some(eyes), verb);
+                format!("Your {eyes} momentarily {verb}.")
+            }
+            (Locale::Uk, true) => "Ваші очі на мить сіпаються.".into(),
+            (Locale::Uk, false) => "Ваші очі на мить сверблять.".into(),
         }
     }
 

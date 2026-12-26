@@ -1,0 +1,26 @@
+; h1-shade-engulf: an engulfing form and a shade
+@turns
+@magic
+@forms
+@want ^msg Your attempt to surround the shade is harmless\.
+@retry 6
+yn-default n
+setup
+identify
+monset shade hp 400
+monset shade hpmax 400
+set form purple_worm
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

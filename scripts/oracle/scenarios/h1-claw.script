@@ -1,0 +1,26 @@
+; h1-claw: the attacks of a owlbear
+@turns
+@magic
+@forms
+@want is being crushed\.
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form owlbear
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

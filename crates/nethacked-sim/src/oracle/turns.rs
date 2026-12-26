@@ -29,18 +29,26 @@ mod magic_keys;
 mod replies;
 mod setup;
 use keys::{
-    asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
-    picked, travel_action, travel_picking, Command,
+    answers_after, asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix,
+    is_setup, picked, travel_action, travel_picking, Command,
 };
-use setup::{looked, set_up};
+use replies::without_debug;
+use setup::{ends_at_die, looked, set_up, told_of_her_load};
 
 /// The lines after which C reads the cursor's keys.
 const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
-    Messages::where_teleported,
     Messages::cast_where,
     Messages::jump_where,
     Messages::explosion_where,
+    Messages::where_to_hit,
 ];
+
+/// Whether `m` asks a teleport's square, of the hero or of her and her steed.
+fn asks_where_to(m: &str) -> bool {
+    let steed = m.strip_prefix("Where do you and ");
+    let steed = steed.and_then(|m| m.strip_suffix(" want to be teleported?"));
+    m == Messages::where_teleported(steed, Locale::En)
+}
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -72,6 +80,9 @@ pub struct TurnReport {
     /// Why the replay stopped without a difference: a key the table has no
     /// action for.
     pub stopped: Option<String>,
+    /// The command, from 0, in which C's debug hero outlived her death: the
+    /// trace has commands after it, which are not played.
+    pub outlived: Option<usize>,
     /// The C function of the command it stopped at, when the engine does not
     /// have it yet (`magic_keys`).
     pub not_ported: Option<&'static str>,
@@ -130,9 +141,8 @@ impl Turns {
     /// What the cursor's `keys` say: the square they pick from where she is,
     /// or, for a teleport, the one she lands on.
     fn cursor_answer(&self, keys: &[String]) -> Option<String> {
-        let asked = Messages::where_teleported(Locale::En);
-        let start = self.actual.as_ref().map(|w| w.hero_coord());
-        match start.filter(|_| !self.msgs.iter().any(|m| m == asked)) {
+        let start = { self.actual.as_ref() }.map(|w| magic_keys::cursor_start(w, &self.msgs));
+        match start.filter(|_| !self.msgs.iter().any(|m| asks_where_to(m))) {
             Some(start) => cursor_moved(start, keys),
             None => Some(cursor_reply(&self.exp.world)),
         }
@@ -154,12 +164,23 @@ impl Turns {
         if self.group.is_empty() && !browses {
             return;
         }
-        if browses || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
+        if browses || asks_where_to(m) || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
             self.cursor = Some(self.group.len());
         }
         if !browses {
             self.msgs.push(m.to_string());
         }
+    }
+
+    /// [`Self::close`] with a command of the trace still to come: a replay
+    /// that stops with nothing against it stopped at a death she outlived.
+    fn close_before_more(&mut self) -> bool {
+        let goes_on = self.close();
+        let r = &mut self.report;
+        if !goes_on && r.difference.is_none() && r.stopped.is_none() {
+            r.outlived = Some(r.commands - 1);
+        }
+        goes_on
     }
 
     /// The group is over: play it and compare.
@@ -174,6 +195,7 @@ impl Turns {
         if let Some(from) = self.cursor.take() {
             let keys = group.split_off(from);
             replies.extend(self.cursor_answer(&keys));
+            replies.extend(answers_after(keys));
         }
         let actual = self.actual.get_or_insert_with(|| looked(&self.exp.world));
         let (draws, msgs) = (
@@ -181,8 +203,8 @@ impl Turns {
             std::mem::take(&mut self.msgs),
         );
         if group.iter().any(|g| is_setup(g)) {
-            self.exp.end_group(); // the lines that wait for the block's end
-                                  // C's own lines make the world; its draws and messages are not a command's
+            // C's own lines make the world; its draws and messages are not a command's
+            self.exp.end_group();
             (*actual, self.touched) = (set_up(&self.exp.world, &group, draws), Touched::default());
             return true;
         }
@@ -263,6 +285,7 @@ fn step(
     forced: bool,
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
+    setup::energy_without_speed(actual);
     let debug_polyself = matches!(command, Command::Polyself);
     let action = match command {
         Command::Act(action) => Some(action),
@@ -316,20 +339,6 @@ fn step(
     events
 }
 
-/// C's line without what its debug mode adds to it (the kit runs in debug mode, the
-/// engine has none): priest.c:649's " (base %ld)" in the priest's request. And the line of
-/// eat.c:2184, which the kit's C (a macOS build) says of an apple where the engine, as C's
-/// UNIX build, says "Core dumped.".
-fn without_debug(msg: &str) -> String {
-    if msg == "Delicious!  Must be a Macintosh!" {
-        return "Core dumped.".into();
-    }
-    match msg.split_once(" (base ") {
-        Some((line, _)) if msg.ends_with(").") => format!("{line}."),
-        _ => msg.to_string(),
-    }
-}
-
 /// Plays one action on `actual` (after C's `m` prefix when `forced`) and
 /// compares it with the expected world.
 fn play(
@@ -380,17 +389,20 @@ fn play(
             stub,
         ));
     }
+    if touched.outlived && !dead {
+        let text = "C's hero dies in this command (Die?), Rust's lives on";
+        return Some((None, DiffKind::Hero, text.into(), stub));
+    }
     if dead && (touched.outlived || !touched.hero) {
         return None; // C's `done` writes no state of a game that is over
     }
-    let diffs = compare_state(actual, exp, touched);
-    diffs.into_iter().next().map(|d| {
-        let id = d
-            .text
-            .strip_prefix("mon ")
-            .and_then(|t| t.split(' ').next());
-        (id.and_then(|i| i.parse().ok()), d.kind, d.text, stub)
-    })
+    let first = compare_state(actual, exp, touched).into_iter().next();
+    first.map(|d| (monster_of(&d.text), d.kind, d.text, stub))
+}
+
+/// The id of the monster a difference is about.
+fn monster_of(text: &str) -> Option<u32> {
+    text.strip_prefix("mon ")?.split(' ').next()?.parse().ok()
 }
 
 /// Plays the hero's commands of the trace and compares the world after each
@@ -411,22 +423,12 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
     replay_turns_from(t, |_| {})
 }
 
-/// The loader of `t`, in debug mode if the player gives a command that only that mode has: no
-/// line of a trace names the mode, and the other replays do without it.
-fn loader_of(t: &Trace) -> Loader {
-    let debug = |c: &str| matches!(c, "key ^W" | "ext polyself");
-    let mut events = t.events.iter();
-    let mut loader = Loader::new(t);
-    loader.world.replay.wizard = events.any(|e| matches!(e, TraceEvent::Cmd(c) if debug(c)));
-    loader
-}
-
 /// [`replay_turns`] of a world that `prepare` completes before the first
 /// command, with what the trace's scenario made and no line of it tells: the
 /// buried objects of the level.
 pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> TurnReport {
     let mut s = Turns {
-        exp: loader_of(t),
+        exp: Loader::new(t),
         actual: None,
         group: Vec::new(),
         draws: Vec::new(),
@@ -438,12 +440,10 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
     };
     for e in &t.events {
         if let TraceEvent::Cmd(c) = e {
-            let last_is_prefix = s
-                .group
-                .last()
-                .is_some_and(|g| g.strip_prefix("key ").is_some_and(is_prefix));
+            let last_key = s.group.last().and_then(|g| g.strip_prefix("key "));
+            let last_is_prefix = last_key.is_some_and(is_prefix);
             let picking = travel_picking(&s.group) || s.cursor_moves();
-            if !is_answer(c) && !last_is_prefix && !picking && !s.close() {
+            if !is_answer(c) && !last_is_prefix && !picking && !s.close_before_more() {
                 break;
             }
             if s.group.is_empty() {
@@ -453,7 +453,9 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
                 if s.actual.is_none() {
                     // the trace does not name `u.urooms`: they are those of her square
                     s.exp.world.hero_stands_in_rooms();
+                    told_of_her_load(&mut s.exp.world);
                     prepare(s.actual.insert(s.exp.world.clone()));
+                    s.actual = s.actual.as_ref().map(looked);
                 }
                 s.start_turn = s.turn();
                 s.touched = Touched::default();
@@ -477,6 +479,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
         }
     }
     if s.report.difference.is_none() && s.report.stopped.is_none() {
+        s.touched.outlived |= ends_at_die(t);
         s.close();
     }
     s.report.skipped = s.exp.skipped.clone();

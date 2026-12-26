@@ -20,7 +20,7 @@ macro_rules! replays {
     )*};
 }
 
-// All draws agree, or those up to the quest's own monsters (M7).
+// All draws agree.
 replays! {
     archeologist_fill_a: "Arc-fila", 3209;
     minetown_2: "minetn-2", 1322;

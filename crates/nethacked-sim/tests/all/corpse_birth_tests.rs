@@ -585,7 +585,7 @@ fn literal_birth_transition_streams_preserve_installed_and_cancelled_serials() {
                     },
                     |_| false,
                     |bound| match bound {
-                        1 | 2 | 37 | 1000 => 0,
+                        1 | 2 | 3 | 37 | 1000 => 0,
                         4 => 1,
                         _ => panic!("unexpected literal bound"),
                     },
@@ -594,10 +594,10 @@ fn literal_birth_transition_streams_preserve_installed_and_cancelled_serials() {
             let id = world
                 .attach_generated_item(tree, ItemLocation::Limbo)
                 .unwrap();
-            let initial_count = u64::from(initial == 0 || initial == 1);
+            let initial_count = u64::from(initial != 2);
             let replaced = initial != 0 || final_kind != 0;
-            let final_count = u64::from(replaced && (final_kind == 0 || final_kind == 1));
-            if final_kind == 2 || final_kind == 3 {
+            let final_count = u64::from(replaced && final_kind != 2);
+            if final_kind == 2 {
                 assert!(world.object_timers.entries().is_empty());
             } else {
                 assert_eq!(world.object_timers.entries().len(), 1);
@@ -608,10 +608,10 @@ fn literal_birth_transition_streams_preserve_installed_and_cancelled_serials() {
                 );
                 assert_eq!(
                     (timer.kind, timer.due),
-                    if final_kind == 1 {
-                        (Kind::ReviveMonster, 75)
-                    } else {
-                        (Kind::RotCorpse, 323)
+                    match final_kind {
+                        1 => (Kind::ReviveMonster, 75),
+                        3 => (Kind::ReviveMonster, 85), // the 12th turn
+                        _ => (Kind::RotCorpse, 323),
                     }
                 );
             }

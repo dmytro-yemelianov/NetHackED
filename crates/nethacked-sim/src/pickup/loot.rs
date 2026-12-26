@@ -31,7 +31,6 @@ pub(super) enum Looted {
 
 impl SimulationWorld {
     /// C `doloot()`.
-    // not modelled: reverse_loot of a confused hero, which finds nothing here (M8)
     // C: pickup.c doloot, doloot_core
     pub(crate) fn doloot(&mut self, events: &mut Vec<GameEvent>) {
         if self.check_capacity(events) {
@@ -41,31 +40,29 @@ impl SimulationWorld {
             return self.cannot_loot(CannotLoot::NoHands, events);
         }
         if self.hero.afflictions.transient.confused > 0 {
-            let _ = self.rn2(6);
+            if self.rn2(6) != 0 && self.reverse_loot(events) {
+                return self.scheduler.hero_act(NORMAL_SPEED);
+            }
             if self.rn2(2) != 0 {
                 self.cannot_loot(CannotLoot::Confused, events);
                 return self.scheduler.hero_act(NORMAL_SPEED);
             }
         }
+        self.loot_containers(events);
+    }
+
+    /// `doloot_core` underfoot, from `lootcont`.
+    // C: pickup.c doloot_core
+    pub(super) fn loot_containers(&mut self, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
-        let conts = self.containers_at(here);
+        let mut conts = self.arena.items_at_floor(here);
+        conts.retain(|&o| self.otyp(o).is_some_and(is_container));
         if conts.is_empty() {
             if matches!(self.level.get_tile(here), Tile::Grave { .. }) {
                 self.cannot_loot(CannotLoot::Grave, events);
             }
             return self.loot_beside(events);
         }
-        self.loot_containers(here, conts, events);
-    }
-
-    /// `doloot_core`: `conts` lie on `here`, her square.
-    // C: pickup.c doloot_core
-    pub(super) fn loot_containers(
-        &mut self,
-        here: Coord,
-        conts: Vec<ItemId>,
-        events: &mut Vec<GameEvent>,
-    ) {
         if !self.able_to_loot(here, true, events) {
             return;
         }
@@ -85,13 +82,6 @@ impl SimulationWorld {
         self.loot_next(conts, false, events);
     }
 
-    /// The containers on the floor of `at`.
-    pub(super) fn containers_at(&self, at: Coord) -> Vec<ItemId> {
-        let mut conts = self.arena.items_at_floor(at);
-        conts.retain(|&o| self.otyp(o).is_some_and(is_container));
-        conts
-    }
-
     /// Whether a container lies underfoot that the hero has seen.
     pub fn container_here(&self) -> bool {
         let here = self.arena.items_at_floor(self.hero_coord());
@@ -104,7 +94,7 @@ impl SimulationWorld {
     pub fn looted(&self) -> Option<ItemId> {
         match &self.pending {
             Some(PendingQuestion::Loot(q)) => match &q.stage {
-                LootStage::Which(_) | LootStage::Saddle(_) => None,
+                LootStage::Which(_) => None,
                 LootStage::Do(run) | LootStage::Step(run) => Some(run.container),
             },
             _ => None,
@@ -117,7 +107,6 @@ impl SimulationWorld {
     }
 
     /// C `able_to_loot(x, y, looting)`; else she tips.
-    // not modelled: an unskilled rider's line (M7)
     // C: pickup.c able_to_loot
     pub(super) fn able_to_loot(
         &mut self,
@@ -126,7 +115,10 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         if !self.can_reach_floor_here() {
-            self.cant_reach_floor_line(events);
+            match self.unskilled_rider() {
+                Some(steed) => self.rider_cant_reach(steed, events),
+                None => self.cant_reach_floor_line(events),
+            }
             return false;
         }
         let tile = self.level.get_tile(at);
@@ -189,7 +181,7 @@ impl SimulationWorld {
     }
 
     /// The end of the command.
-    pub(super) fn loot_done(&mut self, took: bool, events: &mut Vec<GameEvent>) {
+    fn loot_done(&mut self, took: bool, events: &mut Vec<GameEvent>) {
         self.moveloop.loot_reset_justpicked = false;
         if self.ending.game.is_some() {
             return;
@@ -252,7 +244,7 @@ impl SimulationWorld {
 
     /// C `u_handsy()`: she has a hand, and it is free; else her line.
     // C: pickup.c u_handsy
-    pub(super) fn u_handsy(&mut self, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn u_handsy(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let why = if self.hero_nohands() {
             CannotLoot::NoHands
         } else if !self.freehand() {
@@ -265,7 +257,6 @@ impl SimulationWorld {
     }
 
     /// C `use_container(&obj, held, more_containers)` up to its question.
-    // not modelled: observe_quantum_cat and its SchroedingersBox (M7)
     // C: pickup.c use_container
     fn use_container(
         &mut self,
@@ -300,17 +291,21 @@ impl SimulationWorld {
             }
             return Looted::Abort(true);
         }
+        let quantum_cat = self.is_schroedingers_box(obj);
+        if quantum_cat {
+            self.observe_quantum_cat(obj, true, true, events);
+        }
         let item = &self.arena.items[obj];
-        let changed = item.is_bag_of_holding && item.buc.is_cursed() && self.has_contents(obj);
+        let cursed_mbag = item.is_bag_of_holding && item.buc.is_cursed() && self.has_contents(obj);
         let mut run = LootRun {
             container: obj,
             more,
-            changed,
-            used: false,
+            changed: quantum_cat || cursed_mbag,
+            used: quantum_cat,
             took,
             steps: Vec::new(),
         };
-        let loss = match changed {
+        let loss = match cursed_mbag {
             true => self.boh_loss(obj, held, events),
             false => 0,
         };

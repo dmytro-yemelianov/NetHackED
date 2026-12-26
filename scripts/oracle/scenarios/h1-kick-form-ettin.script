@@ -1,0 +1,25 @@
+; h1-kick-form-ettin: kicking in a giant's form
+@turns
+@magic
+@forms
+@want kick
+@retry 8
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+set form ettin
+set mh 600
+set mtimedone 900
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

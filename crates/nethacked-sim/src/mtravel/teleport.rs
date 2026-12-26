@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::passes_walls;
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{Messages, Reappears};
 use nethacked_types::{Coord, BOLT_LIM, COLNO, ROWNO};
 
@@ -24,11 +25,12 @@ impl SimulationWorld {
     /// `rnd(COLNO - 1)` and `rn2(ROWNO)`, then every free square in an order
     /// shuffled here, and last a square that only `goodpos` takes. False
     /// when there is none. A monster in column 0 is arriving from elsewhere.
-    // not modelled: the steed, whose teleport takes the hero along (M7); the
-    // debug choice of a place, `control_mon_tele`, which keeps C's `false`
+    // not modelled: the debug choice of a place, `control_mon_tele` (M8), which
+    // keeps C's `false`
     // C: teleport.c rloc
     pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
         if self.is_usteed(mon) {
+            self.tele(events);
             return true;
         }
         let Some(found) = self.rloc_spot(mon) else {
@@ -217,8 +219,10 @@ impl SimulationWorld {
             self.arena.actors[mon].mon.mstrategy &= !STRAT_APPEARMSG;
             let together = stuck && self.hero_coord() != self.plight.u0();
             self.rloc_line(mon, (from, c), (telemsg, appearmsg, together), events);
-            // not modelled: gc.current_wand, a wand of teleportation that is
-            // then known: no zap of the engine teleports a monster (M7)
+            let wand = self.attack.current_wand.and_then(|w| self.otyp(w));
+            if wand == Some(K::WAN_TELEPORTATION) {
+                self.makeknown(K::WAN_TELEPORTATION);
+            }
         }
         self.rloc_shop_goods(mon, resident_shk, (from, c), events);
         self.rloc_ends(mon, events);

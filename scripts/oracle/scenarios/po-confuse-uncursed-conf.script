@@ -1,7 +1,7 @@
 ; po-confuse-uncursed-conf: a confused uncursed confuse monster
 @turns
 @magic
-@want (?i)confus|less|steady|dizzy
+@want \A(?=.*^msg [^\n]*Being confused, you mispronounce)(?=.*^msg [^\n]*Your hands begin to glow purple\.)
 @retry 3
 yn-default n
 setup

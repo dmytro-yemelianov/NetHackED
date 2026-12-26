@@ -65,8 +65,20 @@ impl SimulationWorld {
             identified: !self.not_fully_identified(id),
             unpaid: self.unpaid_quote(id),
             partly_used: self.partly_used(id),
+            leashed_to: self.leashed_to(id),
             ..self.record_view(item)
         }
+    }
+
+    /// `doname`'s " (attached to %s)": the living monster on this leash.
+    // C: part of `doname_base` (objnam.c)
+    fn leashed_to(&self, id: ItemId) -> Option<String> {
+        use nethacked_i18n::monnam::noit_mon_nam;
+        let leashmon = self
+            .leash_in_use(id)
+            .then(|| self.arena.items[id].obj.leashmon)?;
+        let pet = self.find_mid(leashmon, crate::corpse_revival::revive::FM_FMON)?;
+        Some(noit_mon_nam(&self.monster_view(pet), self.locale))
     }
 
     /// `doname`'s "partly used": a lit candle's fuel is measured by its timer.
@@ -104,6 +116,7 @@ impl SimulationWorld {
             monster: self.mon_view(item, typ.kind),
             quan: item.quantity,
             spe: i32::from(item.enchantment),
+            wizard: self.wizard(),
             buc: item.buc,
             known: o.known,
             dknown: o.dknown,
@@ -269,7 +282,7 @@ impl SimulationWorld {
     }
 
     /// C `ONAME(obj)`: the object's name; an artifact's is its own.
-    fn oname_of(&self, item: &ItemRecord) -> Option<String> {
+    pub(crate) fn oname_of(&self, item: &ItemRecord) -> Option<String> {
         if item.obj.oname.is_some() {
             return item.obj.oname.clone();
         }

@@ -1,7 +1,7 @@
 ; engrave-wand-locking: a wand of locking (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":426,)(?=.*^msg [^\n]*You write in the dust with a crystal wand\.)
 yn-default n
 setup
 probe

@@ -1,33 +1,21 @@
 //! The pieces of the hero's step (C `domove`): its cost, swapping places,
 //! pushing a boulder, and what happens on the square the hero arrives on.
 
-use nethacked_arena::{ActorId, ItemId};
-use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_i18n::LiquidLine;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, TrapType};
 
 use crate::ball::Dragged;
 use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
 use crate::object_timers::ObjectTimerKind;
-use crate::world::{say, SimulationWorld};
+
+use crate::world::{say, SimulationWorld, SpotGuard};
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::Prop;
 
 impl SimulationWorld {
-    /// The energy one hero step costs: a steed's speed sets it, as
-    /// `NORMAL_SPEED * 12 / speed`, when that is cheaper than walking.
-    pub(crate) fn hero_move_cost(&self) -> u32 {
-        let mount_cost = self.hero.mount.as_ref().and_then(|m| {
-            self.arena
-                .actors
-                .get(m.steed_id)
-                .map(|s| (NORMAL_SPEED * 12) / s.speed.max(1))
-        });
-        nethacked_core::ranged::effective_movement_cost(NORMAL_SPEED, mount_cost)
-    }
-
     /// The hero at `hero_from` and `other` at `to` swap places
     /// (C `domove_swap_with_pet`, hack.c:2154-2176).
     pub(crate) fn swap_hero_with(
@@ -62,9 +50,6 @@ impl SimulationWorld {
     /// The hero steps from `from` onto the free square `to` (C `domove`
     /// after `test_move`): engravings, traps and the shop door; it takes a
     /// move.
-    // not modelled: a displacer beast that swaps places with the hero, with
-    // `minliquid` and `mintrap` (M7); `hideunder` of a hero polymorphed
-    // into a hider (M7)
     // C: hack.c domove_core
     pub(crate) fn step_hero_onto(
         &mut self,
@@ -81,9 +66,12 @@ impl SimulationWorld {
         }];
         self.earth_sense(&mut events);
         self.m_postmove_effect(self.player_id, &mut events);
+        self.exercise_steed(&mut events);
         self.reset_occupations();
         self.run_stops_on(to);
         self.tread_disturbs_zombies();
+        self.moved_hero_hides(&mut events);
+        self.check_leash(from, &mut events);
         self.update_memory(); // vision_recalc(1): the view from here, before what happens here
         self.invocation_message(&mut events);
         self.put_bc_back(dragged, &mut events);
@@ -91,6 +79,16 @@ impl SimulationWorld {
         self.delay_of_dragging(dragged);
         self.scheduler.hero_act(move_cost);
         events
+    }
+
+    /// A hider hides again where she steps, and who poses as an object or a
+    /// piece of furniture becomes noticeable by the move.
+    // C: part of hack.c domove_core
+    pub(crate) fn moved_hero_hides(&mut self, events: &mut Vec<GameEvent>) {
+        self.hideunder(self.player_id, events);
+        if matches!(self.u_ap_type(), MApType::Object | MApType::Furniture) {
+            self.hero_stops_posing();
+        }
     }
 
     /// C `spoteffects(TRUE)` after a step from `from` to `to`: the room is
@@ -108,9 +106,7 @@ impl SimulationWorld {
         self.spoteffects_from(self.plight.u0(), pick, events);
     }
 
-    // not modelled: `inspoteffects`, which a hero who
-    // turns human again on the way needs (M7); `in_steed_dismounting` (M7);
-    // `iflags.terrain_typ`, which classify_terrain of the option
+    // not modelled: `iflags.terrain_typ`, which classify_terrain of the option
     // `terrainstatus`, off by default, keeps (M8)
     // C: hack.c spoteffects
     pub(crate) fn spoteffects_from(
@@ -128,13 +124,44 @@ impl SimulationWorld {
     pub(crate) fn spoteffects_flagged(
         &mut self,
         from: Coord,
-        mut pick: bool,
+        pick: bool,
         trapflag: u32,
         events: &mut Vec<GameEvent>,
     ) {
-        if self.move_ctx.in_lava_effects {
+        let to = self.hero_coord();
+        let terrain = std::mem::discriminant(self.level.get_tile(to));
+        let outer = self.move_ctx.spot;
+        // she who turns human again on the way is not affected all over again,
+        // but for a terrain or a trap that changed
+        let again = outer.is_some_and(|spot| {
+            let trap = self.level.traps.get(&to).map(|t| t.trap_type);
+            let same_trap = spot.trap.is_none() || trap.is_none() || spot.trap == trap;
+            spot.at == to && spot.terrain == terrain && same_trap
+        });
+        if again || self.move_ctx.in_lava_effects {
             return;
         }
+        self.move_ctx.spot = Some(SpotGuard {
+            at: to,
+            terrain,
+            trap: outer.and_then(|spot| spot.trap),
+        });
+        self.spot_affects(from, pick, trapflag, events);
+        // C clears its statics when the outermost call ends
+        if outer.is_none() {
+            self.move_ctx.spot = None;
+        }
+    }
+
+    /// `spoteffects` past its guard against itself.
+    // C: hack.c spoteffects
+    fn spot_affects(
+        &mut self,
+        from: Coord,
+        pick: bool,
+        trapflag: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
         let to = self.hero_coord();
         let typ = |w: &Self, c| std::mem::discriminant(w.level.get_tile(c));
         // moving onto different terrain might cause Lev or Fly to toggle
@@ -151,6 +178,31 @@ impl SimulationWorld {
                 return; // C: done() does not come back
             }
         }
+        if !self.marks.in_steed_dismounting {
+            // else she is checked again later
+            self.trap_and_pickup(to, pick, trapflag, events);
+        }
+        self.warns_of_thin_ice(events);
+        self.monster_at_hero_spot(events);
+    }
+
+    /// C's static `spottraptyp`.
+    // C: hack.c spoteffects
+    fn set_spottrap(&mut self, trap: Option<TrapType>) {
+        if let Some(spot) = &mut self.move_ctx.spot {
+            spot.trap = trap;
+        }
+    }
+
+    /// `spoteffects`' trap and autopickup.
+    // C: hack.c spoteffects
+    fn trap_and_pickup(
+        &mut self,
+        to: Coord,
+        mut pick: bool,
+        trapflag: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
         // a levitation that runs out on this move: no trap twice
         if trap.is_some() && self.levitation_ends_now() {
@@ -165,14 +217,17 @@ impl SimulationWorld {
         if pick && !pit {
             let _ = self.autopickup(events);
         }
-        if trap.is_some() {
+        // a fire trap that melts the ice leads here again: the same trap does
+        // not spring twice, one it turned into does
+        let springing = self.move_ctx.spot.and_then(|spot| spot.trap);
+        if trap.is_some() && springing != trap {
+            self.set_spottrap(trap);
             self.dotrap(to, trapflag, events);
+            self.set_spottrap(None);
         }
         if pick && pit {
             let _ = self.autopickup(events);
         }
-        self.warns_of_thin_ice(events);
-        self.monster_at_hero_spot(events);
     }
 
     /// `spoteffects`: Warning alerts the hero to ice danger.

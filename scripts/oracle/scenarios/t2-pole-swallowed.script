@@ -1,0 +1,21 @@
+; t2-pole-swallowed: no room to use it inside
+@turns
+@magic
+@forms
+@want not enough room
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key m
+key .
+key m
+key .
+key a
+yn a
+log off
+probe

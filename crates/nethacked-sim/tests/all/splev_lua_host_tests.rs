@@ -148,6 +148,11 @@ fn u_reads_the_hero_and_cannot_be_written() {
     );
     let unknown = run(&mut w, "return u.nose").unwrap_err();
     assert_eq!(unknown, "Unknown u table index (line 1 t.lua)");
+    // C: nhlua.c nhl_meta_u_index, the fields of a form
+    (w.hero.mh, w.hero.mhmax, w.hero.mtimedone) = (3, 7, 500);
+    (w.hero.umonster, w.hero.umonnum) = (11, 12);
+    let form = "return u.mh, u.mhmax, u.mtimedone, u.umonster, u.umonnum";
+    gives(&mut w, form, "3 7 500 11 12");
     let set = run(&mut w, "u.uhp = 3").unwrap_err();
     assert_eq!(set, "Cannot set u table values (line 1 t.lua)");
     let text = "u.clear_inventory(); local none = u.inventory:isnull()

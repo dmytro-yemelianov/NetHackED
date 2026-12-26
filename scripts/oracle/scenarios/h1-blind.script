@@ -1,0 +1,26 @@
+; h1-blind: the attacks of a raven
+@turns
+@magic
+@forms
+@want is blinded\.
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form raven
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

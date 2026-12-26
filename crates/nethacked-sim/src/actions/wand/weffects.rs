@@ -5,11 +5,13 @@
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WandDir};
 use nethacked_i18n::Messages;
+use nethacked_types::ItemClass;
 
 use crate::attributes::Attr;
 use crate::end::more_experienced;
 use crate::events::GameEvent;
 use crate::muse::bz_ofs_wan;
+use crate::question::{PendingQuestion, ZapRest};
 use crate::ray::zt_spell;
 use crate::world::{say, SimulationWorld};
 
@@ -42,7 +44,6 @@ pub(crate) type Way = (i32, i32, i32);
 impl SimulationWorld {
     /// C `weffects(obj)`: the wand `obj`, or the fake book of a spell, works
     /// towards `way`.
-    // not modelled: zap_steed, the zap down at her steed (M7c)
     // C: zap.c weffects
     pub(crate) fn weffects(&mut self, obj: ItemId, way: Way, events: &mut Vec<GameEvent>) {
         let Some(otyp) = self.otyp(obj) else {
@@ -50,7 +51,11 @@ impl SimulationWorld {
         };
         let was_unkn = !self.oc_name_known(otyp);
         self.exercise(Attr::Wis, true, events);
-        let disclose = match self.oc_dir(otyp) {
+        let dir = self.oc_dir(otyp);
+        let at_steed = self.usteed().is_some() && dir != Some(WandDir::NoDir);
+        let down = (way.0, way.1) == (0, 0) && way.2 > 0;
+        let disclose = match dir {
+            _ if at_steed && down && self.zap_steed(obj, events) => true,
             Some(WandDir::Immediate) => self.zap_immediate(obj, way, events),
             Some(WandDir::NoDir) => {
                 self.zapnodir(obj, events);
@@ -62,12 +67,43 @@ impl SimulationWorld {
             }
         };
         // C does not come back from the hero's death
-        if disclose && self.ending.game.is_none() {
+        if self.ending.game.is_none() && !self.zap_waits_for_payment(obj, disclose) {
+            self.zap_discloses(obj, disclose, was_unkn);
+        }
+    }
+
+    /// The end of `weffects`: she learns the wand that gave itself away.
+    // C: part of zap.c weffects
+    fn zap_discloses(&mut self, obj: ItemId, disclose: bool, was_unkn: bool) {
+        if disclose {
             self.learnwand(obj);
             if was_unkn {
                 more_experienced(&mut self.progress, 0, 10);
             }
         }
+    }
+
+    /// The shopkeeper asks about the damage of this zap: C runs the rest of `weffects` and
+    /// `dozap` after the answer. A spell's fake book has no such rest.
+    // C: zap.c weffects, shk.c pay_for_damage
+    fn zap_waits_for_payment(&mut self, wand: ItemId, disclose: bool) -> bool {
+        let is_wand = self.oclass(wand) == Some(ItemClass::Wand);
+        let Some(PendingQuestion::PayDamage(q)) = &mut self.pending else {
+            return false;
+        };
+        if is_wand {
+            q.zap = Some(ZapRest { wand, disclose });
+        }
+        is_wand
+    }
+
+    /// The rest of the zap once she has answered the shopkeeper.
+    // C: zap.c weffects, dozap
+    pub(crate) fn zap_after_payment(&mut self, rest: ZapRest, events: &mut Vec<GameEvent>) {
+        let otyp = self.otyp(rest.wand);
+        let was_unkn = otyp.is_some_and(|k| !self.oc_name_known(k));
+        self.zap_discloses(rest.wand, rest.disclose, was_unkn);
+        self.finalize_wand_lifetime(Some(rest.wand), events);
     }
 
     /// `weffects` of an IMMEDIATE wand: whether it gives itself away.

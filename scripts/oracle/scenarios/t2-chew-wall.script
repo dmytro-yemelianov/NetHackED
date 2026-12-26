@@ -1,0 +1,30 @@
+; t2-chew-wall: a rock mole chews through a wall
+@turns
+@magic
+@forms
+@want chew(ing)? .*hole|You chew
+@retry 4
+yn-default n
+setup
+identify
+set form rock_mole
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

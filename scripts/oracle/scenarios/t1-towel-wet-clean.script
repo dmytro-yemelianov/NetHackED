@@ -1,0 +1,15 @@
+; t1-towel-wet-clean: a wet towel, nothing to wipe
+@turns
+@magic
+@forms
+@want \A(?=.*"otyp":234,"quan":1,"spe":[3-5],)(?=.*^msg Your face and hands are already clean\.)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

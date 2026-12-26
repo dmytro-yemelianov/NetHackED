@@ -1,0 +1,17 @@
+; s1-saddle-fail: the saddle slips off
+@turns
+@magic
+@forms
+@nowizard
+@want pony resists|@use_saddle
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

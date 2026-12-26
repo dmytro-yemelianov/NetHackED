@@ -7,6 +7,7 @@ use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::mondata::{amorphous, is_swimmer, likes_lava, passes_walls, throws_rocks};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::VAULT;
+use nethacked_i18n::monnam::mon_nam;
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, TrapType, COLNO, ROWNO};
 
@@ -39,7 +40,6 @@ impl SimulationWorld {
     /// [`Self::scrolltele_to`] goes on with the answer.
     // not modelled: make_blinded(0L, FALSE) when !Blinded, which only
     // redraws (interface)
-    // not modelled: " and %s" of the steed in the question (M7)
     // C: teleport.c scrolltele, tele
     pub(crate) fn scrolltele(
         &mut self,
@@ -84,8 +84,11 @@ impl SimulationWorld {
         purpose: PositionPurpose,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let prompt = Messages::where_teleported(self.locale);
-        say(events, prompt);
+        let steed = self
+            .usteed()
+            .map(|s| mon_nam(&self.monster_view(s), self.locale));
+        let prompt = Messages::where_teleported(steed.as_deref(), self.locale);
+        say(events, &prompt);
         if let Some(scroll) = scroll {
             self.learnscroll(scroll);
         }
@@ -95,7 +98,7 @@ impl SimulationWorld {
         let (x, y) = self.move_ctx.travelcc;
         let from = isok(i64::from(x), i64::from(y)).unwrap_or(self.hero_coord());
         self.pending = Some(PendingQuestion::Position(PositionQuestion {
-            prompt: prompt.into(),
+            prompt,
             purpose,
             from,
             spent: 0,
@@ -232,7 +235,6 @@ impl SimulationWorld {
     /// C `teleds(nux, nuy, teleds_flags)`: the hero lands at `c`, with "You
     /// materialize in a different location!" for a teleport (C's
     /// `flags.verbose` being on).
-    // not modelled: hideunder and a mimic's disguise of a polymorphed hero (M7)
     // C: teleport.c teleds
     pub(crate) fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
@@ -246,11 +248,14 @@ impl SimulationWorld {
         self.set_ustuck(None); // clears uswallow
         let old = self.hero_coord();
         self.plight.set_u0(old);
+        let mimic = self.youmonst_data().is_some_and(|d| d.glyph == 'm');
+        if !self.hideunder(self.player_id, events) && mimic {
+            self.hero_stops_posing(); // mimics stop being unnoticed
+        }
         if let Some(allow_drag) = bc_moves.filter(|_| !was_swallowed) {
             self.teleds_drag_ball(c, allow_drag, events);
         }
         self.u_on_newpos(c);
-        self.place_steed_with_hero();
         self.earth_sense(events);
         self.fill_pit(old, events);
         self.placebc(events); // if they were taken off the map

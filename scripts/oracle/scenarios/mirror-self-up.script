@@ -1,7 +1,7 @@
 ; mirror-self-up: aimed at the ceiling
 @turns
 @magic
-@want ceiling|reflect|see
+@want ^msg [^\n]*You reflect the ceiling\.
 yn-default n
 setup
 probe

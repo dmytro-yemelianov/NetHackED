@@ -9,6 +9,7 @@ use nethacked_types::Coord;
 use crate::events::GameEvent;
 use crate::shk::keeper::Pronoun;
 use crate::shk::on_level;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 /// The place of a shopkeeper in the line for a dead hero's things (`paybill`): the first in this
@@ -175,11 +176,11 @@ impl SimulationWorld {
     }
 
     /// `inherits` of a shopkeeper who comes after another took it all.
-    // not modelled: mbodypart(shkp, HEAD) of a shopkeeper who is no human (M7)
     // C: shk.c inherits
     fn shk_comes_too_late(&mut self, shkp: ActorId, events: &mut Vec<GameEvent>) {
         let shakes = self.mdat(shkp).is_some_and(has_head) && self.rn2(2) == 0;
-        let his = shakes.then(|| self.noit_pronoun(shkp, Pronoun::His));
+        let head = self.body_part(shkp, Part::Head);
+        let his = shakes.then(|| (self.noit_pronoun(shkp, Pronoun::His), head));
         let shk = self.shknam_cap(shkp);
         let (wakes, goes) = (self.mon_helpless(shkp), !self.inhishop(shkp));
         let line = Messages::shk_looks_at_corpse(&shk, wakes, his, goes, self.locale);
@@ -263,10 +264,12 @@ impl SimulationWorld {
     }
 
     /// C `finish_paybill()`: the shopkeeper who took her things has the gold she has left.
-    // not modelled: unleash_all (M7); drop_upon_death, which puts her things on the shop's floor
+    // not modelled: drop_upon_death, which puts her things on the shop's floor
     // at `repo`, and the end's call before bones (M8)
     // C: shk.c finish_paybill
     pub fn finish_paybill(&mut self, events: &mut Vec<GameEvent>) {
+        // normally done by savebones(), but that's too late in this case
+        self.unleash_all();
         let Some((shkp, _)) = self.hero_rooms.repo else {
             return;
         };

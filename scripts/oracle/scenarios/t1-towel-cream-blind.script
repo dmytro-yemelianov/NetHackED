@@ -1,0 +1,17 @@
+; t1-towel-cream-blind: cream while also blinded
+@turns
+@magic
+@forms
+@want feels clean
+@retry 10
+yn-default n
+setup
+identify
+set ucreamed 20
+set blind 200
+probe
+log on
+key a
+yn a
+log off
+probe

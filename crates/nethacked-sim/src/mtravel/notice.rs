@@ -4,8 +4,10 @@
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::mondata::is_hider;
+use nethacked_data::{MonsterSpeciesId as M, RoleId};
 use nethacked_i18n::Messages;
 
+use crate::end::more_experienced;
 use crate::events::GameEvent;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
@@ -71,11 +73,44 @@ impl SimulationWorld {
 
     /// C `see_monster_closeup(mtmp, photo)` (mon.c:5971): the hero has seen
     /// `mon`'s kind next to her, or photographed it.
-    // not modelled: `mvitals[].seen_close` and `photographed`, the counts of
-    // the hero's lifelist (M8), and a tourist's photographs, her
-    // `more_experienced` and `newexplevel` (M7)
+    /// A tourist learns from the first photograph of each kind.
+    // not modelled: `mvitals[].seen_close` and the counts of the hero's
+    // lifelist (M8)
     // C: mon.c see_monster_closeup
-    pub fn see_monster_closeup(&mut self, _mon: ActorId, _photo: bool) {}
+    pub fn see_monster_closeup(&mut self, mon: ActorId, photo: bool, events: &mut Vec<GameEvent>) {
+        if self.hallucination() || (self.blind() && !self.blind_telepat()) {
+            return;
+        }
+        let m = &self.arena.actors[mon];
+        let (posed, own) = (m.mon.m_ap_type, self.mdat(mon).and_then(|d| d.id));
+        if !photo
+            || m.mon.minvis
+            || m.mon.mundetected
+            || !matches!(posed, MApType::Nothing | MApType::Monster)
+        {
+            return;
+        }
+        // the first photograph is that of the pet she starts with, which
+        // teaches nothing (C startingpet_typ)
+        let pet = m.mon.m_id == self.startingpet_mid && self.progress.photographed.is_empty();
+        let mut kind = own;
+        if own == Some(M::LONG_WORM) && self.attack.notonhead {
+            kind = Some(M::LONG_WORM_TAIL);
+        }
+        if posed == MApType::Monster {
+            // cloned Wizard of Yendor
+            let looks = self.ruleset.monsters.get(m.mon.mappearance as usize);
+            kind = looks.and_then(|d| d.id);
+        }
+        let Some(kind) = kind.filter(|k| self.progress.photographed.insert(*k)) else {
+            return;
+        };
+        if self.role_is(RoleId::Tourist) && !pet && own == Some(kind) {
+            let exper = self.experience_of(&self.arena.actors[mon], 0);
+            more_experienced(&mut self.progress, exper, 0);
+            self.newexplevel(events);
+        }
+    }
 
     /// C `see_nearby_monsters()` (mon.c:6025): the kinds of the monsters next
     /// to the hero that she sees are seen close up.
@@ -93,7 +128,7 @@ impl SimulationWorld {
         for mon in near {
             let m = &self.arena.actors[mon];
             if self.canseemon(m) || (m.mon.mundetected && self.sensemon(m)) {
-                self.see_monster_closeup(mon, false);
+                self.see_monster_closeup(mon, false, &mut Vec::new());
             }
         }
     }

@@ -2,6 +2,7 @@
 //! reads and writes (obj.h): the knowledge bits, both erosion kinds, grease,
 //! the id, the age and the object's own name.
 
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use crate::CorpseSpecies;
@@ -90,6 +91,17 @@ pub struct ObjState {
     /// loses it when it leaves the monster's pack.
     #[serde(skip_serializing_if = "is_zero")]
     pub owornmask: u32,
+    /// C `leashmon` (obj.h, which C keeps in `corpsenm`): the `m_id` of the pet a leash
+    /// is tied to, or of the monster a saddle is on; 0 for none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub leashmon: u32,
+    /// C `ox`: the column of the square it lay on last, 0 while it never lay on one. Not its
+    /// place, which is the record's `location`: a carried object keeps it.
+    #[serde(skip_serializing_if = "is_origin")]
+    pub ox: u8,
+    /// C `oy`: the row of that square.
+    #[serde(skip_serializing_if = "is_origin")]
+    pub oy: u8,
     /// C `unpaid` (obj.h:93): the hero holds it and it is on a shopkeeper's bill.
     pub unpaid: bool,
     /// C `no_charge` (obj.h:98): the shopkeeper does not charge for it.
@@ -106,6 +118,10 @@ fn is_zero(value: &u32) -> bool {
     *value == 0
 }
 
+fn is_origin(value: &u8) -> bool {
+    *value == 0
+}
+
 impl ObjState {
     // C: do_name.c new_oname
     pub fn new_oname(&mut self, name: &str) {
@@ -115,6 +131,12 @@ impl ObjState {
     // C: do_name.c free_oname
     pub fn free_oname(&mut self) {
         self.oname = None;
+    }
+
+    /// `c` is the square it lay on last (`ox`, `oy`).
+    // C: mkobj.c place_object
+    pub fn lay_at(&mut self, c: Coord) {
+        (self.ox, self.oy) = (c.x as u8, c.y as u8);
     }
 
     // C: mkobj.c free_omid
@@ -142,6 +164,7 @@ impl Default for ObjState {
             greased: false,
             nomerge: false,
             age: 0,
+            leashmon: 0,
             oeaten: 0,
             spestudied: 0,
             bypass: false,
@@ -156,6 +179,8 @@ impl Default for ObjState {
             oname: None,
             corpsenm: None,
             owornmask: 0,
+            ox: 0,
+            oy: 0,
             unpaid: false,
             no_charge: false,
             omid: None,

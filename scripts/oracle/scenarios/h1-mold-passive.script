@@ -1,0 +1,21 @@
+; h1-mold-passive: a yellow mold has no speed; its passive stun answers the giant
+@turns
+@magic
+@forms
+@want @passiveum mhitu\.c:2462\n(?:rng [^\n]*\n)*msg It staggers\.
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form yellow_mold
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+log off
+probe

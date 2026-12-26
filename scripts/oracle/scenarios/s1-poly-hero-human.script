@@ -1,0 +1,17 @@
+; s1-poly-hero-human: she changes to a form that can ride
+@turns
+@magic
+@forms
+@want You turn into
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key #
+ext polyself
+line dwarf
+log off
+probe

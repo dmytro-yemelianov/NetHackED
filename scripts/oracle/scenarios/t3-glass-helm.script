@@ -1,0 +1,16 @@
+; t3-glass-helm: a crystal helm
+@turns
+@magic
+@forms
+@want ^cmd key t\n.*?^sq 12 5 pile=\[\{"o_id":\d+,"otyp":96,
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

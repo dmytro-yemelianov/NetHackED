@@ -35,7 +35,7 @@ fn told(events: &[GameEvent]) -> usize {
 }
 
 impl SimulationWorld {
-    fn carries(&self, obj: ItemId) -> bool {
+    pub(super) fn carries(&self, obj: ItemId) -> bool {
         self.arena.items[obj].location == ItemLocation::CarriedBy(self.player_id)
     }
 
@@ -88,12 +88,15 @@ impl SimulationWorld {
         let held = self.carries(bx);
         let record = &self.arena.items[bx];
         let cursed_mbag = record.is_bag_of_holding && record.buc.is_cursed();
+        // where the box is: at her feet, or in her pack
+        let at = self.hero_coord();
         let mut things = self.arena.items_in_container(bx).into_iter().peekable();
         while let Some(otmp) = things.next() {
             if self.ending.game.is_some() {
                 break;
             }
             self.extract_self(otmp); // and removed_from_icebox
+            self.arena.items[otmp].obj.lay_at(at);
             if cursed_mbag && self.rn2(13) == 0 {
                 loss += self.mbag_item_gone(held, otmp, events);
                 // the short list is no longer appropriate
@@ -161,7 +164,7 @@ impl SimulationWorld {
     // C: pickup.c tipcontainer
     fn tip_into(&mut self, otmp: ItemId, target: ItemId, events: &mut Vec<GameEvent>) -> bool {
         if !self.arena.items[target].is_bag_of_holding || !self.bag_explodes(otmp) {
-            self.add_to_container(target, otmp);
+            self.put_in_container(target, otmp, events);
             return false;
         }
         // explicitly mention what item is triggering the explosion
@@ -180,7 +183,6 @@ impl SimulationWorld {
     }
 
     /// C `tipcontainer_checks(box, targetbox, allowempty) == TIPCHECK_OK`.
-    // not modelled: observe_quantum_cat and its SchroedingersBox (M7)
     // C: pickup.c tipcontainer_checks
     fn tipcontainer_checks(
         &mut self,
@@ -214,6 +216,8 @@ impl SimulationWorld {
                 self.tip_charges(bx, target, events);
             }
             false // done already
+        } else if self.is_schroedingers_box(bx) {
+            self.tip_quantum_box(bx, events) || allowempty
         } else if !allowempty && !self.has_contents(bx) {
             self.arena.items[bx].obj.cknown = true;
             let who = capitalize_first(&self.thesimpleoname(bx));
@@ -222,6 +226,20 @@ impl SimulationWorld {
         } else {
             true
         }
+    }
+
+    /// The box with Schroedinger's cat is tipped: whether the corpse is in it.
+    // C: part of tipcontainer_checks (pickup.c)
+    fn tip_quantum_box(&mut self, bx: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        self.observe_quantum_cat(bx, true, true, events);
+        let dead = self.has_contents(bx);
+        if !dead {
+            // evidently a live cat came out
+            let your = self.shk_your_cap(bx);
+            say(events, &Messages::box_now_empty(&your, self.locale));
+        }
+        self.arena.items[bx].obj.cknown = true;
+        dead
     }
 
     /// A bag of tricks or a horn of plenty is applied until it is empty or
@@ -239,7 +257,7 @@ impl SimulationWorld {
         loop {
             let (came, seen) = match bag {
                 true => self.bagotricks(bx, true, events),
-                false => (self.hornoplenty(bx, target, events), 0),
+                false => (self.hornoplenty(bx, true, target, events), 0),
             };
             totseen += seen;
             if came == 0 || self.arena.items[bx].enchantment <= 0 || self.ending.game.is_some() {
@@ -320,12 +338,13 @@ impl SimulationWorld {
         (moncount, seecount)
     }
 
-    /// C `hornoplenty(horn, TRUE, targetbox)`: how many things came.
-    // not modelled: a horn that is applied, `tipping` FALSE (M7)
+    /// C `hornoplenty(horn, tipping, targetbox)`: how many things came. What
+    /// an applied horn gives goes to her pack.
     // C: mkobj.c hornoplenty
-    fn hornoplenty(
+    pub(crate) fn hornoplenty(
         &mut self,
         horn: ItemId,
+        tipping: bool,
         target: Option<ItemId>,
         events: &mut Vec<GameEvent>,
     ) -> u32 {
@@ -335,17 +354,19 @@ impl SimulationWorld {
             self.arena.items[horn].obj.cknown = true;
             return 0;
         }
-        self.consume_obj_charge(horn, false, events);
+        self.consume_obj_charge(horn, !tipping, events);
         let (obj, what) = self.horn_gift();
         say(events, Messages::horn_spills(what, loc));
         self.arena.items[obj].buc = self.arena.items[horn].buc;
         // the use of a shop's horn makes what comes out the shop's
         if self.arena.items[horn].obj.unpaid {
-            self.addtobill(obj, false, false, true, events);
+            self.addtobill(obj, false, false, tipping, events);
         }
         self.move_ctx.suppress_price += 1;
-        if let Some(target) = target {
-            self.add_to_container(target, obj);
+        if !tipping {
+            self.hold_horn_gift(obj, events);
+        } else if let Some(target) = target {
+            self.put_in_container(target, obj, events);
             self.encumber_msg(events);
         } else if !self.can_reach_floor(true) {
             self.hitfloor(obj, true, events); // altar check, message, drop
@@ -361,6 +382,20 @@ impl SimulationWorld {
             self.makeknown(K::HORN_OF_PLENTY);
         }
         1
+    }
+
+    /// What an applied horn gave goes to her pack, or slips from her.
+    // C: part of `hornoplenty` (mkobj.c)
+    fn hold_horn_gift(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let loc = self.locale;
+        let away = self.is_airlevel() || self.is_waterlevel() || self.no_floor_here();
+        let verb = Messages::wish_falls_verb(away, true, false, loc);
+        let it = self.aobjnam_observe(obj, Some(verb));
+        let oops = match self.plight.uswallow {
+            true => Messages::wish_out_of_reach(&it, loc),
+            false => Messages::wish_falls(&it, away, false, loc),
+        };
+        self.hold_another_object(obj, Some(oops), None, events);
     }
 
     /// What a horn of plenty makes: food, or one time in thirteen a potion

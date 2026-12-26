@@ -1,7 +1,7 @@
 ; dig-flow: the hero digs through between two pits beside a moat
 @turns
 @nowizard
-@want (?i)water|flow
+@want \A(?=.*^msg [^\n]*You dig a pit in the floor\.)(?=.*^msg [^\n]*You now wield a pick-axe\.)
 yn-default y
 setup
 probe

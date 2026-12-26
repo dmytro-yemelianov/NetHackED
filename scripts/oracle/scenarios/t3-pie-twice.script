@@ -1,0 +1,17 @@
+; t3-pie-twice: a second pie on top
+@turns
+@magic
+@forms
+@want goop
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key a
+yn a
+log off
+probe

@@ -1,0 +1,43 @@
+; t2-chain-water: punished on the Plane of Water, the bubbles carry her chain
+@turns
+@endgame
+@want level bubbles
+@cap 3000
+@timeout 60
+@magic
+@forms
+yn-default n
+setup
+line nothing
+key ^V
+line ?
+pickrow  water:
+set punished 1
+probe
+log on
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

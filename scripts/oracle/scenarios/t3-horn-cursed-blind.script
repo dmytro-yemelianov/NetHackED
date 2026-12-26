@@ -1,0 +1,15 @@
+; t3-horn-cursed-blind: a cursed horn: blind
+@turns
+@magic
+@forms
+@want (darkness|can.t see|blind)
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -132,9 +132,10 @@ impl SimulationWorld {
         self.true_form_at_death(mon);
         let mndx = self.monsndx(mon);
         self.count_the_dead(mndx);
-        // not modelled: quest_status.leader_is_dead (the engine knows the
-        // leader by name, in xkilled, M7) and the mail daemon's genocide
-        // (MAIL_STRUCTURES)
+        if self.is_quest_leader(self.arena.actors[mon].mon.m_id) {
+            self.quest_state.leader_is_dead = true;
+        }
+        // not modelled: the mail daemon's genocide (MAIL_STRUCTURES) (M8)
         if self.mon_data(mon).is_some_and(|d| d.glyph == 'K') {
             self.kop_returns(mon, events);
         }

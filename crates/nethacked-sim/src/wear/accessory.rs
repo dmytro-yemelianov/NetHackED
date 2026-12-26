@@ -25,9 +25,7 @@ impl SimulationWorld {
         let accessories = [w.uleft, w.uright, w.uamul, w.ublindf];
         let armor = [w.uarm, w.uarmu, w.uarmc, w.uarmh, w.uarms, w.uarmg, w.uarmf];
         if accessories.iter().chain(&armor).all(Option::is_some) {
-            // not modelled: humanoid(youmonst.data), a form without "ring-" (M7)
-            let lenses = self.otyp(w.ublindf.unwrap_or(obj)) == Some(K::LENSES);
-            say(events, Messages::puton_full(lenses, self.locale));
+            say(events, &self.puton_full_line());
             return Ecmd::Ok;
         }
         self.accessory_or_armor_on(obj, hand, events)
@@ -63,7 +61,7 @@ impl SimulationWorld {
         } else if already_blind && !self.blind() {
             changed = true;
             // not modelled: u.uroleplay.blind, "For the first time in your
-            // life, you can see!" (M8); the Eyes of the Overworld (M7)
+            // life, you can see!" (M8)
             say(events, Messages::blindf_on_sight(1, loc));
         }
         if changed {
@@ -115,6 +113,9 @@ impl SimulationWorld {
         let stinging = self.uwep().is_some() && warns;
         self.vision.full_recalc = true;
         self.vision_recalc();
+        if !self.blind() {
+            self.newsym_monsters_in_view(); // of each square that she sees again
+        }
         if self.blind_telepat() || self.h_or_e(Prop::Infravision) || stinging {
             self.see_monsters(events); // also counts EWarn_of_mon monsters
         }

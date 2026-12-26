@@ -1,7 +1,7 @@
 ; ea-trident: a xorn eats uncursed trident
 @turns
 @magic
-@want chew|delicious|Awful
+@want ^msg [^\n]*This trident is delicious!
 @retry 10
 yn-default n
 setup

@@ -1,0 +1,24 @@
+; l1-pull: the leash is pulled tight
+@turns
+@magic
+@forms
+@want pull on the leash
+@retry 12
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+monset little_dog frozen 100
+probe
+log on
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+log off
+probe

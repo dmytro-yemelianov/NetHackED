@@ -84,10 +84,6 @@ impl SimulationWorld {
         let Some(PendingQuestion::Loot(q)) = self.pending.take() else {
             return events;
         };
-        if let LootStage::Saddle(mon) = q.stage {
-            self.loot_mon(mon, reply, &mut events);
-            return events;
-        }
         let picks = match reply {
             Reply::Picks(picks) if picks.iter().all(|(row, _)| *row < q.rows.len()) => Some(picks),
             Reply::Quit => None,
@@ -99,9 +95,12 @@ impl SimulationWorld {
             }
         };
         match q.stage {
-            // C: a menu left with nothing picked goes on to the monsters
-            LootStage::Which(_) if picks.as_deref() == Some(&[]) => self.loot_beside(&mut events),
             LootStage::Which(conts) => {
+                let nothing = picks.as_ref().is_some_and(Vec::is_empty);
+                if nothing {
+                    self.loot_beside(&mut events);
+                    return events;
+                }
                 let mut picks = picks.unwrap_or_default();
                 picks.dedup_by_key(|(row, _)| *row);
                 let conts = picks.into_iter().map(|(row, _)| conts[row]).collect();
@@ -116,7 +115,6 @@ impl SimulationWorld {
                 self.loot_chosen(run, key, &mut events);
             }
             LootStage::Step(run) => self.loot_step(run, picks, &mut events),
-            LootStage::Saddle(_) => {} // above
         }
         events
     }
@@ -274,10 +272,10 @@ impl SimulationWorld {
             if !self.touch_artifact(obj, events) {
                 continue;
             }
-            if self.fatal_corpse_mistake(obj, events) {
+            if self.fatal_corpse_mistake(obj, false, events) {
                 break;
             }
-            let lift = self.lift_object(obj, Some(run.container), count, events);
+            let lift = self.lift_object(obj, Some(run.container), count, false, events);
             match self.lift(obj, lift, events) {
                 Pickup::Nothing | Pickup::Taken => {}
                 Pickup::Stop => break,
@@ -362,7 +360,7 @@ impl SimulationWorld {
     }
 
     /// C `container_contents(obj, FALSE, FALSE, TRUE)`, its window as lines.
-    // not modelled: the cat of a SchroedingersBox (M7)
+    // The cat of a SchroedingersBox is out, or dead, before she looks.
     // C: end.c container_contents
     fn container_contents(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.arena.items[obj].obj.cknown = true; // we're looking at the contents now

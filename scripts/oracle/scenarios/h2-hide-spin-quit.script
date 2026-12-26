@@ -1,0 +1,19 @@
+; h2-hide-spin-quit: neither
+@turns
+@magic
+@forms
+@want Hide \[h\]
+@retry 6
+yn-default n
+setup
+identify
+set form cave_spider
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+yn q
+log off
+probe

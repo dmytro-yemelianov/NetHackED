@@ -1,0 +1,197 @@
+# scenario: h1-gulp-elec
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 16
+# Co: 18
+# In: 9
+# Wi: 7
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: h1-gulp-elec.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3567041177
+# now: 1797163200
+# script-hash: 444c8f1048daaa3c
+# end-St: 16
+# end-Dx: 16
+# end-Co: 18
+# end-In: 9
+# end-Wi: 7
+# end-Ch: 11
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 5
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:99 99:97 100:98 146:148 147:149 148:146 149:147 159:160 160:161 161:162 162:159 166:171 167:169 168:170 169:166 170:172 171:167 172:168 173:193 174:199 175:190 176:180 177:188 178:187 179:198 180:176 181:196 182:194 183:200 184:179 185:192 186:175 187:195 188:174 189:178 190:184 192:177 193:181 194:185 195:182 196:197 197:189 198:173 199:183 200:186 201:203 202:204 203:205 204:206 205:208 206:209 207:211 208:202 209:210 210:207 211:201 297:314 298:310 299:311 300:303 301:300 302:309 303:320 305:298 306:321 307:305 308:319 309:308 310:317 311:301 312:299 313:318 314:313 315:307 316:312 317:315 318:316 319:302 320:306 321:297 323:329 324:360 325:352 326:333 327:348 328:326 329:358 330:351 331:343 332:335 333:356 334:330 335:355 336:332 337:338 338:339 339:353 340:341 341:347 342:337 343:324 344:331 345:354 346:336 347:344 348:325 349:328 350:349 351:363 352:340 353:350 354:327 355:334 356:361 357:359 358:357 359:345 360:323 361:342 363:346 366:393 367:396 368:399 369:389 370:400 371:373 372:397 373:378 374:403 375:367 376:392 377:405 378:385 379:366 380:394 381:386 382:376 383:401 384:404 385:381 386:383 387:379 388:371 389:382 390:406 391:402 392:384 393:369 394:388 395:374 396:377 397:380 398:390 399:391 400:395 401:370 402:372 403:387 404:398 405:368 406:375 410:434 411:413 412:415 413:433 414:422 415:427 416:436 417:410 418:431 419:416 420:425 421:428 422:429 423:424 424:412 425:432 426:411 427:417 428:421 429:435 430:419 431:426 432:418 433:430 434:414 435:423 436:437 437:420 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 80 mnum=12 species=12 cham=-1 x=11 y=5 mux=0 muy=0 mhp=300 mhpmax=300 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=82 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=109 umonster=342 ac=2 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=17 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=7 dex=16 con=18 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[3,0,0,268435456],[4,0,0,268435456],[5,0,0,268435456],[6,0,0,268435456],[8,0,0,268435456],[15,0,0,268435456],[49,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[16,9,7,16,18,11] mamax=[16,9,7,16,18,11] amax=[18,9,7,16,18,11] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
+vitals 12 born=1 died=0 flags=0
+cmd key l
+msg Wait!  There's something there you can't see!
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=79 @moveloop_core allmain.c:360
+mon 80 movement=12
+hero moves=2 umovement=20 ux0=10 uy0=5 track={"cnt":1,"pnt":1,"sq":[[10,5]]} mtimedone=899 hero_seq=17
+cmd key l
+rng rnd(20)=12 @hmonas uhitm.c:5773
+rng d(1,6)=3 @gulpum uhitm.c:4962
+msg You engulf it!
+rng rn2(2)=0 @gulpum uhitm.c:5141
+msg You expel it!
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @hmonas uhitm.c:5773
+msg You miss it.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng d(7,4)=19 @passiveum mhitu.c:2462
+rng rn2(3)=1 @passiveum mhitu.c:2527
+msg It is jolted with your electricity!
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=86 @moveloop_core allmain.c:360
+mon 80 mux=10 muy=5 mhp=281
+hero moves=3 umovement=28 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} mh=598 mtimedone=898 hero_seq=25
+cmd key l
+rng rnd(20)=14 @hmonas uhitm.c:5773
+rng d(1,6)=3 @gulpum uhitm.c:4962
+msg You engulf it!
+rng rn2(2)=0 @gulpum uhitm.c:5141
+msg You expel it!
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @hmonas uhitm.c:5773
+msg You miss it.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+msg It misses!
+mon 80 movement=0
+hero umovement=16 hero_seq=26
+cmd key l
+rng rnd(20)=15 @hmonas uhitm.c:5773
+rng d(1,6)=6 @gulpum uhitm.c:4962
+msg You engulf it!
+rng rn2(2)=0 @gulpum uhitm.c:5141
+msg You expel it!
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @hmonas uhitm.c:5773
+msg You miss it.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=83 @moveloop_core allmain.c:360
+mon 80 movement=12
+hero moves=4 umovement=24 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mtimedone=897 hero_seq=33
+cmd key l
+rng rnd(20)=15 @hmonas uhitm.c:5773
+rng d(1,6)=1 @gulpum uhitm.c:4962
+msg You engulf it!
+rng rn2(2)=0 @gulpum uhitm.c:5141
+msg You expel it!
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @hmonas uhitm.c:5773
+msg You miss it.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng d(7,4)=19 @passiveum mhitu.c:2462
+rng rn2(3)=2 @passiveum mhitu.c:2527
+msg It is jolted with your electricity!
+mon 80 mhp=262 movement=0
+hero umovement=12 mh=596 hero_seq=34
+cmd key l
+rng rnd(20)=13 @hmonas uhitm.c:5773
+rng d(1,6)=4 @gulpum uhitm.c:4962
+msg You engulf it!
+rng rn2(2)=1 @gulpum uhitm.c:5141
+msg The air around it crackles with electricity.
+msg You expel it!
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @hmonas uhitm.c:5773
+rng d(2,6)=6 @gulpum uhitm.c:4962
+msg You engulf it!
+rng rn2(4)=1 @gulpum uhitm.c:5175
+msg You expel it!
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=81 @moveloop_core allmain.c:360
+mon 80 mhp=258 movement=12
+hero moves=5 umovement=20 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} mtimedone=896 hero_seq=41

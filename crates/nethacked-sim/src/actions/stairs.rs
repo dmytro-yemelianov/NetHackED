@@ -4,8 +4,7 @@ use std::collections::HashMap;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::ItemKindId;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{HeldByPet, Messages};
 use nethacked_types::BranchId;
 
 use crate::events::GameEvent;
@@ -79,7 +78,7 @@ impl SimulationWorld {
         let items = item_ids.into_iter().filter_map(gone).collect();
 
         let stored_current = StoredLevel {
-            level: self.level.clone(),
+            level: self.level_to_store(),
             monsters,
             items,
             tmstamp: self.scheduler.turn,
@@ -90,6 +89,14 @@ impl SimulationWorld {
             Some(pos) => self.stored_levels[pos] = (from_key, stored_current),
             None => self.stored_levels.push((from_key, stored_current)),
         }
+    }
+
+    /// The map as it is stored: a stasis stands still while she is away.
+    // C: save.c save_adjust_levelflags
+    fn level_to_store(&self) -> nethacked_dungeon::DungeonLevel {
+        let mut level = self.level.clone();
+        level.flags.stasis_until -= self.scheduler.turn as i64;
+        level
     }
 
     /// A mounted hero's steed arrives on the same square as the hero.
@@ -112,6 +119,7 @@ impl SimulationWorld {
     /// objects by C's `o_id`, which they keep.
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
+        self.level.flags.stasis_until += self.scheduler.turn as i64; // C rest_adjust_levelflags
         self.rest_regions(self.scheduler.turn as i64 - stored.tmstamp as i64);
 
         let actor_map = self.restore_monsters(stored.monsters);
@@ -205,7 +213,8 @@ impl SimulationWorld {
     /// The command `>`: down the stairway under the hero.
     // C's jump through a trap door is never reached: `uescaped_shaft` has sent the hero to
     // `dotrap`
-    // not modelled: `dodown`'s question at the gate to Gehennom and `gehennom_entered` (M7)
+    // not modelled: `dodown`'s question at the gate to Gehennom, a question of
+    // its own, with `gehennom_entered` (M8)
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -216,55 +225,22 @@ impl SimulationWorld {
         let down = self.stairway_at(here).is_some_and(|s| !s.up);
         if !down {
             self.dodown_no_stairs(&mut events);
-        } else if !self.leader_refuses(&mut events) {
+        } else if self.pet_holds_back(&mut events) {
+        } else {
             self.next_level(true, &mut events);
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
     }
 
-    /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
-    /// whether she is refused. The texts are those of C's `chat_with_leader`. A dead leader says
-    /// nothing, and `ok_to_quest` lets her go.
-    // not modelled: quest.c's `quest_chat` with the leader, who greets her first and sends the
-    // refused back through the portal (M8)
-    fn leader_refuses(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        let unassigned = self.quest_state.progress == nethacked_core::QuestProgress::Unassigned;
-        let asks = unassigned && !self.quest_state.killed_leader;
-        if !asks || !self.at_level(self.dungeon.topology.qstart_level) {
-            return false;
+    /// `dodown` and `doup`: her leashed pet cannot come along; no time.
+    // C: do.c dodown; do.c doup
+    fn pet_holds_back(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let held = !self.next_to_u(events);
+        if held {
+            say(events, Messages::held_by_pet(HeldByPet::Held, self.locale));
         }
-        let hero = nethacked_core::HeroQuestEligibility {
-            experience_level: self.hero_level(),
-            alignment_record: self.alignment_record,
-            is_hostile_to_leader: false,
-        };
-        let refused = nethacked_core::consult_leader(&mut self.quest_state, &hero).is_err();
-        let msgid = match refused {
-            true if hero.experience_level < nethacked_core::QUEST_MIN_LEVEL => "badlevel",
-            true => "badalign",
-            false => "assignquest",
-        };
-        self.qt_pager(msgid, events);
-        refused
-    }
-
-    /// The hero who leaves the Quest's home with its artifact in her pack (C `u.uhave.questart`)
-    /// has done her Quest, if her leader lives to take it.
-    // not modelled: quest.c's `finish_quest` before the leader (M8)
-    fn quest_done(&mut self, events: &mut Vec<GameEvent>) {
-        let has = { self.invent().into_iter() }.any(|o| self.is_quest_artifact(o));
-        let state = &mut self.quest_state;
-        if !has || state.killed_leader || !nethacked_core::return_to_leader_with_artifact(state) {
-            return;
-        }
-        self.qt_pager("offeredit", events);
-        if self
-            .m_carrying(self.player_id, ItemKindId::BELL_OF_OPENING)
-            .is_none()
-        {
-            self.com_pager("quest_complete_no_bell", events);
-        }
+        held
     }
 
     /// The command `<` after `doup`'s question: up the stairway under the hero.
@@ -274,7 +250,7 @@ impl SimulationWorld {
         let up = (self.stairway_at(self.hero_coord())).is_some_and(|s| s.up);
         if !up {
             say(&mut events, Messages::no_stairs_up(self.locale));
-        } else if self.doup_too_heavy(&mut events) {
+        } else if self.doup_too_heavy(&mut events) || self.pet_holds_back(&mut events) {
         } else {
             self.prev_level(true, &mut events);
             if self.ending.game.is_none() {

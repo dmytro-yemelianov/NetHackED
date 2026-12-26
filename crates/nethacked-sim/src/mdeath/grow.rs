@@ -1,6 +1,7 @@
 //! A monster grows up (D2; C makemon.c `grow_up`).
 
 use nethacked_arena::{ActorId, ActorSex};
+use nethacked_data::generation::is_home_elemental;
 use nethacked_data::monsters::{pmname, MonGender};
 use nethacked_data::{mondata, MonsterSpeciesId as Pm};
 use nethacked_i18n::Messages;
@@ -100,7 +101,7 @@ impl SimulationWorld {
         let hp_threshold = match m_lev {
             0 => 4,
             _ if mondata::is_golem(ptr) => ((mhpmax / 10) + 1) * 10 - 1, // strange creatures
-            // not modelled: is_home_elemental, the elemental planes (M7)
+            l if is_home_elemental(ptr, self.monster_spawn_context().endgame_plane) => l * 8 * 3,
             l => l * 8,
         };
         let mut lev_limit = 3 * i64::from(ptr.level) / 2; // same as adj_lev()
@@ -164,7 +165,6 @@ impl SimulationWorld {
         if forced.is_some() {
             m.sex = forced; // gender might be changing
         }
-        // not modelled: update_inventory of a leash (M7)
         Some(newtype)
     }
 

@@ -1,7 +1,7 @@
 ; dx-food-nothing-uncursed: a uncursed scroll of food detection on an empty level
 @turns
 @magic
-@want (?i)strange|hungry|nose|gold|feel|food|materially
+@want \A(?=.*"otyp":335,)(?=.*^msg [^\n]*You have a strange feeling for a moment, then it passes\.)
 @retry 2
 yn-default n
 setup

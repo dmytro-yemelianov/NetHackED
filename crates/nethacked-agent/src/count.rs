@@ -2,12 +2,14 @@
 //! digits typed before a command build a count, and the command then runs
 //! up to that many times, a step each, in one `Done`.
 
+use nethacked_data::mondata::notake;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::LARGEST_INT;
 
 use crate::command::{refuse, Answer, Command, Reply};
 use crate::ending::game_over;
+use crate::screen::hero_form;
 use crate::session::AgentSession;
 
 impl AgentSession {
@@ -34,6 +36,7 @@ impl AgentSession {
     /// the occupation's, inside the step. One `Done` carries every line.
     // C: allmain.c moveloop_core
     pub(crate) fn act_counted(&mut self, action: ActionAst, count: u32) -> Reply {
+        let looks = matches!(action, ActionAst::PickUp) && only_looks(self.world());
         self.world_mut().moveloop.multi = count;
         let (mut events, mut messages) = (Vec::new(), Vec::new());
         loop {
@@ -42,7 +45,10 @@ impl AgentSession {
                 .then(|| self.player_coord())
                 .flatten();
             messages.extend(self.step_lines(action.clone()));
-            messages.extend(self.check_here(from));
+            messages.extend(match looks {
+                true => self.look_window(),
+                false => self.check_here(from),
+            });
             events.append(&mut self.last_events);
             if !repeat_due(self.world(), before) {
                 break;
@@ -57,6 +63,22 @@ impl AgentSession {
             observation: self.get_observation(),
         }
     }
+
+    /// The window of the pile that C `check_here` shows a form that cannot
+    /// pick up; the engine's look says the other lines.
+    // C: pickup.c check_here
+    fn look_window(&mut self) -> Vec<String> {
+        let w = self.world_mut();
+        let count = w.pickup_pile().len();
+        w.here_window(count)
+    }
+}
+
+/// Whether `,` only looks: the hero's form cannot pick up what lies at her
+/// feet, which she can reach.
+// C: pickup.c pickup, notake
+fn only_looks(w: &SimulationWorld) -> bool {
+    w.engulfer().is_none() && w.can_reach_floor_here() && hero_form(w).is_some_and(notake)
 }
 
 /// Whether a count applies to `cmd`. C's `dopickup`, `dopay`,

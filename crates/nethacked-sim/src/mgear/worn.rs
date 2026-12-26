@@ -311,8 +311,8 @@ impl SimulationWorld {
     /// against the normal rules, 0 if they apply.
     // C: worn.c racial_exception
     pub fn racial_exception(&self, mon: ActorId, obj: ItemId) -> i32 {
-        // C: raceptr(mon); not modelled: the hero's race (do_wear.c's own call, M7)
-        let ptr = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
+        // C: raceptr(mon); a hero in her own form is of no race that has it
+        let ptr = self.mdat(mon);
         // Acceptable Exceptions: allow hobbits to wear elven armor - LoTR
         let hobbit = ptr.is_some_and(|p| p.id == Some(Pm::HOBBIT));
         let elven = is_elven_armor(self.otyp(obj));

@@ -1,0 +1,19 @@
+; h2-breathe-self: breathing at herself
+@turns
+@magic
+@forms
+@want You don't feel hot
+@retry 6
+yn-default n
+setup
+identify
+set form red_dragon
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+yn .
+log off
+probe

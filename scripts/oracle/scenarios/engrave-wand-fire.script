@@ -1,7 +1,7 @@
 ; engrave-wand-fire: a wand of fire (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want ^msg [^\n]*You burn into the floor with a wand of fire\.
 yn-default n
 setup
 probe

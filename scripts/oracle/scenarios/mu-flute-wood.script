@@ -1,6 +1,6 @@
 ; mu-flute-wood: the hero improvises on uncursed wooden flute
 @turns
-@want ^cmd key a
+@want \A(?=.*"otyp":247,)(?=.*^msg [^\n]*You start playing your flute\.)(?=.*^msg [^\n]*The flute toots\.)
 yn-default n
 setup
 probe

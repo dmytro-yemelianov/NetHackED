@@ -112,8 +112,10 @@ fn holding_uk(name: &str) -> Option<String> {
 /// `None` for any other. No commas: the end line makes them semicolons.
 pub(super) fn composite_uk(name: &str) -> Option<String> {
     // C end.c done_in_by: an invisible, distorted or named monster
-    let built = crate::monster_lines::named_killer_uk(name)
+    let built = crate::monster_lines::riding_killer_uk(name)
+        .or_else(|| crate::monster_lines::named_killer_uk(name))
         .or_else(|| crate::monster_lines::dig_killer_uk(name))
+        .or_else(|| crate::monster_lines::whip_killer_uk(name))
         .or_else(|| super::polyself::unhealthy_form_uk(name))
         .or_else(|| name.strip_prefix("kicking ").map(kicking_uk))
         .or_else(|| holding_uk(name))

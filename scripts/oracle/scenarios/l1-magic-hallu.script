@@ -1,0 +1,16 @@
+; l1-magic-hallu: a hallucinating whistler
+@turns
+@magic
+@forms
+@want normal whistling
+@retry 8
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key a
+yn a
+log off
+probe

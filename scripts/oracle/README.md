@@ -276,7 +276,7 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@plainlevel [topologize\|fill]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, `topologize` or `fill` |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
 | `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
-| `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. Every monster scenario has one (a trace can show what it is about: a message, a state line, a call), and `record.py --check` fails for a stored trace that lacks it (`scripts/tests/test_oracle_record.py` runs it over every stored trace). A run without it is tried again with the next seed |
+| `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. In a `@magic` trace it is searched only before the first "OK, so you don't die.", where the replay ends. Every monster scenario has one (a trace can show what it is about: a message, a state line, a call), and `record.py --check` fails for a stored trace that lacks it (`scripts/tests/test_oracle_record.py` runs it over every stored trace). A run without it is tried again with the next seed. The line must be the subject's alone: one that more than a quarter of the other traces of `scripts/tests/oracle_want_sample.txt` meet fails that test |
 | `@retry N` | how many seeds a run may try when the game ran but `@want` did not match (default 12). Any other failure, the watchdog and a `!!` line among them, fails the recording with its reason |
 | `@reseed` | a game in which C asks what the script has no answer for (driver exit 3) also takes the next seed (`wish-djinni-*`: some djinn grant a wish) |
 | `@seed N` | the seed of the scenario (with `@runs`, run k takes N + 1000 (k-1)); default: 32 bits of the SHA-256 of the trace's name. The trace keeps the seed it used as `# seed:`; each retry takes the next number |
@@ -387,3 +387,23 @@ More `set` items: `set hunger N`, `set fuel LETTER N` (a lamp's or candle's
 light left), `set rot LETTER N` (a corpse N turns old), `set artifact LETTER
 NAME_WITH_UNDERSCORES`, `set genocided KIND_WITH_UNDERSCORES`,
 `set hallu|blind|sick|vomiting N`, `set glib N`, `set confused N`, `set hatch L N` (the egg in slot L hatches in N turns).
+
+## Forms, steeds and tools (M7c)
+
+`orcforms.h` adds these `set` items (values with `_` for spaces):
+
+- `set form NAME`: `polymon` into that kind (before `log on`); fails if she does not become it.
+- `set saddle NAME`, `set ride NAME`: the nearest monster of the kind is tamed and saddled; `ride` also mounts it (`mount_steed` with force). A further word (`set saddle NAME 1`) curses the saddle.
+- `set figtimer N`: each carried figurine comes to life in N turns (`FIG_TRANSFORM`), for the curse's timer is thousands of turns long.
+  Mounting by hand is `ext ride`; a scene that mounts is `@nowizard`.
+- `set leash L NAME`: the leash in slot L is on the nearest monster of the kind.
+- `set punished 1` (C's `punish`), `set wounded N` (legs), `set stunned N`, `set stoned N`, `set fumbling N`,
+  `set ucreamed N`, `set trapped TYPE N` (`TT_*`), `set ugallop N`.
+- `set skill riding N`, `set skill whip N`, `set skill polearms N` work as any skill (M7a).
+
+`monset` also takes `frozen`, `stun`, `conf`, `blind`, `can` and `trapped`.
+
+`@forms` sets `NH_ORACLE_FORMS`: the hero's line also tells `unweapon`, `ucreamed`, `ugallop`, `hitmon` (`polearm.hitmon`),
+`snickersnee_turn`, `trapinfo`, `hero_seq`, `stethoscope_seq`, `bcrestriction`, `leader_m_id`, `leader_is_dead`, `got_thanks`,
+`qcompleted`, and a leash or a saddle tells `leashmon`. `bcrestriction` is a static of ball.c: the patch adds
+`oracle_bcrestriction` at its end.

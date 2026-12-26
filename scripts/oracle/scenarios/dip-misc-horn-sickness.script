@@ -1,7 +1,7 @@
 ; dip-misc-horn-sickness: a unicorn horn cures sickness
 @turns
 @magic
-@want clear|water|horn
+@want ^msg [^\n]*The black potion turns smoky\.
 yn-default n
 setup
 identify

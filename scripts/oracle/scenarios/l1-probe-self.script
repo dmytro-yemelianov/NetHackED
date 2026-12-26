@@ -1,0 +1,16 @@
+; l1-probe-self: probing herself
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn .
+log off
+probe

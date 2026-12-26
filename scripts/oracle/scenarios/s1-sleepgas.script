@@ -1,0 +1,17 @@
+; s1-sleepgas: sleep gas takes the steed
+@turns
+@magic
+@forms
+@nowizard
+@want gas
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+log off
+probe

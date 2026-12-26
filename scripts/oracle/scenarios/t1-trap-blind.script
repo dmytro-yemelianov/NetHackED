@@ -1,0 +1,40 @@
+; t1-trap-blind: blind, it takes twice as long
+@turns
+@magic
+@forms
+@want finish arming
+@retry 10
+yn-default n
+setup
+identify
+set blind 200
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

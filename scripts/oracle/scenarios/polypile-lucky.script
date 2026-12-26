@@ -1,7 +1,7 @@
 ; polypile-lucky: the same with no bad luck
 @turns
 @magic
-@want see here|Things|objects|pile
+@want ^msg [^\n]*You feel shuddering vibrations\.
 @runs 3
 yn-default n
 setup

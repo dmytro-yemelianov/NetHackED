@@ -1,0 +1,25 @@
+; h1-steal-armor: a nymph takes a worn suit
+@turns
+@magic
+@forms
+@want You steal
+@retry 25
+yn-default n
+setup
+identify
+monset orc hp 400
+set form water_nymph
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

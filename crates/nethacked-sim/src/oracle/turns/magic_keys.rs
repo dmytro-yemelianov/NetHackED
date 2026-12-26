@@ -5,11 +5,12 @@
 use nethacked_arena::DLevel;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_i18n::{Locale, Messages};
-use nethacked_types::{Direction, ItemClass};
+use nethacked_types::{Coord, Direction, ItemClass};
 
 use super::keys::{direction, Command};
 use crate::events::GameEvent;
 use crate::question::{TeleportAfter, TeleportStage};
+use crate::weapon::is_pole;
 use crate::world::SimulationWorld;
 
 /// `u.` of a direction C read: `.`, `<`, `>` or a letter.
@@ -20,10 +21,6 @@ pub(super) fn zap_direction(key: &str) -> Option<Direction> {
         ">" => Some(Direction::Down),
         key => direction(key).map(|(dir, _)| dir),
     }
-}
-
-fn not_ported(function: &'static str, card: &'static str) -> Command {
-    Command::NotPorted(function, card)
 }
 
 /// The index in the pack of the object of the answer `yn <letter>`.
@@ -112,7 +109,9 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
         "ext turn" => Command::Act(ActionAst::TurnUndead),
         "ext jump" => Command::Act(ActionAst::Jump),
         "ext polyself" => Command::Polyself,
-        "ext monster" => not_ported("domonability", "C1"),
+        "ext monster" => Command::Act(ActionAst::Monster),
+        "ext ride" => ridden(answers),
+        "ext rub" => Command::Act(ActionAst::Rub(index_of(answers.get(1), world)?)),
         "ext wizcast" => wizcast(answers, world),
         "ext offer" => return offered(answers, world),
         "ext dip" => return dipped(answers, world),
@@ -121,6 +120,19 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
         "ext genocided" => Command::Act(ActionAst::ListGenocided),
         _ => return None,
     })
+}
+
+/// `#ride`: towards the direction C read, or off the steed when it asked
+/// for none. A further `yn` answers the debug mode's questions.
+// C: steed.c doride
+fn ridden(answers: &[&str]) -> Command {
+    let Some(key) = answers.iter().find_map(|a| a.strip_prefix("yn ")) else {
+        return Command::Act(ActionAst::Ride(None));
+    };
+    match zap_direction(key) {
+        Some(dir) => Command::Act(ActionAst::Ride(Some(dir))),
+        None => Command::Inventory, // the direction was refused: nothing is asked
+    }
 }
 
 /// `#offer`: of what lies here, or of a carried object.
@@ -202,4 +214,15 @@ pub(super) fn browses(m: &str) -> bool {
         let mut goals = goals.iter().chain([&any]);
         goals.any(|known| goal.starts_with(known))
     })
+}
+
+/// Where the cursor starts: on what a wielded polearm can hit, else on her.
+// C: apply.c use_pole
+pub(super) fn cursor_start(w: &SimulationWorld, said: &[String]) -> Coord {
+    let hits = said.iter().any(|m| m == Messages::where_to_hit(Locale::En));
+    let uwep = w.uwep().and_then(|id| w.weapon_obj(id));
+    match hits && uwep.as_ref().is_some_and(is_pole) {
+        true => w.pole_starts_at(),
+        false => w.hero_coord(),
+    }
 }

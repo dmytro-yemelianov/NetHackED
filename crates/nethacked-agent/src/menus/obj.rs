@@ -2,7 +2,7 @@
 //! an object of C's pack and a number of the engine's.
 
 use nethacked_arena::ItemId;
-use nethacked_data::WornMask;
+use nethacked_data::{RoleId, WornMask};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Buc, ItemClass};
 
@@ -88,13 +88,12 @@ impl Obj {
     }
 
     /// The letter of what the hero knows of its curse: `X` for nothing. Coins
-    /// are uncursed (the option `goldX` is off). Not modelled: a Cleric, who
-    /// always knows it (M7).
+    /// are uncursed (the option `goldX` is off). A Cleric always knows it.
     // C: invent.c count_buc; pickup.c allow_category
     pub(super) fn bucx(self, w: &SimulationWorld) -> char {
         match self.item().and_then(|id| w.arena.items.get(id)) {
             Some(i) if i.class == ItemClass::Coin => 'U',
-            Some(i) if !i.obj.bknown => 'X',
+            Some(i) if !i.obj.bknown && !w.role_is(RoleId::Priest) => 'X',
             Some(i) if i.buc == Buc::Blessed => 'B',
             Some(i) if i.buc == Buc::Cursed => 'C',
             _ => 'U',

@@ -1,0 +1,17 @@
+; s1-saddle-cancel: never mind
+@turns
+@magic
+@forms
+@nowizard
+@want Never mind
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn 
+log off
+probe

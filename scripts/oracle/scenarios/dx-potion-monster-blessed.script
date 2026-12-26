@@ -1,7 +1,7 @@
 ; dx-potion-monster-blessed: a blessed potion of monster detection
 @turns
 @magic
-@want (?i)monster|threaten|lonely
+@want \A(?=.*"otyp":311,(?=[^{}]*"blessed":1)).*?@peffect_monster_detection potion\.c:928\n
 @retry 3
 yn-default n
 setup

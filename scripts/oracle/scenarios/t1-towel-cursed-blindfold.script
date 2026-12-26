@@ -1,0 +1,17 @@
+; t1-towel-cursed-blindfold: a cursed towel pushes the blindfold
+@turns
+@magic
+@forms
+@want push your
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn b
+key a
+yn a
+log off
+probe

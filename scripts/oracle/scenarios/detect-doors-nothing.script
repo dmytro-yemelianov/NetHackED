@@ -1,7 +1,7 @@
 ; detect-doors-nothing: nothing to find
 @turns
 @magic
-@want Nothing|detect|reveal|secret
+@want \A(?=.*"otyp":411,)(?=.*^msg [^\n]*You don't find anything\.)
 yn-default n
 setup
 probe

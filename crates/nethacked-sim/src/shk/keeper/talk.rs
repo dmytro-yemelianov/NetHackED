@@ -13,12 +13,13 @@ use super::Pronoun;
 use crate::engulf::um_dist;
 use crate::events::GameEvent;
 use crate::mkobj::kinds::is_pudding;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `shk_chat(shkp)`: the hero #chats with a shopkeeper: of his bill, her debt or
     /// credit, his mood, his business.
-    // not modelled: SetVoice (M8); body_part(ARM) of a hero of another form (M7)
+    // not modelled: SetVoice (M8)
     // C: shk.c shk_chat
     pub fn shk_chat(&mut self, shkp: ActorId, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -55,7 +56,7 @@ impl SimulationWorld {
             if speaks {
                 Messages::shk_forgot_to_pay(self.shk_hello(Some(shkp)), &plname, false, loc)
             } else {
-                Messages::shk_taps_you(&shk, "arm", loc)
+                Messages::shk_taps_you(&shk, self.body_part(self.player_id, Part::Arm), loc)
             }
         } else if billct != 0 {
             let total = self.addupbill(shkp) + debit;

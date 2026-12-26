@@ -1,6 +1,7 @@
 //! Picking up (C `pickup.c`): `,`, what comes out of a container, and the
 //! answer to the question that a heavy load asks.
 
+mod cat;
 mod here;
 mod lift;
 mod loot;
@@ -113,8 +114,7 @@ impl SimulationWorld {
 
     /// Picks up the objects of `picks`, in this order. Not modelled: the menu
     /// itself (A2), the class questions of the old style interface (the engine
-    /// has no `menustyle`), autopickup and `n_or_more`'s menu, `notake` and
-    /// `hideunder` (M7).
+    /// has no `menustyle`), autopickup and `n_or_more`'s menu.
     // C: hack.c dopickup; pickup.c pickup
     fn pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         if let Some(mon) = self.engulfer() {
@@ -122,7 +122,7 @@ impl SimulationWorld {
                 self.nothing_inside_to_pick_up(mon, events);
                 return self.scheduler.hero_act(NORMAL_SPEED);
             }
-            // C loot_mon; not modelled: its saddle question (M7)
+            // C loot_mon: no engulfer bears a saddle, so it asks nothing
         } else if let Some(line) = self.out_of_reach_in_liquid() {
             return say(events, line.text(self.locale));
         } else if picks.is_empty() {
@@ -130,6 +130,8 @@ impl SimulationWorld {
             return say(events, self.nothing_to_lift());
         } else if let Some(line) = self.cannot_reach_floor_line() {
             return say(events, &line);
+        } else if self.only_looks(events) {
+            return;
         }
         self.pickup_encumbrance = 0; // for pickup_prinv
         self.reset_justpicked();
@@ -188,7 +190,7 @@ impl SimulationWorld {
     pub(crate) fn menu_pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         let mut picks = picks.into_iter();
         while let Some((obj, count)) = picks.next() {
-            match self.pickup_object(obj, count, events) {
+            match self.pickup_object(obj, count, false, events) {
                 Pickup::Nothing | Pickup::Taken => {}
                 Pickup::Stop => break, // can't continue
                 Pickup::Asked => {
@@ -206,6 +208,9 @@ impl SimulationWorld {
                 return;
             }
         }
+        if !self.plight.uswallow {
+            self.hides_under_what_is_left(events);
+        }
         self.pickup_done(events);
     }
 
@@ -219,13 +224,14 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
-    /// it.
+    /// it. `telekinesis`: not directly by hand.
     // not modelled: `fix_ghostly_obj` (M8)
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
         &mut self,
         obj: ItemId,
         count: u32,
+        telekinesis: bool,
         events: &mut Vec<GameEvent>,
     ) -> Pickup {
         let quan = self.arena.items[obj].quantity;
@@ -244,24 +250,26 @@ impl SimulationWorld {
         if self.worn_by_engulfer(obj, events) || !self.touch_artifact(obj, events) {
             return Pickup::Nothing;
         }
-        if self.fatal_corpse_mistake(obj, events) || self.rider_corpse_revival(obj, false, events) {
+        if self.fatal_corpse_mistake(obj, telekinesis, events)
+            || self.rider_corpse_revival(obj, telekinesis, events)
+        {
             return Pickup::Stop;
         }
         if self.otyp(obj) == Some(K::SCR_SCARE_MONSTER) {
             // process the count before the scrolls change: what she cannot
             // lift is left as it is
-            count = self.carry_count(obj, None, count, events).count;
+            count = self.carry_count(obj, None, count, false, events).count;
             if count < 1 {
                 return Pickup::Stop;
             }
             if count < quan {
                 obj = self.splitobj(obj, count);
             }
-            if self.scare_monster_crumbles(obj, events) {
+            if self.scare_monster_crumbles(obj, telekinesis, events) {
                 return Pickup::Taken; // tried and failed; the loop goes on
             }
         }
-        let lift = self.lift_object(obj, None, count, events);
+        let lift = self.lift_object(obj, None, count, telekinesis, events);
         self.lift(obj, lift, events)
     }
 
@@ -269,7 +277,12 @@ impl SimulationWorld {
     /// blessing, then its one unspoilt time (`spe`), then turns to dust.
     /// Whether it did.
     // C: pickup.c pickup_object
-    fn scare_monster_crumbles(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+    fn scare_monster_crumbles(
+        &mut self,
+        obj: ItemId,
+        telekinesis: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let scroll = &mut self.arena.items[obj];
         match scroll.buc {
             Buc::Blessed => {
@@ -282,7 +295,10 @@ impl SimulationWorld {
             }
             _ => {
                 let quan = scroll.quantity;
-                say(events, Messages::scroll_turns_to_dust(quan, self.locale));
+                say(
+                    events,
+                    Messages::scroll_turns_to_dust(quan, telekinesis, self.locale),
+                );
                 self.trycall(obj);
                 self.useupf(obj, quan, events);
                 true
@@ -298,6 +314,10 @@ impl SimulationWorld {
                 self.not_lifted(obj);
                 Pickup::Stop
             }
+            Lift::Leave => {
+                self.not_lifted(obj);
+                Pickup::Nothing
+            }
             Lift::Take(count) => {
                 self.take_lifted(obj, count, events);
                 Pickup::Taken
@@ -309,6 +329,7 @@ impl SimulationWorld {
                     prompt,
                     rest: Vec::new(),
                     loot: None,
+                    grapple: None,
                 }));
                 Pickup::Asked
             }
@@ -414,10 +435,10 @@ impl SimulationWorld {
     ) -> ItemId {
         // Remove the object from the list.
         self.extract_self(obj); // and removed_from_icebox
-        let carried =
-            self.arena.items[container].location == ItemLocation::CarriedBy(self.player_id);
-        let at = self.get_obj_location(container).filter(|_| !carried);
-        if !self.arena.items[obj].obj.unpaid && at.is_some_and(|c| self.costly_spot(c)) {
+        let at = self.get_obj_location(container);
+        let billed = !self.carries(container) && !self.arena.items[obj].obj.unpaid;
+        if let Some(c) = at.filter(|&c| billed && self.costly_spot(c)) {
+            self.arena.items[obj].obj.lay_at(c);
             self.addtobill(obj, false, false, false, events);
         }
         self.pick_pick(obj, events); // shopkeeper feedback
@@ -467,9 +488,9 @@ impl SimulationWorld {
     // C: pickup.c out_container
     pub fn lift_out(&mut self, obj: ItemId, container: ItemId, events: &mut Vec<GameEvent>) {
         self.pickup_encumbrance = 0; // C: use_container
-        if self.touch_artifact(obj, events) && !self.fatal_corpse_mistake(obj, events) {
+        if self.touch_artifact(obj, events) && !self.fatal_corpse_mistake(obj, false, events) {
             let quan = self.arena.items[obj].quantity;
-            let lift = self.lift_object(obj, Some(container), quan, events);
+            let lift = self.lift_object(obj, Some(container), quan, false, events);
             if self.lift(obj, lift, events) == Pickup::Asked {
                 return;
             }

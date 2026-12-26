@@ -1,0 +1,33 @@
+; t2-chew-other: she turns to another wall
+@turns
+@magic
+@forms
+@want ^msg You continue chewing on the rock\.\n(?:(?!^msg ).)*?^cmd key k\n(?:(?!^msg ).)*?^msg You start chewing a hole in the rock\.
+@retry 10
+yn-default n
+setup
+identify
+set form rock_mole
+probe
+log on
+key l
+key l
+key l
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+log off
+probe

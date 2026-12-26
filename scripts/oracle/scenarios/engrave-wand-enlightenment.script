@@ -1,7 +1,7 @@
 ; engrave-wand-enlightenment: a wand of enlightenment (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want ^msg [^\n]*You write in the dust with a wand of enlightenment\.
 yn-default n
 setup
 probe

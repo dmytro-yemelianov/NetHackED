@@ -23,6 +23,10 @@ pub struct LiftQuestion {
     /// The container it comes out of, where `#loot` or `a` goes on with it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loot: Option<LootRun>,
+    /// The grappling hook that asked (apply.c `use_grapple`): the answer
+    /// ends the apply and takes the move.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grapple: Option<ItemId>,
 }
 
 impl LiftQuestion {
@@ -49,6 +53,7 @@ impl SimulationWorld {
             prompt,
             rest,
             loot,
+            grapple,
         })) = self.pending.take()
         else {
             return;
@@ -74,6 +79,7 @@ impl SimulationWorld {
                     prompt,
                     rest,
                     loot,
+                    grapple,
                 }));
                 return;
             }
@@ -83,6 +89,10 @@ impl SimulationWorld {
         } else {
             rest
         };
+        if let Some(hook) = grapple {
+            self.applied(hook, true, events);
+            return;
+        }
         match loot {
             Some(run) => self.loot_out(run, rest, events),
             None => self.menu_pickup(rest, events),

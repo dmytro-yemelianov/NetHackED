@@ -1,6 +1,6 @@
 ; buried-wait: buried food rots
 @turns
-@want ^cmd key s
+@want ^level timers n=1 list=\[\{"kind":3,"func":1,
 @nowizard
 yn-default y
 setup

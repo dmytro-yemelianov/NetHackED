@@ -22,7 +22,7 @@ const WT_SPLASH_THRESHOLD: u32 = 9;
 impl SimulationWorld {
     /// Says `line` with the opening of `You_hear`, if the hero can hear.
     // C: pline.c You_hear
-    pub(super) fn hear_line(
+    pub(crate) fn hear_line(
         &self,
         line: impl FnOnce(&'static str) -> String,
         events: &mut Vec<GameEvent>,
@@ -59,9 +59,7 @@ impl SimulationWorld {
         if fills_up {
             self.boulder_fills_pool(at, events);
             if pushing {
-                // not modelled: the steed that pushes (M7)
-                let name = self.the_xname_observe(otmp);
-                say(events, &Messages::you_push_into(&name, what, self.locale));
+                self.pushes_into(otmp, what, events);
                 if !self.blind() {
                     say(events, FloorLine::NowCross.text(self.locale));
                 }
@@ -133,7 +131,7 @@ impl SimulationWorld {
             say(events, FloorLine::DryLandAgain.text(self.locale));
         } else if lava && hero.chebyshev_distance(at) <= 1 {
             let resists = self.fire_resistance();
-            // not modelled: hliquid's hallucinated liquids (M7)
+            // not modelled: hliquid's hallucinated liquids (M8)
             let line = Messages::hit_by_molten_lava(resists, self.locale);
             say(events, line);
             self.burn_away_slime(events);
