@@ -748,3 +748,31 @@ At list prices, for the window `--since 2026-12-25T02:22:33` of `pipeline_metric
 - **Idle time was 306 minutes of 2137 wall minutes across the 41 agents, by cause:** 191 unexplained, 92 in background work, 23 waiting for a message, 0 at a usage limit and 0 asleep. There was no sleep in this window.
 - **Parity is 234 present, 265 partial, 42 missing and 2 unsure, of 543 rows.** At v0.14.0 it was 212, 265, 64 and 2.
 - **Not measured:** the refuted count of each review, the split of the Y1 and Y2 closed findings between the two repairs, and the split of the plan review between finders and refuters.
+
+## M7c, forms, riding and tools, to v0.16.0 (2026-12-26)
+
+At list prices, for the window of `pipeline_metrics.py` from 13:29:05 UTC on 2026-12-25, where the window of the M7b section ends, to 02:20 UTC on 2026-12-26, the merge of pull request #92. The tests and the replays are by `gate_metrics.py v0.15.0 v0.16.0`.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Plan review (Fable finders, Sonnet refuters) | 6 | 25.7 | 56.0 | |
+| State and oracle, wave 0 (Sonnet) | 3 | 17.1 | 274.2 | Sim X1 and X2, Oracle O1 and O2 |
+| Port batches (Opus) | 4 | 66.3 | 491.2 | T2, L1 and S1, T1 and T3, H1 and H2 |
+| Gate 1 review (Fable) | 9 | 66.4 | 152.0 | GR32, 11 findings |
+| Repairs Y1, Y2 and Y3 (Opus) | 3 | 32.4 | 307.6 | the GR32 findings and the markers of M7 still in the code |
+| Frontends F1 and F2 (Sonnet) | 2 | 2.9 | 81.4 | F2 also closed GR33-10 to GR33-13 |
+| Final review (Fable) | 8 | 46.8 | 103.5 | GR33, 13 findings |
+| Repair Y4 (Opus) | 1 | 4.9 | 55.3 | GR33-1 to GR33-9 |
+| Cleanup Z1 (Sonnet) | 1 | 3.4 | 67.6 | |
+| Metrics of M7b (Haiku) | 1 | 0.0 | 5.0 | under five cents |
+| The orchestrator | 1 | 26.0 | 431.9 | |
+| Total | 39 | 292 | 2026 | Fable $138, Opus $130, Sonnet $24; cache write 41%, output 34%, cache read 25% |
+
+- **The three reviews cost $138.9, 48% of the release, and twice the port batches ($66.3).** In M7b the reviews were $54.4 of $250.3 (22%).
+- **A finding of gate 1 cost $6.04 with Fable and $0.79 with Opus at M7b's gate 1.** Here 11 findings for $66.4, there 17 for $13.5. The diffs are not the same, so this compares the prices and not the quality of the two models. The final review cost $3.60 a finding (13 for $46.8), M7b's $4.21.
+- **Of the recorded scenes, 2878 of 2977 replay whole (96.7%).** At v0.15.0 it was 2112 of 2207 (95.7%). A scene that ends at a death which C's debug hero outlives is `dies` since F2 and no longer `whole`; that took 16 rows out, and it is why D2, E1 and E2 went down.
+- **The `#[test]` count went from 4710 to 4831, and `#[ignore` stayed at 3.** Four tests were removed by name, each with its commit in the report of gate_metrics.
+- **Idle time was 832 of 2858 wall minutes:** 494 in background work, 250 unexplained, 88 waiting for a message, none at a usage limit and none asleep.
+- **The full check of the released commit took 2590 seconds, against 602 to 1216 on a free machine the day before.** A first run was stopped by the system for want of memory: other sessions' builds and an iOS simulator ran beside it.
+- **Parity is 251 present, 253 partial, 37 missing and 2 unsure, of 543 rows.** At v0.15.0 it was 234, 265, 42 and 2.
+- **The page's wasm grew by 4.7%, from 11,980,076 to 12,542,524 bytes.** A save after 28 to 29 levels grew by 0.2%.
