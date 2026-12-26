@@ -345,11 +345,15 @@ impl AgentSession {
     }
 
     /// C `PICK_ONE` for the menus of places and maps: a letter answers at once.
-    // C: cmd.c doterrain, artifact.c invoke_create_portal
+    // C: cmd.c doterrain, artifact.c invoke_create_portal, apply.c use_grapple
     fn menu_mode(&self) -> MenuMode {
+        use ItemsAsk as A;
         match &self.world().pending {
             Some(PendingQuestion::Items(q))
-                if matches!(q.ask, ItemsAsk::Terrain | ItemsAsk::InvokePortal { .. }) =>
+                if matches!(
+                    q.ask,
+                    A::Terrain | A::InvokePortal { .. } | A::GrappleMenu { .. }
+                ) =>
             {
                 MenuMode::One
             }
