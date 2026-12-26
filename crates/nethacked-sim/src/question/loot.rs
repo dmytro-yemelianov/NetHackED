@@ -25,7 +25,8 @@ pub struct LootRun {
     pub container: ItemId,
     /// The containers chosen with it, still to be looted.
     pub more: Vec<ItemId>,
-    /// A cursed bag of holding may have lost something: "now empty".
+    /// A cursed bag of holding may have lost something, or Schroedinger's cat has
+    /// left the box: "now empty".
     pub changed: bool,
     /// C `used`: this container took time.
     pub used: bool,

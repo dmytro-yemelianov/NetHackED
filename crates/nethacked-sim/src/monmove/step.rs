@@ -345,8 +345,9 @@ impl SimulationWorld {
         }
         // on a level without teleport a unicorn may not be able to keep off
         // the hero's lines (C's `avoid` is set when it can)
-        let avoid =
-            is_unicorn(ptr) && self.level.no_teleport && data.iter().any(|s| s.info & NOTONL == 0);
+        let avoid = is_unicorn(ptr)
+            && self.noteleport_level(mon)
+            && data.iter().any(|s| s.info & NOTONL == 0);
         let better_with_displacing = self.should_displace(mon, data, aim.goal);
         let track = self.arena.actors[mon].mon.mtrack;
         let (mut chosen, mut chcnt) = (None, 0);

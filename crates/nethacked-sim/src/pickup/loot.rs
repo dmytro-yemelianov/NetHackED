@@ -296,16 +296,16 @@ impl SimulationWorld {
             self.observe_quantum_cat(obj, true, true, events);
         }
         let item = &self.arena.items[obj];
-        let changed = item.is_bag_of_holding && item.buc.is_cursed() && self.has_contents(obj);
+        let cursed_mbag = item.is_bag_of_holding && item.buc.is_cursed() && self.has_contents(obj);
         let mut run = LootRun {
             container: obj,
             more,
-            changed,
+            changed: quantum_cat || cursed_mbag,
             used: quantum_cat,
             took,
             steps: Vec::new(),
         };
-        let loss = match changed {
+        let loss = match cursed_mbag {
             true => self.boh_loss(obj, held, events),
             false => 0,
         };
