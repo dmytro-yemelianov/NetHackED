@@ -43,7 +43,7 @@ impl SimulationWorld {
         let Some(gold) = self.getobj_gold(count) else {
             return false;
         };
-        let Some(dir) = dir else {
+        let Some(dir) = dir.and_then(|dir| self.getdir(dir, events)) else {
             self.unsplit_purse(gold); // dothrow.c:239, a cancelled direction
             return false;
         };

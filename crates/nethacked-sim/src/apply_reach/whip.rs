@@ -58,7 +58,6 @@ impl SimulationWorld {
         if self.hero_moves_at_random() {
             let (x, y) = self.confdir().delta();
             (dx, dy) = (x as i32, y as i32);
-            self.plight.set_udir(dx, dy, dz);
         }
         let Some(at) = isok(u.x as i32 + dx, u.y as i32 + dy) else {
             self.whip_says(WhipBlow::Miss, events);

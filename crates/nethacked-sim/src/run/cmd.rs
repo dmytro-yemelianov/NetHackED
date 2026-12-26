@@ -119,9 +119,10 @@ impl SimulationWorld {
 
     /// C `dxdy_moveok()`: a grid bug has no diagonal way.
     // C: cmd.c dxdy_moveok
-    fn dxdy_moveok(&self, u: &mut UDir) -> bool {
+    fn dxdy_moveok(&mut self, u: &mut UDir) -> bool {
         if u.dx != 0 && u.dy != 0 && self.youmonst_data().is_some_and(nodiag) {
             (u.dx, u.dy) = (0, 0);
+            self.plight.set_udir(0, 0, self.plight.udz.into());
         }
         u.dx != 0 || u.dy != 0
     }

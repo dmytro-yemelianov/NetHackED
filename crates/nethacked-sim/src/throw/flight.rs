@@ -75,13 +75,12 @@ impl SimulationWorld {
         };
         let mut impaired = self.throw_impaired();
         let tethered = wobj.otyp == Some(K::AKLYS) && wep_mask.intersects(WornMask::W_WEP);
-        let item = self.arena.items.get(obj);
-        let greased = item.is_some_and(|i| i.obj.greased);
-        let cursed = item.is_some_and(|i| i.buc == nethacked_types::Buc::Cursed);
+        let (greased, cursed) = (self.arena.items[obj].obj.greased, self.is_cursed(obj));
         if (cursed || greased) && (shot.dx != 0 || shot.dy != 0) && self.rn2(7) == 0 {
             impaired |= self.throw_slips(&wobj, greased, shot, events);
         }
         self.little_stamina(&wobj, shot, events);
+        self.way_of_shot(shot);
         self.mark_thrown(obj, shot);
         shot.returning = self.auto_return(obj, wep_mask);
         let mut mon = None;

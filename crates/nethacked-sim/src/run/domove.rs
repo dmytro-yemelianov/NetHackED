@@ -69,6 +69,8 @@ impl SimulationWorld {
             }
             self.move_ctx.travel1 = false;
         }
+        // C has her way in `u.dx`, `u.dy` itself: travel and `lookaround` turned it
+        self.plight.set_udir(u.dx, u.dy, self.plight.udz.into());
         let dir = u.dir();
         if self.too_much_to_move().is_some() {
             events.extend(self.handle_move(dir)); // C carrying_too_much, first
@@ -77,6 +79,7 @@ impl SimulationWorld {
         if let Some(st) = self.plight.ustuck.filter(|_| self.plight.uswallow) {
             // an engulfed hero's step is at the engulfer, whichever way it goes
             (u.dx, u.dy) = (0, 0);
+            self.plight.set_udir(0, 0, self.plight.udz.into());
             let at = self.arena.actors[st].coord;
             self.u_on_newpos(at);
             self.plight.set_u0(at);
@@ -97,12 +100,12 @@ impl SimulationWorld {
             ..UDir::of(dir)
         };
         // turbulence may alter where she goes
-        if self.water_turbulence(u, events) || u.dir() == Direction::None {
+        let stays = self.water_turbulence(u, events);
+        self.plight.set_udir(u.dx, u.dy, self.plight.udz.into());
+        if stays || u.dir() == Direction::None {
             // C: travel that found no way steps onto her own square, which takes the move
             return self.scheduler.hero_act(NORMAL_SPEED);
         }
-        // C has her way in `u.dx`, `u.dy` itself
-        self.plight.set_udir(u.dx, u.dy, self.plight.udz.into());
         events.extend(self.handle_move(u.dir()));
     }
 

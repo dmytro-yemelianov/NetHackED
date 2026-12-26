@@ -43,6 +43,9 @@ impl SimulationWorld {
             return false;
         }
         let dirs = self.dig_directions(obj);
+        if !self.plight.uswallow {
+            self.plight.set_udir(0, 0, 0); // C movecmd of each way, up the last
+        }
         let prompt = Messages::dig_direction(chop, &dirs, self.locale);
         self.ask_direction(prompt, obj, Aim::Dig);
         false

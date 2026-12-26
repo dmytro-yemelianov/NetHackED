@@ -123,7 +123,6 @@ impl SimulationWorld {
             return way;
         }
         let to = self.confdir();
-        self.plight.face(to);
         let (x, y) = to.delta();
         (x as i32, y as i32)
     }

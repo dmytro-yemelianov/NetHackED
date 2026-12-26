@@ -64,7 +64,7 @@ impl SimulationWorld {
         }
         if self.hero_moves_at_random() {
             let (x, y) = self.confdir().delta();
-            self.plight.set_udir(x as i32, y as i32, 0);
+            self.plight.udz = 0;
             return Some((x as i32, y as i32));
         }
         let (dx, dy) = (at.x as i32 - here.x as i32, at.y as i32 - here.y as i32);
