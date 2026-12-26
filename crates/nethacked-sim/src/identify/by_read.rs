@@ -143,6 +143,9 @@ impl SimulationWorld {
             let shop_h2o = water && self.arena.items[obj].obj.unpaid;
             if confused {
                 self.buc_of_lit(obj, |w, obj| w.blessorcurse(obj, 2), events);
+                if !self.arena.items.contains_key(obj) {
+                    continue; // her second weapon, dropped where nothing lasts
+                }
                 // lose knowledge of this object's curse/bless state
                 self.set_bknown(obj, false);
                 // blessorcurse() only affects uncursed items so no need to

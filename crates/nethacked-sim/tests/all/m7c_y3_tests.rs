@@ -257,11 +257,8 @@ fn the_cat_in_the_box_lives_or_is_dead_once_the_box_is_open() {
                 assert!(cat.is_peaceful);
                 assert_eq!(cat.mon.mgivenname.as_deref(), Some("Schroedinger's Cat"));
                 assert!(w.arena.items_in_container(bx).is_empty());
-                assert_eq!(
-                    said.iter().any(|l| l.ends_with("box is now empty.")),
-                    action == ActionAst::Tip,
-                    "{said:?}"
-                );
+                let empty = |l: &String| l.ends_with("box is now empty.");
+                assert!(said.iter().any(empty), "{said:?}");
                 assert_eq!(gained, 10);
             } else {
                 dead += 1;

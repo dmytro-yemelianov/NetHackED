@@ -106,7 +106,10 @@ impl SimulationWorld {
                 // C nomul(-3), "getting stoned", You_can_move_again
                 self.nomul_wake(3, true);
                 self.moveloop.multi_reason = Some(MultiReason::GettingStoned);
-                self.heal_legs(2, events); // "your limbs have turned to stone"
+                // "your limbs have turned to stone"; a rider's wounded legs are her steed's
+                if self.usteed().is_none() {
+                    self.heal_legs(2, events);
+                }
             }
             2 => {
                 self.hold_deafness();

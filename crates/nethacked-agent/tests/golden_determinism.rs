@@ -426,9 +426,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // Dark One, Thoth Amon, Ashikaga Takauji, Scorpius). With `nemesis_speaks` left out of `quest_talk`,
 // the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    1_617_833_127_869_490_031,
-    9_702_590_495_705_280_785,
-    18_184_113_824_736_476_904,
+    5_682_106_687_825_192_879,
+    11_370_718_694_653_084_941,
+    4_649_241_732_304_841_183,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

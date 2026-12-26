@@ -162,6 +162,17 @@ fn a_form_goes_under_or_through_a_closed_door() {
     let (said, in_door) = at_a_door(M::FOG_CLOUD, east, DoorState::Closed, None);
     assert_eq!(said[0], "You ooze under the door.");
     assert!(in_door);
+    // the purse does not go under either
+    let mut w = form(M::FOG_CLOUD);
+    let from = w.hero_coord();
+    let door = Tile::Door {
+        state: DoorState::Closed,
+        trapped: false,
+    };
+    w.level.set_tile(at(from.x + 1, from.y), door);
+    w.player_gold = 1;
+    act(&mut w, ActionAst::Move(east));
+    assert_eq!(w.hero_coord(), from);
     let load = Some(K::LONG_SWORD);
     let (said, in_door) = at_a_door(M::ACID_BLOB, east, DoorState::Closed, load);
     let squeeze = "You try to ooze under the door, but can't squeeze your possessions through.";

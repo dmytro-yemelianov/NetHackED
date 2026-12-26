@@ -306,9 +306,8 @@ impl SimulationWorld {
                     self.buc_of_lit(otmp, Self::unbless, events);
                 } else {
                     self.buc_of_lit(otmp, Self::curse, events);
-                    self.book_cursed(otmp, events);
-                    if self.uswapwep() == Some(otmp) && self.worn().twoweap() {
-                        self.drop_uswapwep(events); // C curse
+                    if self.arena.items.contains_key(otmp) {
+                        self.book_cursed(otmp, events); // not the second weapon she dropped
                     }
                 }
             }

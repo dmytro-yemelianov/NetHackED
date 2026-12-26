@@ -83,7 +83,7 @@ impl SimulationWorld {
                 Some(cost) => self.costly_alteration(targobj, cost, events),
             }
         }
-        func(self, targobj);
+        self.buc_of_lit(targobj, func, events);
         true
     }
 

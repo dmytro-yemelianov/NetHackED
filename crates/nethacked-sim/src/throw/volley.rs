@@ -72,6 +72,13 @@ impl SimulationWorld {
         time
     }
 
+    /// C has the way of the missile in `u.dx`, `u.dy` and `u.dz` itself.
+    // C: dothrow.c throwit
+    pub(super) fn way_of_shot(&mut self, shot: &Shot) {
+        let (dx, dy) = (shot.dx as i32, shot.dy as i32);
+        self.plight.set_udir(dx, dy, shot.dz);
+    }
+
     /// `throw_obj` before its `unsplit_stack` label: whether time passes,
     /// and `obj` unless all of it left the inventory or the game ended.
     fn throw_checked(
@@ -83,7 +90,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> (bool, Option<ItemId>) {
         // C: no direction specified, so cancel the throw (ECMD_CANCEL)
-        let Some(dir) = dir else {
+        let Some(dir) = dir.and_then(|dir| self.getdir(dir, events)) else {
             return (false, Some(obj));
         };
         if !self.canletgo(obj, "throw", events) {

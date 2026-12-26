@@ -435,10 +435,10 @@ impl SimulationWorld {
     ) -> ItemId {
         // Remove the object from the list.
         self.extract_self(obj); // and removed_from_icebox
-        let carried =
-            self.arena.items[container].location == ItemLocation::CarriedBy(self.player_id);
-        let at = self.get_obj_location(container).filter(|_| !carried);
-        if !self.arena.items[obj].obj.unpaid && at.is_some_and(|c| self.costly_spot(c)) {
+        let at = self.get_obj_location(container);
+        let billed = !self.carries(container) && !self.arena.items[obj].obj.unpaid;
+        if let Some(c) = at.filter(|&c| billed && self.costly_spot(c)) {
+            self.arena.items[obj].obj.lay_at(c);
             self.addtobill(obj, false, false, false, events);
         }
         self.pick_pick(obj, events); // shopkeeper feedback

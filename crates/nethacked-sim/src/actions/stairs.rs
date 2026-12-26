@@ -78,7 +78,7 @@ impl SimulationWorld {
         let items = item_ids.into_iter().filter_map(gone).collect();
 
         let stored_current = StoredLevel {
-            level: self.level.clone(),
+            level: self.level_to_store(),
             monsters,
             items,
             tmstamp: self.scheduler.turn,
@@ -89,6 +89,14 @@ impl SimulationWorld {
             Some(pos) => self.stored_levels[pos] = (from_key, stored_current),
             None => self.stored_levels.push((from_key, stored_current)),
         }
+    }
+
+    /// The map as it is stored: a stasis stands still while she is away.
+    // C: save.c save_adjust_levelflags
+    fn level_to_store(&self) -> nethacked_dungeon::DungeonLevel {
+        let mut level = self.level.clone();
+        level.flags.stasis_until -= self.scheduler.turn as i64;
+        level
     }
 
     /// A mounted hero's steed arrives on the same square as the hero.
@@ -111,6 +119,7 @@ impl SimulationWorld {
     /// objects by C's `o_id`, which they keep.
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
+        self.level.flags.stasis_until += self.scheduler.turn as i64; // C rest_adjust_levelflags
         self.rest_regions(self.scheduler.turn as i64 - stored.tmstamp as i64);
 
         let actor_map = self.restore_monsters(stored.monsters);

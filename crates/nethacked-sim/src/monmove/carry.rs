@@ -215,9 +215,12 @@ impl SimulationWorld {
     /// (monmove.c:2329).
     // C: monmove.c stuff_prevents_passage
     pub fn stuff_prevents_passage(&self, mon: ActorId) -> bool {
-        self.minvent(mon)
-            .into_iter()
-            .any(|id| !self.slips_under(id))
+        // the hero's gold is no object of the engine's, but one of C's `invent`
+        (mon == self.player_id && self.player_gold > 0)
+            || self
+                .minvent(mon)
+                .into_iter()
+                .any(|id| !self.slips_under(id))
     }
 
     /// Whether one object of `stuff_prevents_passage` goes under a door.
