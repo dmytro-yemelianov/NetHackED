@@ -3,7 +3,8 @@
 
 use nethacked_agent::scene::SceneTracker;
 use nethacked_agent::{
-    parse_new_game, ActionArgs, AgentSession, Answer, Command, Prompt, PromptKind, Reply,
+    parse_new_game, ActionArgs, AgentSession, Answer, Command, MenuMode, MenuStep, MenuWindow,
+    Prompt, PromptKind, Reply,
 };
 use nethacked_scene::Sense;
 use nethacked_types::{Direction, Locale};
@@ -300,4 +301,117 @@ fn a_text_client_answers_the_spider_and_the_hat() {
         act(&mut s, "answer", "l");
         assert!(s.pending_question().is_none(), "{:?}", s.pending_question());
     }
+}
+
+/// The hero as `form`, the `things` she has dropped at her feet; and what `,` then does.
+fn form_over(form: &str, things: &[&str], levitating: bool) -> (AgentSession, Vec<String>, u64) {
+    let mut s = of_role("wizard", Locale::En);
+    polymorph(&mut s, form);
+    let here = s.world().hero_coord();
+    let w = s.world_mut();
+    w.level.set_tile(here, nethacked_types::Tile::Room);
+    for id in w.arena.items_at_floor(here) {
+        w.arena.destroy_item(id);
+    }
+    for name in things {
+        s.stage(&format!(r#"{{"items":[{{"name":"{name}"}}]}}"#))
+            .unwrap();
+        let args = ActionArgs {
+            index: Some(s.world().invent().len() - 1),
+            ..ActionArgs::default()
+        };
+        s.step_named("drop", &args).unwrap();
+    }
+    if levitating {
+        s.stage(r#"{"intrinsics":[{"prop":"Levitation"}]}"#)
+            .unwrap();
+    }
+    assert_eq!(s.world().arena.items_at_floor(here).len(), things.len());
+    let turn = s.world().scheduler.turn;
+    let (prompts, said) = play(&mut s, Command::Pickup, &[]);
+    assert!(prompts.is_empty(), "{prompts:?}");
+    let turns = s.world().scheduler.turn - turn;
+    (s, said, turns)
+}
+
+/// C `pickup` of a `notake` form calls `check_here`: the window of a pile, the engine's line
+/// for a big one.
+// C: pickup.c pickup, check_here
+#[test]
+fn a_form_without_a_grasp_is_shown_the_pile_at_its_feet() {
+    let has = |said: &[String], part: &str| said.iter().any(|l| l.contains(part));
+    // the lichen has no eyes: she feels for the floor
+    let seen = [
+        ("baby long worm", "Things that are here:"),
+        ("lichen", "Things that you feel here:"),
+    ];
+    for (form, title) in seen {
+        let (_, said, turns) = form_over(form, &["dagger", "apple"], false);
+        for part in [title, "dagger", "apple"] {
+            assert!(has(&said, part), "{part}: {said:?}");
+        }
+        assert_eq!(turns, 0);
+    }
+    let five = ["dagger", "apple", "orange", "pear", "banana"];
+    let (_, said, _) = form_over("baby long worm", &five, false);
+    assert_eq!(said, ["There are several objects here."]);
+    let (_, said, _) = form_over("baby long worm", &["dagger", "apple"], true);
+    assert!(!has(&said, "Things that"), "{said:?}");
+}
+
+/// The cursor starts on the only monster a polearm reaches, and `.` there strikes it.
+// C: apply.c use_pole, find_poleable_mon
+#[test]
+fn a_polearm_s_cursor_starts_on_its_target() {
+    let mut s = of_role("wizard", Locale::En);
+    let here = s.world().hero_coord();
+    for x in 1..=2 {
+        let c = nethacked_types::Coord::new_unchecked(here.x + x, here.y);
+        s.world_mut().level.set_tile(c, nethacked_types::Tile::Room);
+    }
+    s.stage(
+        r#"{"items":[{"name":"halberd","worn":"wield"}],
+            "monsters":[{"name":"kobold","dx":2,"peaceful":false}]}"#,
+    )
+    .unwrap();
+    let halberd = Answer::Item(last_letter(&s));
+    let (prompts, said) = play(&mut s, Command::Apply, std::slice::from_ref(&halberd));
+    let p = asked(&prompts);
+    assert_eq!(p.kind, PromptKind::Position, "{said:?}");
+    let target = nethacked_types::Coord::new_unchecked(here.x + 2, here.y);
+    let start = s.cursor_start(&p.id);
+    assert_eq!(start, target);
+    let turn = s.world().scheduler.turn;
+    let (_, said) = play(&mut s, Command::Answer, &[Answer::Position(start)]);
+    assert!(!said.iter().any(|l| l.contains("Too close")), "{said:?}");
+    assert!(said.iter().any(|l| l.contains("kobold")), "{said:?}");
+    assert!(s.world().scheduler.turn > turn, "{said:?}");
+}
+
+/// C's "Aim for what?" is `PICK_ONE`: a letter answers it.
+// C: apply.c use_grapple
+#[test]
+fn a_grapple_s_menu_picks_one() {
+    let mut s = of_role("wizard", Locale::En);
+    s.stage(
+        r#"{"items":[{"name":"grappling hook","worn":"wield"}],
+            "skills":{"flail":"Skilled"}}"#,
+    )
+    .unwrap();
+    let hook = Answer::Item(last_letter(&s));
+    let (prompts, _) = play(&mut s, Command::Apply, std::slice::from_ref(&hook));
+    let at = s.cursor_start(&asked(&prompts).id);
+    let east = nethacked_types::Coord::new_unchecked(at.x + 2, at.y);
+    s.world_mut()
+        .level
+        .set_tile(east, nethacked_types::Tile::Room);
+    let (prompts, said) = play(&mut s, Command::Answer, &[Answer::Position(east)]);
+    let p = asked(&prompts);
+    let PromptKind::Menu { items, mode } = &p.kind else {
+        panic!("{p:?} {said:?}");
+    };
+    assert_eq!(*mode, MenuMode::One);
+    let mut window = MenuWindow::new(items.clone(), mode.clone(), 0);
+    let picked = window.key('b');
+    assert!(!matches!(picked, MenuStep::Continue), "{picked:?}");
 }

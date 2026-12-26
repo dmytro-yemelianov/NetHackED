@@ -24,14 +24,14 @@
 # debug_flags: mongen=on hunger=off
 # seed: 2568609611
 # now: 1797163200
-# script-hash: 2799b6cbcf1be14f
+# script-hash: b5bd357d225391e9
 # end-St: 15
 # end-Dx: 14
 # end-Co: 15
 # end-In: 8
 # end-Wi: 10
 # end-Ch: 13
-# end-hp: 95
+# end-hp: 882
 # end-hpmax: 900
 # end-pw: 500
 # end-pwmax: 500
@@ -39,7 +39,7 @@
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
-# end-moves: 7
+# end-moves: 3
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
@@ -101,111 +101,6 @@ rng rn2(100)=94 @regen_hp allmain.c:662
 rng rn2(82)=13 @moveloop_core allmain.c:360
 mon 59 x=10 mux=10 muy=5
 hero hp=882 moves=3 uswallow=1 ustuck=59 uswldtim=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} hero_seq=25
-cmd key m
-cmd key .
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng d(1,10)=6 @gulpmu mhitu.c:1296
-msg The purple worm thoroughly digests you!
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=59 @regen_hp allmain.c:662
-rng rn2(82)=56 @moveloop_core allmain.c:360
-hero hp=876 moves=4 uswldtim=2 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} hero_seq=33
-cmd key m
-cmd key .
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng d(1,10)=8 @gulpmu mhitu.c:1296
-msg The purple worm utterly digests you!
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=14 @regen_hp allmain.c:662
-rng rn2(82)=54 @moveloop_core allmain.c:360
-hero hp=869 moves=5 uswldtim=1 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} hero_seq=41
-cmd key m
-cmd key .
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng d(1,10)=5 @gulpmu mhitu.c:1296
-msg The purple worm totally digests you!
-msg You die...
-ask Die?
-cmd yn n
-msg OK, so you don't die.
-msg You get regurgitated!
-rng rnd(2)=1 @unstuck mon.c:3478
-rng rn2(8)=5 @collect_coords teleport.c:700
-rng rn2(7)=1 @collect_coords teleport.c:700
-rng rn2(6)=3 @collect_coords teleport.c:700
-rng rn2(5)=1 @collect_coords teleport.c:700
-rng rn2(4)=3 @collect_coords teleport.c:700
-rng rn2(3)=1 @collect_coords teleport.c:700
-rng rn2(2)=0 @collect_coords teleport.c:700
-rng rn2(16)=0 @collect_coords teleport.c:700
-rng rn2(15)=14 @collect_coords teleport.c:700
-rng rn2(14)=1 @collect_coords teleport.c:700
-rng rn2(13)=11 @collect_coords teleport.c:700
-rng rn2(12)=5 @collect_coords teleport.c:700
-rng rn2(11)=2 @collect_coords teleport.c:700
-rng rn2(10)=2 @collect_coords teleport.c:700
-rng rn2(9)=8 @collect_coords teleport.c:700
-rng rn2(8)=6 @collect_coords teleport.c:700
-rng rn2(7)=0 @collect_coords teleport.c:700
-rng rn2(6)=5 @collect_coords teleport.c:700
-rng rn2(5)=4 @collect_coords teleport.c:700
-rng rn2(4)=3 @collect_coords teleport.c:700
-rng rn2(3)=2 @collect_coords teleport.c:700
-rng rn2(2)=1 @collect_coords teleport.c:700
-rng rn2(24)=0 @collect_coords teleport.c:700
-rng rn2(23)=22 @collect_coords teleport.c:700
-rng rn2(22)=5 @collect_coords teleport.c:700
-rng rn2(21)=6 @collect_coords teleport.c:700
-rng rn2(20)=0 @collect_coords teleport.c:700
-rng rn2(19)=1 @collect_coords teleport.c:700
-rng rn2(18)=16 @collect_coords teleport.c:700
-rng rn2(17)=13 @collect_coords teleport.c:700
-rng rn2(16)=4 @collect_coords teleport.c:700
-rng rn2(15)=11 @collect_coords teleport.c:700
-rng rn2(14)=5 @collect_coords teleport.c:700
-rng rn2(13)=8 @collect_coords teleport.c:700
-rng rn2(12)=9 @collect_coords teleport.c:700
-rng rn2(11)=2 @collect_coords teleport.c:700
-rng rn2(10)=3 @collect_coords teleport.c:700
-rng rn2(9)=6 @collect_coords teleport.c:700
-rng rn2(8)=1 @collect_coords teleport.c:700
-rng rn2(7)=2 @collect_coords teleport.c:700
-rng rn2(6)=5 @collect_coords teleport.c:700
-rng rn2(5)=0 @collect_coords teleport.c:700
-rng rn2(4)=2 @collect_coords teleport.c:700
-rng rn2(3)=1 @collect_coords teleport.c:700
-rng rn2(2)=1 @collect_coords teleport.c:700
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=30 @regen_hp allmain.c:662
-rng rn2(82)=57 @moveloop_core allmain.c:360
-msg You survived that attempt on your life.
-mon 59 x=9 y=6
-hero hp=120 moves=6 uswallow=0 ustuck=0 uswldtim=0 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} hero_seq=49
-cmd key m
-cmd key .
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:810
-rng d(2,8)=16 @hitmu mhitu.c:1191
-msg The purple worm bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=4 @mattacku mhitu.c:852
-rng d(1,10)=9 @gulpmu mhitu.c:1296
-msg The purple worm swallows you whole!
-rng rn2(20)=18 @gulpmu mhitu.c:1389
-msg The purple worm digests you!
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=93 @regen_hp allmain.c:662
-rng rn2(82)=64 @moveloop_core allmain.c:360
-mon 59 x=10 y=5
-hero hp=95 moves=7 uswallow=1 ustuck=59 uswldtim=4 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} hero_seq=57
 cmd key a
 ask What do you want to use or apply? [a or ?*]
 cmd yn a

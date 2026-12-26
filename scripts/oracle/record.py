@@ -607,7 +607,7 @@ def record(name):
                 seed = seed_of(meta, trace, i, attempt)
                 text = build_trace(trace, name, meta,
                                    run_driver(name, trace, meta, items, seed), seed)
-                if meta["want"] and not re.search(meta["want"], body_of(text), re.M | re.S):
+                if meta["want"] and not re.search(meta["want"], subject_of(text), re.M | re.S):
                     raise WantMiss(f"no match for @want {meta['want']}")
                 break
             except RecordError as err:
@@ -652,6 +652,16 @@ def body_of(text):
     return "\n".join(ln for ln in text.splitlines() if not ln.startswith("#"))
 
 
+def subject_of(text):
+    """The part of a trace that `@want` is searched in. The replay of a magic
+    trace ends where C's debug hero outlives her death (oracle/turns.rs), so
+    its subject must come before that."""
+    body = body_of(text)
+    if " spells=[" not in body:
+        return body
+    return body.split("\nmsg OK, so you don't die.", 1)[0]
+
+
 def check(path):
     """Parse one trace; return its shape (header keys, line kinds)."""
     keys, kinds = [], {}
@@ -692,7 +702,7 @@ def check_subject(path):
     if name is None:
         return
     meta, _ = expand(name, SCENARIOS / f"{name}.script")
-    if meta["want"] and not re.search(meta["want"], body_of(path.read_text()),
+    if meta["want"] and not re.search(meta["want"], subject_of(path.read_text()),
                                       re.M | re.S):
         raise RecordError(f"{path.name}: lacks its subject, @want {meta['want']}")
 
