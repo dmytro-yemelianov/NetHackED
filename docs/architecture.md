@@ -2,7 +2,7 @@
 
 This article is for contributors and engineers reading the repository. It describes how the NetHackED engine is put together today. It compares each part with the NetHack 5.0 C code it is modelled on, and it explains which choices aim to make the engine fast, reliable, compatible and fail-proof. It also lists where NetHackED falls short of NetHack and where it is known to diverge from it.
 
-The content and size figures describe v0.15.0; the timings of §5 were measured on 2026-10-04 (Apple Silicon, Rust 1.88.0). References to NetHack C use paths inside the local `NetHack-5.0.0/` reference tree. That tree is git-ignored, so those paths are written as code, not links.
+The content and size figures describe v0.16.0; the timings of §5 were measured on 2026-10-04 (Apple Silicon, Rust 1.88.0). References to NetHack C use paths inside the local `NetHack-5.0.0/` reference tree. That tree is git-ignored, so those paths are written as code, not links.
 
 ---
 
@@ -362,7 +362,7 @@ C supports display back ends through one `window_procs` vtable. NetHackED has a 
 
 ## 9. Limitations and roadmap
 
-### 9.1 Scope of v0.15.0 compared with NetHack 5.0
+### 9.1 Scope of v0.16.0 compared with NetHack 5.0
 
 | | NetHack 5.0 C | NetHackED |
 |---|---:|---:|
@@ -378,15 +378,13 @@ The feature-by-feature status is in [parity/](parity/README.md).
 
 **Missing or reduced, among others:**
 
-- **The hero in another form:** she changes form, but the fight in that form and the `#monster` powers are not there (M7c).
-- **Riding and things:** no riding or leash, no crackable glass armor, no figurines (M7c).
 - **Interface parts:** the window of enlightenment, the maps and questions of debug mode, hallucinated names in several places (M8).
-- **Frontends:** the page asks for no name and its first-person view draws no detection. In the Python environment a character cannot be chosen, the discrete APPLY action applies the first tool only and READ a spellbook only when there is no scroll; `env.act` takes the rest, counts no step and gives no reward.
+- **Frontends:** the page asks for no name. In the Python environment a character cannot be chosen, the discrete APPLY action applies the first tool only and READ a spellbook only when there is no scroll; `env.act` takes the rest, counts no step and gives no reward.
 - **Configuration:** no options or config file.
 
 ### 9.2 Next
 
-What is left of M7 (content breadth), its parts M7b and M7c, and M8 are in the [roadmap](roadmap.md).
+M7c ends M7 (content breadth); M8 is in the [roadmap](roadmap.md).
 
 ### 9.3 Rule packs
 
