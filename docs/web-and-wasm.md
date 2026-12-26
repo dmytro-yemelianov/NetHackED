@@ -91,6 +91,7 @@ The page finds its assets through a single `<meta name="nethacked-base">` tag. I
 | Endgame (v0.13.0, `--release`) | 10.1 MB | 3.5 MB |
 | Magic (v0.14.0, `--release`) | 11.2 MB | 3.9 MB |
 | Characters (v0.15.0, `--release`) | 12.0 MB | 4.2 MB |
+| Forms (v0.16.0, `--release`) | 12.5 MB | 4.4 MB |
 
 The growth up to v0.3.0 comes from `toml` and `toml_edit`, `sha2`, and the `Deserialize` impls for every data table. These are needed to build and verify packs in the browser. If first-load time becomes a problem, the pack tooling can be split into a second, lazily loaded wasm module. The clean game page would then only download the engine.
 

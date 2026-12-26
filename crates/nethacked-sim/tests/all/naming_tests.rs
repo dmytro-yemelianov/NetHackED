@@ -96,7 +96,7 @@ const NOT_COMPARED: [(&str, usize, &str); 19] = [
     // the letters of C's filters and the menu of `C` are the agent's (A1): its
     // test `naming_commands` replays them from the same trace
     ("ask What do you want to name?", 14, "A1: docallcmd"),
-    ("menu a monster", 14, "M7: do_mgivenname"),
+    ("menu a monster", 14, "A1: docallcmd"),
     ("menu a particular object in inventory", 14, "A1: docallcmd"),
     (
         "menu the type of an object in inventory",

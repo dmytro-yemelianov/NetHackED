@@ -72,6 +72,7 @@ Before a new game the page asks, as C does, for the role (all thirteen), race, g
 | `E` | Engrave. Choose what to write with, then type the text and press Enter. A magic marker writes scrolls and spellbooks: apply it (`a`) |
 | `+` | The spells you know, with their level, school, failure chance and memory; here you can also reorder them |
 | `M-t` `M-j` | Turn the undead, jump (`#turn`, `#jump`) |
+| `M-m` `M-R` | Use the power of the form you are in; mount or leave a saddled steed (`#monster`, `#ride`) |
 | `o` `c` | Open or close a door |
 | `M-d` `M-f` `M-u` `M-s` `Ctrl+T` | Dip, force a lock, untrap, sit, teleport |
 | `M-l` or `#loot` | Loot a box or a bag, or take the saddle off an animal beside you |
@@ -87,7 +88,7 @@ The game can be won: the way down leads through Gehennom to the Amulet of Yendor
 
 The [handbook](https://nethacked.yemelianov.dev/handbook/) (also [in Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk)) has the items, monsters and levels, and calculators for shop prices, spell failure and prayer. It is all spoilers; the game page links to it.
 
-`e` asks first about food on the floor. A lamp or a candle is lit and put out by applying it (`a`). A wand is broken by applying it (`a`). The moon, Friday the 13th and the night come from your computer's clock.
+`e` asks first about food on the floor. A lamp or a candle is lit and put out by applying it (`a`). A wand is broken by applying it (`a`). A leash, a whistle, a stethoscope, a saddle, a towel, a horn, a whip, a pole-arm and a grappling hook are applied too; `M-T` (`#tip`) also tips your hat. The moon, Friday the 13th and the night come from your computer's clock.
 
 When several messages arrive in one turn, they are shown one line at a time with `--More--`. Press any key to see the next one.
 

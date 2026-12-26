@@ -101,9 +101,8 @@ fn role_mnum(w: &SimulationWorld) -> i64 {
     role.map_or(0, |r| i64::from(r.0 .0))
 }
 
-/// The monster the hero rides, as its `m_id` (0 for none).
 /// C's `m_id` of `who`, 0 for nobody.
-fn m_id_of(w: &SimulationWorld, who: Option<ActorId>) -> i64 {
+pub(super) fn m_id_of(w: &SimulationWorld, who: Option<ActorId>) -> i64 {
     who.and_then(|id| w.arena.actors.get(id))
         .map_or(0, |a| i64::from(a.mon.m_id))
 }
